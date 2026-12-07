@@ -16,7 +16,7 @@ export function GlobalCommandSearch() {
         <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-[var(--ds-gray-700)]">
           Search
         </span>
-        <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2.5 font-mono text-[11px] text-[var(--ds-gray-800)]">
+        <span className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2.5 text-[12px] font-medium text-[var(--ds-gray-800)]">
           <Command aria-hidden="true" className="h-3.5 w-3.5" />
           Ctrl K
         </span>

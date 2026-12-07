@@ -43,7 +43,6 @@ export function Default() {
   return (
     <div style={{ width: 560 }}>
       <DataPanel
-        eyebrow="Billing period"
         summary="Usage across your Pro plan for June 2026."
         title="Resource usage"
       >
@@ -62,7 +61,6 @@ export function WithAction() {
             Export
           </Button>
         }
-        eyebrow="Billing period"
         summary="Download a CSV of this month's metered usage."
         title="Resource usage"
         tone="raised"

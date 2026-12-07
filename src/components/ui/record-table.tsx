@@ -61,8 +61,8 @@ export function RecordTable<T>({
             {columns.map((column) => (
               <th
                 className={cn(
-                  roomy ? "h-10 px-3.5 text-[12px]" : "h-9 px-3 text-[11px]",
-                  "align-middle font-mono font-medium uppercase tracking-normal text-[var(--ds-gray-700)]",
+                  roomy ? "h-10 px-3.5 text-[13px]" : "h-9 px-3 text-[12px]",
+                  "align-middle font-medium text-[var(--ds-gray-700)]",
                   column.align === "right" && "text-right",
                   column.className,
                 )}

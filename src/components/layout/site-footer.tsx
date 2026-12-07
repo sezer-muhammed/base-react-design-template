@@ -11,15 +11,15 @@ export function SiteFooter() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p>(c) 2026 {siteConfig.name} - Extensible Next.js starter</p>
         <div className="flex flex-wrap items-center gap-3">
-          <nav className="flex flex-wrap gap-3 font-mono" aria-label="Footer">
+          <nav className="flex flex-wrap gap-3" aria-label="Footer">
             <Link className="hover:text-[var(--ds-gray-1000)]" href="/components">
-              components
+              Components
             </Link>
             <a className="hover:text-[var(--ds-gray-1000)]" href="#runtime">
-              runtime
+              Runtime
             </a>
             <a className="hover:text-[var(--ds-gray-1000)]" href="#structure">
-              structure
+              Structure
             </a>
           </nav>
           <button
@@ -29,7 +29,7 @@ export function SiteFooter() {
             type="button"
           >
             <Command aria-hidden="true" className="h-3.5 w-3.5 text-[var(--ds-gray-700)]" />
-            <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">Ctrl K</span>
+            <span className="text-[12px] text-[var(--ds-gray-700)]">Ctrl K</span>
           </button>
         </div>
       </div>

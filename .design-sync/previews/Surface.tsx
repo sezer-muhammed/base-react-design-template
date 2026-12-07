@@ -4,7 +4,6 @@ export function Flat() {
   return (
     <Surface tone="flat" style={{ width: 420 }}>
       <SectionHeader
-        eyebrow="Overview"
         title="Project activity"
         summary="A neutral, borderless panel for inline content blocks."
       />
@@ -27,7 +26,6 @@ export function Raised() {
   return (
     <Surface tone="raised" style={{ width: 420 }}>
       <SectionHeader
-        eyebrow="Billing"
         title="Current plan"
         summary="A lifted card-like panel that draws focus to primary content."
       />
@@ -50,7 +48,6 @@ export function Sunken() {
   return (
     <Surface tone="sunken" style={{ width: 420 }}>
       <SectionHeader
-        eyebrow="Logs"
         title="Recent events"
         summary="A recessed panel for secondary or grouped supporting content."
       />

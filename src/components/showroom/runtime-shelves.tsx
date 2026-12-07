@@ -29,7 +29,6 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { DataPanel } from "@/components/ui/data-panel";
 import { ProgressCell } from "@/components/ui/progress-cell";
 import { RecordCard } from "@/components/ui/record-card";
 import { RecordTable, type RecordTableColumn } from "@/components/ui/record-table";
@@ -38,6 +37,7 @@ import { StateBlock } from "@/components/ui/state-block";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { ToggleCell } from "@/components/ui/toggle-cell";
+import { CatalogPanel } from "@/components/catalog/catalog-label";
 
 const commandItems = [
   {
@@ -474,7 +474,7 @@ export function CommandShelf() {
   }, [query]);
 
   return (
-    <DataPanel
+    <CatalogPanel
       action={
         <>
           <ComponentIdBadge id="CMD-01" />
@@ -483,7 +483,7 @@ export function CommandShelf() {
       }
       componentId="CMD-01"
       contentClassName="grid gap-3 p-3 xl:grid-cols-[1fr_360px]"
-      eyebrow="Command menu"
+      label="Command menu"
       id="cmd-01-command-menu"
       summary="A searchable command surface for navigation, records, and runtime actions."
       title="Command palette pattern"
@@ -559,7 +559,7 @@ export function CommandShelf() {
             </Dialog.Portal>
           </Dialog.Root>
         </RecordCard>
-    </DataPanel>
+    </CatalogPanel>
   );
 }
 
@@ -748,7 +748,7 @@ export function JobMonitorShelf() {
   const [selectedJob, setSelectedJob] = useState(jobRows[0].id);
 
   return (
-    <DataPanel
+    <CatalogPanel
       action={
         <>
           <ComponentIdBadge id="JOB-01" />
@@ -757,7 +757,7 @@ export function JobMonitorShelf() {
       }
       componentId="JOB-01"
       contentClassName="grid gap-3 p-3 xl:grid-cols-[1fr_340px]"
-      eyebrow="Job monitor"
+      label="Job monitor"
       id="job-01-monitor"
       summary="Scheduled pull jobs, retry windows, and queue-like records in one compact board."
       title="Worker and sync monitor"
@@ -804,7 +804,7 @@ export function JobMonitorShelf() {
             Run now
           </Button>
         </RecordCard>
-    </DataPanel>
+    </CatalogPanel>
   );
 }
 
@@ -812,7 +812,7 @@ export function RealtimeShelf() {
   const [live, setLive] = useState(true);
 
   return (
-    <DataPanel
+    <CatalogPanel
       action={
         <>
           <ComponentIdBadge id="RT-01" />
@@ -823,7 +823,7 @@ export function RealtimeShelf() {
       }
       componentId="RT-01"
       contentClassName="grid gap-3 p-3 xl:grid-cols-[1fr_340px]"
-      eyebrow="Realtime stream"
+      label="Realtime stream"
       id="rt-01-realtime-stream"
       summary="A neutral event stream for SSE, WebSocket, broadcast channel, or local preview feeds."
       title="Realtime event surface"
@@ -856,7 +856,7 @@ export function RealtimeShelf() {
           <MetricTile color="var(--ds-blue-700)" icon={<Database />} label="Events" value="18.4k" />
           <MetricTile color="var(--ds-amber-700)" icon={<Clock3 />} label="Lag" value="241ms" />
         </div>
-    </DataPanel>
+    </CatalogPanel>
   );
 }
 
@@ -874,10 +874,10 @@ export function SettingsShelf() {
 
   return (
     <div className="grid gap-3 xl:grid-cols-[1fr_380px]">
-      <DataPanel
+      <CatalogPanel
         action={<ComponentIdBadge id="SET-01" />}
         componentId="SET-01"
-        eyebrow="Settings"
+        label="Settings"
         id="set-01-settings-panel"
         summary="Compact settings surface with toggle rows, segmented choices, and future env-aware config."
         title="Workspace settings"
@@ -888,7 +888,7 @@ export function SettingsShelf() {
           minWidth={720}
           rows={settingRows}
         />
-      </DataPanel>
+      </CatalogPanel>
 
       <RecordCard
         action={

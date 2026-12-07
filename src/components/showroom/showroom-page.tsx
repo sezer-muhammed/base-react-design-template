@@ -38,7 +38,7 @@ import {
 import { GlassTag } from "@/components/ui/glass-tag";
 import { RecursiveMenu } from "@/components/ui/recursive-menu";
 import { StatusSignal } from "@/components/ui/status-signal";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/cn";
 import {
   catalogLayoutProfiles,
@@ -52,6 +52,7 @@ import {
   assetDemo,
 } from "@/data/showroom";
 import { capabilityAreas } from "@/data/operations";
+import { CatalogLabel, CatalogSectionHeader } from "@/components/catalog/catalog-label";
 
 export const catalogSectionKeys = [
   "foundation",
@@ -226,14 +227,14 @@ export function ShowroomPage({
                   id="table-01-nested-hierarchy"
                   tone="flat"
                 >
-                  <SectionHeader
+                  <CatalogSectionHeader
                     action={
                       <>
                         <ComponentIdBadge id="TABLE-01" />
                         <DotLabel color="var(--ds-blue-700)">nested</DotLabel>
                       </>
                     }
-                    eyebrow="Hierarchy table"
+                    label="Hierarchy table"
                     summary="Expandable rows for taxonomy, folders, routes, permissions, or any parent-child record set."
                     title="Nested hierarchy table"
                   />
@@ -245,14 +246,14 @@ export function ShowroomPage({
                   id="table-02-operations"
                   tone="flat"
                 >
-                  <SectionHeader
+                  <CatalogSectionHeader
                     action={
                       <>
                         <ComponentIdBadge id="TABLE-02" />
                         <DotLabel color="var(--ds-gray-1000)">demo data</DotLabel>
                       </>
                     }
-                    eyebrow="Template runtime"
+                    label="Template runtime"
                     summary="A dense operations table with filters, sorting, risk signals, and progress."
                     title="Runtime operations table"
                   />
@@ -312,8 +313,8 @@ export function ShowroomPage({
             >
               <div className="grid gap-3 xl:grid-cols-[420px_1fr]">
                 <Surface className="overflow-hidden" tone="flat">
-                  <SectionHeader
-                    eyebrow="Recursive"
+                  <CatalogSectionHeader
+                    label="Recursive"
                     summary="A tree menu example with unlimited depth."
                     title="Navigation tree"
                   />
@@ -321,13 +322,13 @@ export function ShowroomPage({
                 </Surface>
 
                 <Surface className="overflow-hidden" tone="flat">
-                  <SectionHeader
+                  <CatalogSectionHeader
                     action={
                       <DotLabel color="var(--ds-teal-700)">
                         {capabilityAreas.length} items
                       </DotLabel>
                     }
-                    eyebrow="Dense List"
+                    label="Dense List"
                     summary="A thin border rhythm instead of card clutter for long lists."
                     title="Capability areas"
                   />
@@ -583,14 +584,14 @@ function FoundationTokenTable() {
       id="found-01-token-table"
       tone="flat"
     >
-      <SectionHeader
+      <CatalogSectionHeader
         action={
           <>
             <ComponentIdBadge id="FOUND-01" />
             <Badge tone="gray">{tokenRows.length} families</Badge>
           </>
         }
-        eyebrow="Color tokens"
+        label="Color tokens"
         summary="The table language matches the data surfaces below: header, row rhythm, hover, and swatch area."
         title="Foundation color table"
       />
@@ -900,9 +901,9 @@ function SystemBlueprint() {
       id="blue-01-runtime-capabilities"
       tone="flat"
     >
-      <SectionHeader
+      <CatalogSectionHeader
         action={<ComponentIdBadge id="BLUE-01" />}
-        eyebrow="Architecture slots"
+        label="Architecture slots"
         summary="These are intentionally contract-level placeholders: enough structure to extend later without hard-coding infrastructure today."
         title="Runtime capability map"
       />
@@ -1017,10 +1018,10 @@ function ShowcaseSection({
     >
       <div className="mb-3 flex flex-col gap-2 border-t border-[var(--ds-gray-alpha-300)] pt-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-normal text-[var(--ds-gray-700)]">
+          <CatalogLabel className="flex flex-wrap items-center gap-2">
             <ComponentIdBadge id={componentId} />
             <span>{kicker}</span>
-          </p>
+          </CatalogLabel>
           <h2 className="mt-1 text-[24px] font-semibold leading-7">{title}</h2>
         </div>
         <p className="max-w-xl text-[13px] leading-5 text-[var(--ds-gray-900)]">

@@ -8,11 +8,12 @@ import { Pagination } from "@/components/ui/pagination";
 import { ProgressCell } from "@/components/ui/progress-cell";
 import { SearchInput } from "@/components/ui/search-input";
 import { StatusSignal } from "@/components/ui/status-signal";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { Surface } from "@/components/ui/surface";
 import { PreferenceRow, Segmented, Toggle } from "@/components/ui/toggle";
 import { text } from "@/components/ui/typography";
 import { CATEGORICAL_PALETTE } from "@/lib/chart-theme";
 import { getScoreColor, getScoreGrade } from "@/lib/score-colors";
+import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 
 const typeScale: { key: keyof typeof text; sample: string }[] = [
   { key: "display", sample: "Display" },
@@ -23,8 +24,7 @@ const typeScale: { key: keyof typeof text; sample: string }[] = [
   { key: "body", sample: "Body copy for dense reading surfaces." },
   { key: "small", sample: "Small supporting copy." },
   { key: "caption", sample: "Caption / helper text." },
-  { key: "eyebrow", sample: "Eyebrow label" },
-  { key: "meta", sample: "meta / mono" },
+  { key: "meta", sample: "Meta / 12 Dec, 14:02" },
 ];
 
 const scoreSamples = [42, 63, 81, 95];
@@ -43,8 +43,8 @@ export function PrimitivesShowcase() {
           id="prim-controls"
           tone="flat"
         >
-          <SectionHeader
-            eyebrow="Toggle · Segmented · PreferenceRow"
+          <CatalogSectionHeader
+            label="Toggle · Segmented · PreferenceRow"
             summary="Switches, settings rows, and a segmented control for small enumerations."
             title="Form controls"
           />
@@ -82,8 +82,8 @@ export function PrimitivesShowcase() {
           id="prim-search"
           tone="flat"
         >
-          <SectionHeader
-            eyebrow="SearchInput"
+          <CatalogSectionHeader
+            label="SearchInput"
             summary="Icon-left search box with a submit button. Controlled or uncontrolled."
             title="Search"
           />
@@ -102,8 +102,8 @@ export function PrimitivesShowcase() {
         id="prim-typography"
         tone="flat"
       >
-        <SectionHeader
-          eyebrow="Typography"
+        <CatalogSectionHeader
+          label="Typography"
           summary="The central type scale exported from components/ui/typography.ts as class strings."
           title="Type scale"
         />
@@ -128,8 +128,8 @@ export function PrimitivesShowcase() {
           id="prim-scores"
           tone="flat"
         >
-          <SectionHeader
-            eyebrow="score-colors · ProgressCell"
+          <CatalogSectionHeader
+            label="score-colors · ProgressCell"
             summary="Color rides on the signal dot (RED→AMBER→GREEN); the grade, bar, and number stay neutral."
             title="Score signals"
           />
@@ -151,8 +151,8 @@ export function PrimitivesShowcase() {
           id="prim-chart"
           tone="flat"
         >
-          <SectionHeader
-            eyebrow="chart-theme"
+          <CatalogSectionHeader
+            label="chart-theme"
             summary="Categorical palette for multi-series charts."
             title="Chart palette"
           />
@@ -174,8 +174,8 @@ export function PrimitivesShowcase() {
         id="prim-logo"
         tone="flat"
       >
-        <SectionHeader
-          eyebrow="CompanyLogo"
+        <CatalogSectionHeader
+          label="CompanyLogo"
           summary="Logo avatar with an initials fallback (shown here without a resolver)."
           title="Logo avatar"
         />
@@ -194,8 +194,8 @@ export function PrimitivesShowcase() {
         id="prim-states"
         tone="flat"
       >
-        <SectionHeader
-          eyebrow="EmptyState"
+        <CatalogSectionHeader
+          label="EmptyState"
           summary="Empty, error, and loading placeholders for content regions."
           title="State placeholders"
         />
@@ -224,8 +224,8 @@ export function PrimitivesShowcase() {
         id="prim-pagination"
         tone="flat"
       >
-        <SectionHeader
-          eyebrow="Pagination"
+        <CatalogSectionHeader
+          label="Pagination"
           summary="Windowed page numbers with a mobile prev/next fallback."
           title="Pagination"
         />

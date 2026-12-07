@@ -8,7 +8,6 @@ export function DataPanel({
   className,
   componentId,
   contentClassName,
-  eyebrow,
   id,
   padded = false,
   summary,
@@ -20,7 +19,6 @@ export function DataPanel({
   className?: string;
   componentId?: string;
   contentClassName?: string;
-  eyebrow?: string;
   id?: string;
   padded?: boolean;
   summary?: string;
@@ -34,7 +32,7 @@ export function DataPanel({
       id={id}
       tone={tone}
     >
-      <SectionHeader action={action} eyebrow={eyebrow} summary={summary} title={title} />
+      <SectionHeader action={action} summary={summary} title={title} />
       <div className={cn(padded && "p-3", contentClassName)}>{children}</div>
     </Surface>
   );

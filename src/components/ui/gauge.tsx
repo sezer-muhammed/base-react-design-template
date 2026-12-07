@@ -78,7 +78,7 @@ export function Gauge({
         ) : null}
       </div>
       {label ? (
-        <span className="mt-1 font-mono text-[11px] uppercase tracking-normal text-[var(--ds-gray-700)]">
+        <span className="mt-1 text-[12px] text-[var(--ds-gray-700)]">
           {label}
         </span>
       ) : null}

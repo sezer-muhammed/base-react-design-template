@@ -44,18 +44,7 @@ export function WithFooter() {
         action={<Badge tone="amber">Trial</Badge>}
         componentId="RECORD-02"
         description="Workspace billing summary for the current cycle."
-        eyebrow={
-          <span
-            style={{
-              fontFamily: "var(--font-mono, monospace)",
-              fontSize: 11,
-              textTransform: "uppercase",
-              color: "var(--ds-gray-700)",
-            }}
-          >
-            Workspace
-          </span>
-        }
+        eyebrow={<Badge tone="gray" dot={false}>Workspace</Badge>}
         footer={
           <Button icon={ArrowUpRight} size="sm" variant="primary">
             View invoices

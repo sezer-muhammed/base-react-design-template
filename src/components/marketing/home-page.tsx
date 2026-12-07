@@ -106,7 +106,7 @@ const structureColumns: RecordTableColumn<(typeof structureRows)[number]>[] = [
           <StatusSignal color={row.color} variant="dot" />
           {row.layer}
         </span>
-        <span className="mt-0.5 block font-mono text-[11px] text-[var(--ds-gray-700)]">
+        <span className="mt-0.5 block text-[12px] text-[var(--ds-gray-700)]">
           {row.id}
         </span>
       </span>
@@ -183,12 +183,7 @@ function Hero() {
     <section className="grid min-h-[calc(100svh-104px)] gap-6 py-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,560px)] xl:items-center xl:gap-8 min-[1800px]:grid-cols-[minmax(0,0.92fr)_minmax(520px,680px)]">
       <Stagger trigger="mount" className="max-w-[720px] min-[1800px]:max-w-[860px]">
         <StaggerItem>
-          <p className="font-mono text-[12px] uppercase text-[var(--ds-gray-700)]">
-            Production base / design system / runtime slots
-          </p>
-        </StaggerItem>
-        <StaggerItem>
-          <h1 className="mt-3 max-w-[760px] text-[42px] font-semibold leading-[1.03] sm:text-[58px]">
+          <h1 className="max-w-[760px] text-[42px] font-semibold leading-[1.03] sm:text-[58px]">
             A compact foundation for a <SpectralText>spectrum</SpectralText> of web products.
           </h1>
         </StaggerItem>
@@ -235,10 +230,7 @@ function Hero() {
         <div className="absolute inset-x-4 bottom-4 rounded-[10px] border border-black/10 bg-white p-4 shadow-[0_1px_2px_rgb(0_0_0_/_0.16)]">
           <div className="grid gap-4 sm:grid-cols-[1fr_220px] sm:items-end">
             <div>
-              <p className="font-mono text-[11px] uppercase text-black/55">
-                Website shell
-              </p>
-              <h2 className="mt-2 text-[24px] font-semibold leading-7 text-[#0a0a0a]">
+              <h2 className="text-[24px] font-semibold leading-7 text-[#0a0a0a]">
                 Header, navigation, content, and component routes now coexist.
               </h2>
             </div>
@@ -288,7 +280,6 @@ function ComponentsSection() {
     <section className="scroll-mt-24 reveal" id="components">
       <DataPanel
         action={<ButtonLink href="/components" icon={ArrowRight} size="sm">Components</ButtonLink>}
-        eyebrow="Components"
         padded
         summary="The landing page consumes the same primitives that the component pages document."
         title="Reusable pieces, already used in the website."
@@ -319,7 +310,6 @@ function RuntimeSection() {
       <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] min-[1800px]:grid-cols-[minmax(0,1fr)_minmax(420px,520px)]">
         <DataPanel
           action={<StatusSignal color="var(--ds-green-700)" variant="pill">runtime map</StatusSignal>}
-          eyebrow="Runtime"
           summary="The project is still frontend-first, but the server-facing contracts have named slots."
           title="Built to accept push, pull, jobs and streams."
         >
@@ -370,7 +360,6 @@ function StructureSection() {
     <section className="scroll-mt-24 reveal" id="structure">
       <DataPanel
         action={<StatusSignal color="var(--ds-gray-1000)" variant="pill">file system</StatusSignal>}
-        eyebrow="Structure"
         summary="The folder layout separates app routes, layout shell, generic primitives, component demos, data, and server contracts."
         title="A project shape that can evolve."
       >
@@ -391,10 +380,7 @@ function FinalCta() {
       <section className="rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] p-5">
       <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
         <div>
-          <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-            Ready for iteration
-          </p>
-          <h2 className="mt-2 text-[26px] font-semibold leading-8">
+          <h2 className="text-[26px] font-semibold leading-8">
             The website is real; the component pages remain the workshop.
           </h2>
         </div>
@@ -417,7 +403,7 @@ function FinalCta() {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] p-3">
-      <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">{label}</p>
+      <p className="text-[12px] text-[var(--ds-gray-700)]">{label}</p>
       <p className="mt-1 text-[20px] font-semibold">{value}</p>
     </div>
   );

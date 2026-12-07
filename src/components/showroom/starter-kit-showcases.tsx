@@ -28,10 +28,11 @@ import {
 } from "@/components/ui/card";
 import { ProgressCell } from "@/components/ui/progress-cell";
 import { RecordTable, type RecordTableColumn } from "@/components/ui/record-table";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { Surface } from "@/components/ui/surface";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { ToggleCell } from "@/components/ui/toggle-cell";
 import { cn } from "@/lib/cn";
+import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 
 const MONTHS_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -160,9 +161,9 @@ export function FormsShowcase() {
   return (
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_360px]">
       <Surface className="overflow-hidden" data-component-id="FORM-01" id="form-01-fields" tone="flat">
-        <SectionHeader
+        <CatalogSectionHeader
           action={<ComponentIdBadge id="FORM-01" />}
-          eyebrow="Form primitives"
+          label="Form primitives"
           summary="Field rhythm, helper copy, validation, switches, and submit actions."
           title="Create workflow form"
         />
@@ -363,9 +364,9 @@ export function WorkflowShowcase() {
   return (
     <div className="grid gap-3 xl:grid-cols-[minmax(0,4fr)_minmax(300px,1fr)]">
       <Surface className="overflow-hidden" data-component-id="FLOW-01" id="flow-01-table-detail" tone="flat">
-        <SectionHeader
+        <CatalogSectionHeader
           action={<ComponentIdBadge id="FLOW-01" />}
-          eyebrow="Workflow"
+          label="Workflow"
           summary="Table, selected row, detail panel, bulk actions, and status feedback as one reusable page pattern."
           title="Table to detail workflow"
         />
@@ -464,9 +465,9 @@ export function ThemeConfigShowcase() {
       </Card>
 
       <Surface className="overflow-hidden" data-component-id="THEME-02" id="theme-02-preview" tone="flat">
-        <SectionHeader
+        <CatalogSectionHeader
           action={<ComponentIdBadge id="THEME-02" />}
-          eyebrow="Preview"
+          label="Preview"
           summary="Configuration should preview realistic product surfaces, not only token swatches."
           title="Configuration preview"
         />
@@ -498,9 +499,9 @@ export function UsageDocsShowcase() {
   return (
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
       <Surface className="overflow-hidden" data-component-id="DOC-01" id="doc-01-usage" tone="flat">
-        <SectionHeader
+        <CatalogSectionHeader
           action={<ComponentIdBadge id="DOC-01" />}
-          eyebrow="Usage"
+          label="Usage"
           summary="Each mature primitive should document intent, expected props, and common mistakes."
           title="Component usage notes"
         />

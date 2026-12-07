@@ -31,25 +31,23 @@ export function Surface({
   );
 }
 
+/**
+ * Section heading for product surfaces: sans title, optional summary and action.
+ * There is deliberately no mono "eyebrow" label here — mono section labels are
+ * catalog chrome (see `components/catalog/catalog-label`).
+ */
 export function SectionHeader({
   action,
-  eyebrow,
   title,
   summary,
 }: {
   action?: ReactNode;
-  eyebrow?: string;
   title: string;
   summary?: string;
 }) {
   return (
     <div className="flex flex-col gap-3 border-b border-[var(--ds-gray-alpha-400)] p-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="mb-1 font-mono text-[11px] uppercase tracking-normal text-[var(--ds-gray-700)]">
-            {eyebrow}
-          </p>
-        ) : null}
         <h2 className="text-[18px] font-semibold leading-6 text-[var(--ds-gray-1000)]">
           {title}
         </h2>

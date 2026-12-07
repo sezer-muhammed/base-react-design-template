@@ -37,8 +37,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { InteractiveSingleBarChart, chartPalette } from "@/components/ui/interactive-charts";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/cn";
+import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 
 const graphData = [
   { color: chartPalette.blue, label: "Vision", value: 72 },
@@ -239,9 +240,9 @@ function ShowroomBand({
       id={componentId.toLowerCase()}
       tone="flat"
     >
-      <SectionHeader
+      <CatalogSectionHeader
         action={<ComponentIdBadge id={componentId} />}
-        eyebrow={eyebrow}
+        label={eyebrow}
         summary={summary}
         title={title}
       />
@@ -482,9 +483,9 @@ function FormExample({
       id="form-01-request"
       tone="flat"
     >
-      <SectionHeader
+      <CatalogSectionHeader
         action={<ComponentIdBadge id="FORM-01" />}
-        eyebrow="Form"
+        label="Form"
         summary="Label, helper text, and validation density."
         title="Runtime request form"
       />
@@ -679,14 +680,14 @@ function GraphCard() {
       id="data-01-bar-graph"
       tone="flat"
     >
-      <SectionHeader
+      <CatalogSectionHeader
         action={
           <>
             <ComponentIdBadge id="DATA-01" />
             <Badge tone="blue">Bar Graph</Badge>
           </>
         }
-        eyebrow="Charts"
+        label="Charts"
         summary="Recharts ile data visualization tonu."
         title="Capability scores"
       />
@@ -744,9 +745,9 @@ function ListExample() {
       id="list-01-workflow"
       tone="flat"
     >
-      <SectionHeader
+      <CatalogSectionHeader
         action={<ComponentIdBadge id="LIST-01" />}
-        eyebrow="List"
+        label="List"
         summary="For moments when a row list works better than cards."
         title="Workflow list"
       />

@@ -28,10 +28,7 @@ export default function GlobalError({
           }}
         >
           <div style={{ maxWidth: "420px" }}>
-            <p style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase" }}>
-              Application error
-            </p>
-            <h1 style={{ fontSize: "28px", margin: "12px 0" }}>
+            <h1 style={{ fontSize: "28px", margin: "0 0 12px" }}>
               Something went wrong
             </h1>
             <p style={{ lineHeight: 1.6, opacity: 0.7 }}>

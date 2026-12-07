@@ -119,7 +119,6 @@ export function ProofSection() {
     <section className="scroll-mt-24 reveal" id="proof">
       <DataPanel
         action={<StatusSignal color="var(--ds-blue-700)" variant="pill">site proof</StatusSignal>}
-        eyebrow="Component proof"
         summary="Catalog primitives are used here as a real product console: search, filters, toggles, cards, state blocks, modal frame, and table composition."
         title="The site uses the system it documents."
       >
@@ -157,8 +156,8 @@ export function ProofSection() {
               eyebrow={<StatusSignal color="var(--ds-green-700)" variant="pill">record</StatusSignal>}
               footer={
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">
-                    source: local preview
+                  <span className="text-[12px] text-[var(--ds-gray-700)]">
+                    Source: local preview
                   </span>
                   <Dialog.Root>
                     <Dialog.Trigger asChild>

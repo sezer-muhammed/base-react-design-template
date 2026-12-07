@@ -24,7 +24,7 @@ export function ProgressCell({
         />
       </span>
       {showValue ? (
-        <span className="w-8 font-mono text-[11px] text-[var(--ds-gray-900)]">
+        <span className="w-8 text-[11px] tabular-nums text-[var(--ds-gray-900)]">
           {Number.isFinite(value) ? `${value}%` : "—"}
         </span>
       ) : null}

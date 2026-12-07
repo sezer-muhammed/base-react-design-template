@@ -12,6 +12,8 @@ npm run build
 
 Keep shared UI vendor-neutral and use the existing `--ds-*` tokens instead of adding one-off colors. New primitives belong in `src/components/ui`; product-specific behavior belongs in `src/features`.
 
+Mono section labels are catalog chrome; product pages and UI primitives never render them. Use `src/components/catalog/catalog-label.tsx` only from catalog code (`npm run lint` checks this).
+
 ## Pull request checklist
 
 - The change has a clear owner and a short usage example.

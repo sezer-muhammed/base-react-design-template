@@ -28,7 +28,7 @@ const deploymentColumns: TableColumn<Deployment>[] = [
     key: "branch",
     header: "Branch",
     render: (row) => (
-      <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 12 }}>
+      <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
         {row.branch}
       </span>
     ),
@@ -101,7 +101,7 @@ const endpointColumns: TableColumn<Endpoint>[] = [
     key: "method",
     header: "Method",
     render: (row) => (
-      <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 12 }}>
+      <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
         {row.method}
       </span>
     ),
@@ -110,7 +110,7 @@ const endpointColumns: TableColumn<Endpoint>[] = [
     key: "path",
     header: "Endpoint",
     render: (row) => (
-      <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 12 }}>
+      <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
         {row.path}
       </span>
     ),

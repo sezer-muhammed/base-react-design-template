@@ -5,10 +5,10 @@ import { ComponentDocPreview } from "@/components/docs/component-doc-preview";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DataPanel } from "@/components/ui/data-panel";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { componentDocs, getComponentDoc } from "@/data/component-docs";
+import { CatalogPanel } from "@/components/catalog/catalog-label";
 
 export function ComponentsIndex() {
   const groups = componentDocs.reduce<Record<string, typeof componentDocs[number][]>>((result, component) => {
@@ -107,20 +107,20 @@ export function ComponentDocPage({ slug }: { slug: string }) {
           </Surface>
         </header>
 
-        <DataPanel action={<StatusSignal color="var(--ds-green-700)" variant="pill">interactive</StatusSignal>} eyebrow="Live preview" summary="This preview uses the actual shared primitive and keeps its surrounding surface intentionally quiet." title={`${component.name} in context`}>
+        <CatalogPanel action={<StatusSignal color="var(--ds-green-700)" variant="pill">interactive</StatusSignal>} label="Live preview" summary="This preview uses the actual shared primitive and keeps its surrounding surface intentionally quiet." title={`${component.name} in context`}>
           <div className="p-4 sm:p-6"><ComponentDocPreview kind={component.preview} /></div>
-        </DataPanel>
+        </CatalogPanel>
 
         <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]">
-          <DataPanel eyebrow="Guidance" title="Use this component with intent">
+          <CatalogPanel label="Guidance" title="Use this component with intent">
             <div className="grid gap-4 p-4 sm:grid-cols-2">
               <div><p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">When to use</p><p className="mt-2 text-[14px] leading-6 text-[var(--ds-gray-900)]">{component.whenToUse}</p></div>
               <div><p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">Usage note</p><p className="mt-2 text-[14px] leading-6 text-[var(--ds-gray-900)]">{component.usage}</p></div>
             </div>
-          </DataPanel>
-          <DataPanel eyebrow="API surface" title="Primary props">
+          </CatalogPanel>
+          <CatalogPanel label="API surface" title="Primary props">
             <div className="grid gap-2 p-4">{component.api.map((item) => <code className="rounded-[6px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-2.5 py-2 text-[12px] text-[var(--ds-gray-900)]" key={item}>{item}</code>)}</div>
-          </DataPanel>
+          </CatalogPanel>
         </div>
 
         <nav aria-label="Component documentation pagination" className="grid gap-3 border-t border-[var(--ds-gray-alpha-300)] pt-5 sm:grid-cols-2">
