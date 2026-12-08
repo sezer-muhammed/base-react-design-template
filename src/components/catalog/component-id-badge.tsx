@@ -52,11 +52,14 @@ export function ComponentIdBadge({ className, id }: { className?: string; id: st
     <button
       aria-label={`Copy component ID ${id}`}
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] px-2 text-[12px] font-normal text-[var(--ds-gray-900)] [font-variant-numeric:tabular-nums]",
-        "outline-none transition-[opacity,translate,color] duration-[250ms,600ms,200ms] [transition-timing-function:ease,var(--spring),ease] hover:text-[var(--ds-gray-1000)] focus-visible:shadow-[var(--ds-focus-ring)]",
-        // Hidden until its card is hovered or it has focus; shown on screens that cannot hover.
-        "translate-x-1 opacity-0 focus-visible:translate-x-0 focus-visible:opacity-100 [@media(hover:none)]:translate-x-0 [@media(hover:none)]:opacity-100",
-        (near || copied) && "translate-x-0 opacity-100",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 overflow-hidden whitespace-nowrap rounded-[8px] border bg-[var(--ds-background-100)] text-[12px] font-normal text-[var(--ds-gray-900)] [font-variant-numeric:tabular-nums]",
+        "outline-none transition-[opacity,max-width,padding,border-color,color] duration-[250ms,600ms,600ms,250ms,200ms] [transition-timing-function:ease,var(--spring),var(--spring),ease,ease] hover:text-[var(--ds-gray-1000)] focus-visible:shadow-[var(--ds-focus-ring)] motion-reduce:transition-none",
+        // Hidden until its card is hovered or it has focus, and folded to no width so it leaves no gap beside the
+        // header's other items; shown on screens that cannot hover.
+        "max-w-0 border-transparent px-0 opacity-0",
+        "focus-visible:max-w-48 focus-visible:border-[var(--ds-gray-alpha-300)] focus-visible:px-2 focus-visible:opacity-100",
+        "[@media(hover:none)]:max-w-48 [@media(hover:none)]:border-[var(--ds-gray-alpha-300)] [@media(hover:none)]:px-2 [@media(hover:none)]:opacity-100",
+        (near || copied) && "max-w-48 border-[var(--ds-gray-alpha-300)] px-2 opacity-100",
         className,
       )}
       data-id-chip=""
