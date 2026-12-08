@@ -18,6 +18,7 @@ const productFacingFiles = [
   "src/components/marketing/**/*.{ts,tsx}",
   "src/components/examples/**/*.{ts,tsx}",
   "src/components/providers/**/*.{ts,tsx}",
+  "src/components/living-background/**/*.{ts,tsx}",
   "src/features/**/*.{ts,tsx}",
 ];
 

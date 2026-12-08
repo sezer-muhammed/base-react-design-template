@@ -57,7 +57,7 @@ export const componentDocs = [
     whenToUse: "Use when a short label needs a small amount of visual emphasis.",
   },
   {
-    api: ["tone: default | muted | accent | warning | dark", "depth: flat | base | lifted | deep | glass", "density: compact | md | spacious"],
+    api: ["tone: default | muted | accent | warning | dark | frost", "depth: flat | base | lifted | deep | glass", "density: compact | md | spacious"],
     category: "Foundations",
     color: "var(--ds-gray-1000)",
     description: "The standard content surface for grouping related information, actions, and states.",
@@ -69,7 +69,7 @@ export const componentDocs = [
     whenToUse: "Use for a focused unit of information or a small product workflow.",
   },
   {
-    api: ["tone: flat | raised | sunken", "HTML section attributes"],
+    api: ["tone: flat | raised | sunken | frost", "HTML section attributes"],
     category: "Foundations",
     color: "var(--ds-gray-1000)",
     description: "A lower-level semantic surface for page regions that should not read as a floating card.",
@@ -105,7 +105,7 @@ export const componentDocs = [
     whenToUse: "Use whenever two or more actions need a deliberate relationship.",
   },
   {
-    api: ["title: string", "summary?: string", "action?: ReactNode", "padded?: boolean"],
+    api: ["title: string", "summary?: string", "action?: ReactNode", "padded?: boolean", "tone?: flat | raised | sunken | frost"],
     category: "Layout",
     color: "var(--ds-teal-700)",
     description: "A titled surface with a consistent section header and optional content padding.",

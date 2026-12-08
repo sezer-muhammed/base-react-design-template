@@ -17,6 +17,8 @@ small **dots**, not filled boxes.
 ## Styling idiom — design tokens via `var(--*)`
 Style with the DS CSS variables, never invented colors. Real names:
 - **Surfaces:** `--ds-background-100` (cards), `--ds-background-200` (page/sunken).
+- **Frost:** `--frost-alpha`, `--frost-blur`, `--frost-saturate`, `--halo-veil`
+  (light and dark values; set by measured contrast, do not lower casually).
 - **Neutral scale:** `--ds-gray-100` … `--ds-gray-1000` (100 lightest → 1000 ink);
   translucent borders/dividers: `--ds-gray-alpha-100` … `--ds-gray-alpha-1000`.
 - **Color families** (each with stops `100/400/700/900/1000`): `--ds-blue-*`,
@@ -36,6 +38,16 @@ grayscale pill with a `tone`-colored dot (`tone="green"` → green dot); pass
 `dot={false}` for a neutral pill. `StatusSignal` does the same with
 `variant="dot" | "inline" | "pill"`. Charts are the only place color fills are
 expected (data series via `chartPalette` or `var(--ds-*)`).
+
+## Depth through light and frost (rule)
+Elevation comes from light and frost, not big shadows. For content over a picture
+or a living background use the frosted tone: `Surface tone="frost"`,
+`Card tone="frost"`, `DataPanel tone="frost"` (or the `.frost` class). Text that
+sits straight on the page gets the halo: `className="frost-ground frost-hug"`.
+Colour arrives only as light: dots, `.light-leak` glows (`--c1`/`--c2` as HSL
+tuples, e.g. `var(--ds-teal-700-value)`), never as coloured text. Controls,
+menus and dialogs stay opaque. Check contrast over the busiest background, in
+light and dark, not over an empty page.
 
 ## Type: sans only, no section labels (rule)
 Mono section labels are catalog chrome; product pages and UI primitives never render them.

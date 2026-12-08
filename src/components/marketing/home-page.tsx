@@ -183,12 +183,12 @@ function Hero() {
     <section className="grid min-h-[calc(100svh-104px)] gap-6 py-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,560px)] xl:items-center xl:gap-8 min-[1800px]:grid-cols-[minmax(0,0.92fr)_minmax(520px,680px)]">
       <Stagger trigger="mount" className="max-w-[720px] min-[1800px]:max-w-[860px]">
         <StaggerItem>
-          <h1 className="max-w-[760px] text-[42px] font-semibold leading-[1.03] sm:text-[58px]">
+          <h1 className="frost-ground frost-hug max-w-[760px] text-[42px] font-semibold leading-[1.03] sm:text-[58px]">
             A compact foundation for a <SpectralText>spectrum</SpectralText> of web products.
           </h1>
         </StaggerItem>
         <StaggerItem>
-          <p className="mt-5 max-w-2xl text-[15px] leading-7 text-[var(--ds-gray-900)]">
+          <p className="frost-ground frost-hug mt-5 max-w-2xl text-[15px] leading-7 text-[var(--ds-gray-900)]">
             {siteConfig.name} is a neutral Next.js template with a real site shell,
             direct component pages, and runtime-ready structure for APIs,
             jobs, streams, triggers, and future transport adapters.

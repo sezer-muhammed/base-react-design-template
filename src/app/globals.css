@@ -1,10 +1,31 @@
 @import "tailwindcss";
 
+/* Dark theme: follows the OS unless <html data-theme="light|dark"> says otherwise (ThemeToggle sets it, and
+   the inline script in app/layout.tsx restores it before first paint). `dark:` in markup means exactly this. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) { @slot; }
+  }
+}
+
 :root {
+  color-scheme: light;
   --background: #fafafa;
   --foreground: #171717;
-  --page-grid-line: rgb(0 0 0 / 0.035);
-  --page-grid-softener: rgb(250 250 250 / 0.72);
+
+  /* Frost: frosted surfaces (.frost) and the halo behind text that sits on the page (.frost-ground).
+     --frost-alpha is set by contrast, not taste: muted text (gray-700 and up) must keep 4.5:1 with the
+     densest part of a living-background creature right behind it. Re-measure if you lower it. */
+  --frost-alpha: 0.78;
+  --frost-bar-alpha: 0.92;
+  --frost-blur: 14px;
+  --frost-saturate: 2;
+  --halo-veil: hsla(var(--ds-background-200-value), 0.72);
+  --rim-light: rgb(255 255 255 / 0.85);
+  --rim-inner: rgb(255 255 255 / 0.28);
+  /* Calm spring for hover lifts (.lift) and other small settles. */
+  --spring: linear(0, 0.063, 0.199, 0.355, 0.503, 0.631, 0.734, 0.814, 0.874, 0.917, 0.947, 0.968, 0.981, 0.99, 0.995, 0.999, 1, 1.001, 1.001, 1.001, 1, 1);
 
   --ds-background-100-value: 0, 0%, 100%;
   --ds-background-200-value: 0, 0%, 98%;
@@ -246,10 +267,14 @@
  * both selectors below. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --frost-alpha: 0.8;
+    --frost-bar-alpha: 0.9;
+    --halo-veil: hsla(var(--ds-background-200-value), 0.9);
+    --rim-light: rgb(255 255 255 / 0.07);
+    --rim-inner: rgb(255 255 255 / 0.04);
     --background: #000000;
     --foreground: #ededed;
-    --page-grid-line: rgb(255 255 255 / 0.055);
-    --page-grid-softener: rgb(0 0 0 / 0.58);
     --ds-background-100-value: 0, 0%, 4%;
     --ds-background-200-value: 0, 0%, 0%;
     --ds-gray-100-value: 0, 0%, 10%;
@@ -311,10 +336,14 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+  --frost-alpha: 0.8;
+  --frost-bar-alpha: 0.9;
+  --halo-veil: hsla(var(--ds-background-200-value), 0.9);
+  --rim-light: rgb(255 255 255 / 0.07);
+  --rim-inner: rgb(255 255 255 / 0.04);
   --background: #000000;
   --foreground: #ededed;
-  --page-grid-line: rgb(255 255 255 / 0.055);
-  --page-grid-softener: rgb(0 0 0 / 0.58);
   --ds-background-100-value: 0, 0%, 4%;
   --ds-background-200-value: 0, 0%, 0%;
   --ds-gray-100-value: 0, 0%, 10%;
@@ -346,6 +375,21 @@
   --ds-teal-100-value: 169, 78%, 7%;
   --ds-teal-400-value: 171, 85%, 13%;
   --ds-teal-900-value: 174, 90%, 41%;
+  --ds-indigo-100-value: 245, 45%, 14%;
+  --ds-indigo-400-value: 245, 60%, 26%;
+  --ds-indigo-900-value: 244, 90%, 75%;
+  --ds-orange-100-value: 24, 80%, 10%;
+  --ds-orange-400-value: 24, 90%, 24%;
+  --ds-orange-900-value: 26, 95%, 62%;
+  --ds-slate-100-value: 215, 18%, 14%;
+  --ds-slate-400-value: 215, 14%, 26%;
+  --ds-slate-900-value: 214, 14%, 68%;
+  --ds-sky-100-value: 196, 60%, 11%;
+  --ds-sky-400-value: 196, 80%, 22%;
+  --ds-sky-900-value: 196, 90%, 64%;
+  --ds-bronze-100-value: 36, 35%, 11%;
+  --ds-bronze-400-value: 36, 40%, 22%;
+  --ds-bronze-900-value: 38, 48%, 62%;
   --ds-gray-alpha-100: #ffffff0f;
   --ds-gray-alpha-200: #ffffff17;
   --ds-gray-alpha-300: #ffffff21;
@@ -371,21 +415,25 @@
   }
 }
 
+/* The page colour sits on <html>, and <body> stays transparent: a background layer (the living background,
+   z-index -1 inside body) then shows above the page colour and below the content. No grid pattern: depth
+   comes from light and frost, not from lines on the page. */
 html {
-  background: var(--ds-background-200);
+  background: var(--background);
   color: var(--foreground);
-  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
+  /* Containing block for .living-background, so it spans the whole page and scrolls with it. */
+  position: relative;
   min-width: 320px;
-  background:
-    radial-gradient(circle at 50% 0%, var(--page-grid-softener) 0, transparent 720px),
-    linear-gradient(var(--page-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--page-grid-line) 1px, transparent 1px),
-    var(--background);
-  background-position: center top;
-  background-size: auto, 72px 72px, 72px 72px, auto;
+  background: transparent;
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   /* High-quality global text rendering */
@@ -430,6 +478,10 @@ body {
     0 14px 30px -26px rgb(0 0 0 / 0.4);
 }
 
+@keyframes srt-spin {
+  to { transform: rotate(1turn); }
+}
+
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(-4px); }
 }
@@ -445,24 +497,41 @@ body {
   }
 }
 
-@supports (animation-timeline: scroll()) {
-  .reveal {
-    animation: reveal-up 0.4s ease both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 22%;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .reveal {
+      animation: reveal-up 0.4s ease both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
 
-  .stagger > * {
-    animation: reveal-up 0.4s ease both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 28%;
-  }
+    .stagger > * {
+      animation: reveal-up 0.4s ease both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 28%;
+    }
 
-  .stagger > *:nth-child(2) { animation-delay: 55ms; }
-  .stagger > *:nth-child(3) { animation-delay: 110ms; }
-  .stagger > *:nth-child(4) { animation-delay: 165ms; }
-  .stagger > *:nth-child(5) { animation-delay: 220ms; }
-  .stagger > *:nth-child(6) { animation-delay: 275ms; }
+    .stagger > *:nth-child(2) { animation-delay: 55ms; }
+    .stagger > *:nth-child(3) { animation-delay: 110ms; }
+    .stagger > *:nth-child(4) { animation-delay: 165ms; }
+    .stagger > *:nth-child(5) { animation-delay: 220ms; }
+    .stagger > *:nth-child(6) { animation-delay: 275ms; }
+
+    /* An element with an opacity animation is drawn as a group of its own, and a backdrop blur only sees
+       what is inside its group: a frosted surface inside a fading wrapper loses the background behind it,
+       which then shows through sharp. So a wrapper that holds frost stays put and its children make the
+       entrance instead. */
+    .reveal:has(.frost, .frost-ground),
+    .stagger > :has(.frost, .frost-ground) {
+      animation: none;
+    }
+
+    .reveal:has(.frost, .frost-ground) > :not(:has(.frost, .frost-ground), .frost, .frost-ground) {
+      animation: reveal-up 0.4s ease both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
+  }
 }
 
 .hairline-grid {
@@ -719,6 +788,157 @@ body {
   --site-shell-max: clamp(96rem, 94vw, 140rem);
 }
 
+/* ── Frost and light ──────────────────────────────────────────────────────────
+   Depth comes through light and frost. Text stays neutral; colour appears only
+   as light behind or around surfaces (dots, glows, leaks). Layered as components
+   so a utility class in the markup still wins. */
+@layer components {
+  /* Frosted surface: translucent page colour + a blur wider than any background
+     detail, with a saturation lift so what is behind reads as soft colour, not
+     noise. Use for content (cards, panels, bars). */
+  .frost {
+    background: hsla(var(--ds-background-100-value), var(--frost-alpha));
+    -webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+    backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+  }
+
+  /* Sticky bars and navigation: page content scrolls beneath them, so they stay nearly opaque. */
+  .frost-bar {
+    --frost-alpha: var(--frost-bar-alpha);
+  }
+
+  /* Text halo: for text that sits straight on the page (a page intro, a heading
+     between cards). Nothing shows until something moves behind the words; there
+     it turns soft and pale under them. A feathered blur and a veil of the page
+     colour (--halo-veil), no edge, no box: on an empty page it cannot be seen. */
+  .frost-ground {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .frost-ground::before {
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    inset: -6px -12px;
+    background: var(--halo-veil);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    --feather-x: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    --feather-y: linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+    -webkit-mask-image: var(--feather-x), var(--feather-y);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--feather-x), var(--feather-y);
+    mask-composite: intersect;
+    content: "";
+  }
+
+  /* The halo hugs the words, not the whole row, so things beside a heading stay sharp. */
+  .frost-hug {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  /* Full-width bands (a footer): the halo keeps to the block. */
+  .frost-flush::before {
+    inset: 0;
+    --feather-x: linear-gradient(#000, #000);
+    --feather-y: linear-gradient(to bottom, transparent, #000 14px);
+  }
+
+  /* No backdrop-filter, or a reader who asks for less transparency: plain opaque surfaces. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .frost { background: var(--ds-background-100); }
+    .frost-ground::before { background: var(--ds-background-200); }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .frost {
+      background: var(--ds-background-100);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .frost-ground::before {
+      background: var(--ds-background-200);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Coloured light leaking from behind a surface. Hues are HSL tuples in --c1 / --c2,
+     e.g. style={{ "--c1": "var(--ds-teal-700-value)" }}. The glow is cut away behind
+     the surface (all but a rim under its edge), so it never tints the text on a
+     frosted card. */
+  .light-leak {
+    position: relative;
+    isolation: isolate;
+    --c1: var(--ds-sky-700-value);
+    --c2: var(--ds-purple-700-value);
+  }
+
+  .light-leak::before {
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    inset: -26px -22px -30px;
+    border-radius: 48px;
+    background:
+      radial-gradient(60% 70% at 25% 40%, hsl(var(--c1)), transparent 70%),
+      radial-gradient(60% 70% at 78% 60%, hsl(var(--c2)), transparent 70%);
+    filter: blur(36px);
+    opacity: 0.5;
+    clip-path: polygon(evenodd,
+      -200px -200px, calc(100% + 200px) -200px, calc(100% + 200px) calc(100% + 200px), -200px calc(100% + 200px), -200px -200px,
+      32px 36px, calc(100% - 32px) 36px, calc(100% - 32px) calc(100% - 40px), 32px calc(100% - 40px), 32px 36px);
+    content: "";
+  }
+
+  /* Hover lift on the spring, no tilt. */
+  .lift {
+    transition: transform 0.7s var(--spring), box-shadow 0.3s;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .lift:hover { transform: translateY(-4px); }
+  }
+
+  /* Dot charts (components/ui/dot-charts): stacks of dots rise in on first view. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dot-reveal circle {
+      opacity: 0;
+      scale: 0.3;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.5s ease var(--d, 0ms), scale 0.7s var(--spring) var(--d, 0ms);
+    }
+
+    .dot-reveal.is-shown circle {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  /* The living background (components/living-background): the holder spans the
+     whole page (body is its containing block) and sits under the content. Every
+     creature is a small canvas moved inside it, so creatures live in page space
+     and scroll with the content; the holder clips them, so none adds scroll size. */
+  .living-background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .living-background canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+}
+
 /* Print: drop elevation, compact type, avoid breaking cards across pages, and
    keep progress fills colored. Generic enough for any report-style page. */
 @media print {
@@ -730,6 +950,10 @@ body {
   .depth-surface,
   .depth-surface::after {
     box-shadow: none;
+  }
+
+  .living-background {
+    display: none;
   }
 
   body {

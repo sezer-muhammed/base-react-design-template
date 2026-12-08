@@ -1,6 +1,12 @@
 import Image from "next/image";
 import { SiteShell } from "@/components/layout/site-shell";
 import { ActionShowcase } from "@/components/showroom/action-showcase";
+import {
+  FrostShowcase,
+  LivingBackgroundShowcase,
+  PatternsShowcase,
+} from "@/components/showroom/atmosphere-showcase";
+import type { LivingBackgroundPack } from "@/components/living-background";
 import { ChartShowcase } from "@/components/showroom/chart-showcase";
 import { FileUploadShowcase } from "@/components/showroom/file-upload-showcase";
 import { PrimitivesShowcase } from "@/components/showroom/primitives-showcase";
@@ -78,15 +84,21 @@ export const catalogSectionKeys = [
   "animation",
   "motion",
   "primitives",
+  "frost",
+  "living",
+  "patterns",
 ] as const;
 
 export type CatalogSectionKey = (typeof catalogSectionKeys)[number];
 
 export function ShowroomPage({
+  atmospherePack,
   intro = true,
   sections = catalogSectionKeys,
   introSlot,
 }: {
+  // The living-background pack the "living" section asks for on open; none leaves the site setting alone.
+  atmospherePack?: LivingBackgroundPack | "off";
   intro?: boolean;
   sections?: readonly CatalogSectionKey[];
   // Optional custom hero rendered in place of the default IntroPanel — used by
@@ -513,6 +525,45 @@ export function ShowroomPage({
               summary="Toggles, segmented controls, search, pagination, type scale, score colors, chart palette, logo avatars, and state placeholders synced from production apps."
             >
               <PrimitivesShowcase />
+            </ShowcaseSection>
+            ) : null}
+
+            {visibleSections.has("frost") ? (
+            <ShowcaseSection
+              componentId="S-24"
+              id="frost"
+              kicker="24 / Frost and light"
+              layout={catalogSectionLayouts.frost}
+              title="Frosted surfaces, halo, leaks"
+              summary="Frost for content, a halo for text that sits on the page, and colour only as light around the glass."
+            >
+              <FrostShowcase />
+            </ShowcaseSection>
+            ) : null}
+
+            {visibleSections.has("living") ? (
+            <ShowcaseSection
+              componentId="S-25"
+              id="living"
+              kicker="25 / Living background"
+              layout={catalogSectionLayouts.living}
+              title="Creatures behind the page"
+              summary="Dot pixel art that lives in page space, under frosted content. Off unless a product turns it on."
+            >
+              <LivingBackgroundShowcase initialPack={atmospherePack} />
+            </ShowcaseSection>
+            ) : null}
+
+            {visibleSections.has("patterns") ? (
+            <ShowcaseSection
+              componentId="S-26"
+              id="patterns"
+              kicker="26 / Patterns"
+              layout={catalogSectionLayouts.patterns}
+              title="Contact, magnetic action, dot charts"
+              summary="Small, finished pieces in the same language: frosted, neutral text, colour as light."
+            >
+              <PatternsShowcase />
             </ShowcaseSection>
             ) : null}
 
@@ -1022,9 +1073,9 @@ function ShowcaseSection({
             <ComponentIdBadge id={componentId} />
             <span>{kicker}</span>
           </CatalogLabel>
-          <h2 className="mt-1 text-[24px] font-semibold leading-7">{title}</h2>
+          <h2 className="frost-ground frost-hug mt-1 text-[24px] font-semibold leading-7">{title}</h2>
         </div>
-        <p className="max-w-xl text-[13px] leading-5 text-[var(--ds-gray-900)]">
+        <p className="frost-ground frost-hug max-w-xl text-[13px] leading-5 text-[var(--ds-gray-900)]">
           {summary}
         </p>
       </div>

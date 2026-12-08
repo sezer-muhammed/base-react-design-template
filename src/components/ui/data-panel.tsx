@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { SectionHeader, Surface, type SurfaceTone } from "@/components/ui/surface";
 import { cn } from "@/lib/cn";
 
 export function DataPanel({
@@ -23,7 +23,7 @@ export function DataPanel({
   padded?: boolean;
   summary?: string;
   title: string;
-  tone?: "flat" | "raised" | "sunken";
+  tone?: SurfaceTone;
 }) {
   return (
     <Surface

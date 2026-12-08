@@ -116,6 +116,17 @@ export const siteNavigationTree: RecursiveMenuItem[] = [
     ],
   },
   {
+    href: "/atmosphere",
+    label: "Atmosphere",
+    meta: "frost & light",
+    status: "active",
+    children: [
+      { href: "/atmosphere#frost", label: "Frost and light", meta: "surfaces", status: "ready" },
+      { href: "/atmosphere#living", label: "Living background", meta: "sea · sky", status: "active" },
+      { href: "/atmosphere#patterns", label: "Patterns", meta: "contact · charts", status: "ready" },
+    ],
+  },
+  {
     href: "/motion",
     label: "Motion",
     meta: "motion",

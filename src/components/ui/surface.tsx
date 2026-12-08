@@ -1,9 +1,11 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type SurfaceTone = "flat" | "raised" | "sunken";
+export type SurfaceTone = "flat" | "raised" | "sunken" | "frost";
 
 const toneClasses: Record<SurfaceTone, string> = {
+  // Translucent and blurred: for content over a living background or any picture behind the page.
+  frost: "depth-surface frost border-[var(--ds-gray-alpha-400)]",
   flat: "border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]",
   raised:
     "depth-surface border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]",
