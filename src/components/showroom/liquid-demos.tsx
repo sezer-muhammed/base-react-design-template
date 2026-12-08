@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { CalmField } from "@/components/ui/calm-field";
 import { StatusDot } from "@/components/ui/status-signal";
 import { FerroVessel } from "@/components/ui/ferro-vessel";
 import { Gauge } from "@/components/ui/gauge";
@@ -196,40 +195,18 @@ export function FerroDropList() {
   );
 }
 
-/** Gauge variant="vessel": small glasses that fill to the value. */
-export function VesselGaugeDemo() {
+/** Gauge variant="vessel": two small glasses that fill to their values; the button spikes the CPU. */
+export function VesselGauges() {
   const [spike, setSpike] = useState(false);
   return (
-    <Demo note={'Gauge variant="vessel". The level springs and sways once when it changes.'} title="Filling vessel">
+    <div className="grid justify-items-center gap-3">
       <div className="flex flex-wrap items-end justify-center gap-8">
-        <Gauge color={spike ? "var(--ds-red-700)" : "var(--ds-teal-700)"} label="CPU" word={spike ? "High" : "Normal"} unit="%" value={spike ? 93 : 68} variant="vessel" />
-        <Gauge color="var(--ds-green-700)" label="Readiness" word="Ready" unit="%" value={86} variant="vessel" />
+        <Gauge color={spike ? "var(--ds-red-700)" : "var(--ds-teal-700)"} label="CPU" unit="%" value={spike ? 93 : 68} variant="vessel" word={spike ? "High" : "Normal"} />
+        <Gauge color="var(--ds-green-700)" label="Readiness" unit="%" value={86} variant="vessel" word="Ready" />
       </div>
-      <div className="flex justify-center">
-        <Button aria-pressed={spike} onClick={() => setSpike((x) => !x)} size="sm" type="button" variant="secondary">
-          {spike ? "Calm it down" : "Spike CPU"}
-        </Button>
-      </div>
-    </Demo>
-  );
-}
-
-/** The calm fields that replace dense dot grids: ferrofluid drop (default), sparse dot field, pool of light. */
-export function CalmFieldDemo() {
-  return (
-    <div className="grid gap-3 md:grid-cols-3">
-      <Demo note="Default. One drop leans toward your pointer." title="Ferrofluid drop">
-        <CalmField height={150} />
-      </Demo>
-      <Demo note={'variant="sparse": only the dots near your pointer light up.'} title="Sparse dot field">
-        <CalmField height={150} variant="sparse" />
-      </Demo>
-      <Demo note={'variant="pool": a soft light under a frosted panel.'} title="Pool of light">
-        <CalmField height={150} variant="pool">
-          <b className="text-[14px] font-semibold text-[var(--ds-gray-1000)]">Drop files to upload</b>
-          <span className="text-[13px] text-[var(--ds-gray-900)]">PDF or PNG, up to 25 MB each</span>
-        </CalmField>
-      </Demo>
+      <Button aria-pressed={spike} onClick={() => setSpike((x) => !x)} size="sm" type="button" variant="secondary">
+        {spike ? "Calm it down" : "Spike CPU"}
+      </Button>
     </div>
   );
 }

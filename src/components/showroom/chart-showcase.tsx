@@ -19,7 +19,7 @@ import { Gauge } from "@/components/ui/gauge";
 import { DumbbellChart } from "@/components/ui/charts/dumbbell";
 import { useOnScreen, useReducedMotion } from "@/components/ui/charts/chart-kit";
 import { Segmented } from "@/components/ui/toggle";
-import { VesselGaugeDemo } from "./liquid-demos";
+import { VesselGauges } from "./liquid-demos";
 import { Surface } from "@/components/ui/surface";
 import { StatusSignal } from "@/components/ui/status-signal";
 import {
@@ -299,10 +299,10 @@ export function ChartShowcase() {
             </>
           }
           label="Radial"
-          summary="Ring clocks: each value is a ring swept from twelve o'clock, colour only as light on the ring. The thin arc is the quieter variant for one number."
+          summary="Ring clocks: each value is a ring swept from twelve o'clock, colour only as light on the ring. The thin arc is the quieter variant for one number; the filling vessel is the liquid one."
           title="Capacity gauges"
         />
-        <div className="grid gap-6 p-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 p-5 md:grid-cols-2">
           <GaugeDemo caption="Ring clock, the default. Two values, one inside the other.">
             <Gauge
               label="CPU and readiness"
@@ -324,9 +324,9 @@ export function ChartShowcase() {
               <Gauge color="var(--ds-green-700)" label="Readiness" value={86} variant="arc" word="Ready" />
             </div>
           </GaugeDemo>
-        </div>
-        <div className="px-5 pb-5">
-          <VesselGaugeDemo />
+          <GaugeDemo caption={'Filling vessel, variant="vessel": the level springs and sways once when it changes.'}>
+            <VesselGauges />
+          </GaugeDemo>
         </div>
       </Surface>
 
