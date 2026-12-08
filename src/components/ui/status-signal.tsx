@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { LiveWave } from "@/components/ui/live-indicator";
+import { StatusDrop } from "@/components/ui/status-drop";
 import { cn } from "@/lib/cn";
 
 /**
@@ -14,9 +15,11 @@ type StatusSignalVariant = "dot" | "inline" | "pill" | "cell" | "glass";
  * - "edge" (default): a thin light on the left edge of its row that leaks a little into it. Put it first in a
  *   row that has `relative` and about 12 px of left padding; it fills the row's height.
  * - "light": a dot of light with no ring, inline with the text.
+ * - "ferro": a ferrofluid drop of the state's light; when the colour changes, a new drop falls into place,
+ *   squashes once and settles (status-drop.tsx).
  * Other looks are added here as variants of the same mark.
  */
-export type StatusDotVariant = "edge" | "light";
+export type StatusDotVariant = "edge" | "light" | "ferro";
 
 export function StatusDot({
   className,
@@ -38,6 +41,8 @@ export function StatusDot({
 }) {
   const style = { "--c": color } as CSSProperties;
   const a11y = label ? { "aria-label": label, role: "img" as const } : { "aria-hidden": true as const };
+
+  if (variant === "ferro") return <StatusDrop className={className} color={color} label={label} />;
 
   if (variant === "edge") {
     return <span {...a11y} className={cn("status-edge", className)} data-dashed={dashed ? "" : undefined} style={style} />;

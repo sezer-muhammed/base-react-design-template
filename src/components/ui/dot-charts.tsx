@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { allocateDots, dotsFor, dotUnit, fieldGrid, logTicks, neckAmount, type Bin } from "@/lib/dot-scale";
-import { subscribeTheme } from "@/lib/theme";
+import { Ferro, FERRO_SPECTRUM, parseColor } from "@/lib/ferro";
+import { currentTheme, subscribeTheme } from "@/lib/theme";
 
 /**
  * Dot charts: every mark is a round dot, colour is the only fill, text stays neutral. One dot stands for a round
  * number of items, so a chart holds a few hundred generous dots, never thousands of specks.
  * - DotField: a total as a crowd, grouped and coloured by category. With motion="liquid" (the default) the dots
  *   pour in by group, drift on one slow wave, merge like drops where same-colour neighbours drift close, and part
- *   around the pointer.
+ *   around the pointer. The liquid is the ferrofluid engine (lib/ferro: one bead per dot, data look, only
+ *   same-colour drops fuse); without WebGL2, or for more than eight groups, the Canvas2D painter below draws it.
  * - DotHistogram: counts over a log scale as stacks of dots, with named items marked on it; the dots pour in.
  * With reduced motion, or motion="still", both are drawn at once and stay still.
  */
@@ -183,24 +185,88 @@ export function DotField({
 
     // One loop, running only while the chart is on screen and the tab is visible.
     const frame = (now: number) => { raf = 0; paint(now - t0, false); wake(); };
-    const wake = () => { if (!raf && seen && onScreen && !document.hidden && !still) raf = requestAnimationFrame(frame); };
+    const wake = () => { if (!raf && !ferro && seen && onScreen && !document.hidden && !still) raf = requestAnimationFrame(frame); };
     const sleep = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
     const redraw = () => (still ? paint(0, seen) : paint(seen ? performance.now() - t0 : 0, false));
 
     colours(); layout();
+
+    // Liquid motion through the ferrofluid engine: one bead per dot, its home on the dot's slot. The painter below
+    // stays the still frame (reduced motion, motion="still") and the fallback.
+    let ferro: Ferro | null = null, poured = false;
+    const enginePalette = () => groups.map((grp, gi) => {
+      if (grp.color) return fills[gi];
+      const a = parseColor(fills[gi]), b = parseColor("var(--ds-background-100)", cv);
+      return `rgb(${a.map((v, k) => Math.round((v * 0.5 + b[k] * 0.5) * 255)).join(",")})`;
+    });
+    if (!still && seen && groups.length <= 8) {
+      try {
+        ferro = new Ferro({
+          canvas: cv,
+          name: "dot field",
+          // Low cohesion: at 0.3 the beads pulled each other into clumps (6.6 px mean off their slots, measured);
+          // at 0.05 they stay on their slots (0.4 px) and only the field fuses neighbours the wave brings close.
+          sim: { spacing: pitch / 2, viscosity: 4, tension: 0.05 },
+          look: { mode: "data", theme: currentTheme(), spectrum: FERRO_SPECTRUM, palette: enginePalette(), intensity: 0.45, splat: pitch < 14 ? 1.34 : 1.4, dome: pitch * 0.4, shadow: 0.35 },
+          pointer: "repel",
+          pointerRadius: pitch * 4.2,
+          pointerStrength: 0.5,
+          reducedMotion: false,
+          layout(sim) {
+            sim.clear();
+            sim.homeK = 110;
+            for (const p of dots) {
+              const b = sim.add(p.bx, poured ? p.by : -pitch - (p.by % (pitch * 3)), p.g);
+              if (b < 0) break;
+              sim.hasHome[b] = 1; sim.hx[b] = p.bx; sim.hy[b] = p.by;
+              sim.delay[b] = poured ? 0 : p.delay / 1000;
+            }
+            poured = true;
+          },
+          script(sim, t) {
+            // One slow wave, eight dots long, as the painter's drift.
+            const A = pitch * 0.16, k = (2 * Math.PI) / (pitch * 8);
+            let b = 0;
+            for (const p of dots) {
+              if (!sim.alive[b]) break;
+              sim.hx[b] = p.bx + A * Math.sin(k * p.bx + k * 0.5 * p.by - t * 0.7);
+              sim.hy[b] = p.by + A * 0.8 * Math.cos(k * 0.6 * p.bx - k * p.by - t * 0.55);
+              b++;
+            }
+          },
+        });
+        if (ferro.renderer !== "webgl2") { ferro.destroy(); ferro = null; }
+        else ferro.start();
+      } catch {
+        ferro = null;
+      }
+    }
+
     if (seen && !still) t0 = performance.now();
-    redraw();
+    if (!ferro) redraw();
     const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); else sleep(); });
     io.observe(cv);
     const onVisibility = () => (document.hidden ? sleep() : wake());
     document.addEventListener("visibilitychange", onVisibility);
     const at = (e: PointerEvent) => { const b = cv.getBoundingClientRect(); ptr.x = e.clientX - b.left; ptr.y = e.clientY - b.top; ptr.in = true; };
     const leave = () => { ptr.in = false; };
-    if (!still) { cv.addEventListener("pointermove", at); cv.addEventListener("pointerdown", at); cv.addEventListener("pointerleave", leave); }
-    const ro = new ResizeObserver(() => { if (cv.clientWidth !== lastWidth) { layout(); redraw(); } });
+    if (!still && !ferro) { cv.addEventListener("pointermove", at); cv.addEventListener("pointerdown", at); cv.addEventListener("pointerleave", leave); }
+    // With the engine, a new width lays the grid out again; the engine sees the new size and re-seats the beads.
+    const ro = new ResizeObserver(() => { if (cv.clientWidth !== lastWidth) {
+        layout();
+        if (!ferro) return redraw();
+        ferro.setSim({ spacing: pitch / 2 });
+        ferro.setLook({ splat: pitch < 14 ? 1.34 : 1.4, dome: pitch * 0.4 });
+        ferro.relayout();
+      } });
     ro.observe(cv);
-    const stopTheme = subscribeTheme(() => { colours(); redraw(); });
+    const stopTheme = subscribeTheme(() => {
+      colours();
+      if (ferro) ferro.setLook({ theme: currentTheme(), palette: enginePalette() });
+      else redraw();
+    });
     return () => {
+      ferro?.destroy();
       sleep(); io.disconnect(); ro.disconnect(); stopTheme();
       document.removeEventListener("visibilitychange", onVisibility);
       cv.removeEventListener("pointermove", at); cv.removeEventListener("pointerdown", at); cv.removeEventListener("pointerleave", leave);

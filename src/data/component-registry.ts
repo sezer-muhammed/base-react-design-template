@@ -505,6 +505,16 @@ export const componentRegistry = [
     section: "Primitives",
   },
   {
+    aliases: ["liquid", "toggle", "switch", "segmented", "thumb", "progress", "spinner", "loader", "loading", "ferrofluid"],
+    color: "var(--ds-purple-700)",
+    description: "Liquid controls on springs: liquid toggle and its variants, the liquid segmented thumb, liquid and dotted progress, gathering-dots and liquid-drop spinners.",
+    anchor: "prim-liquid",
+    sectionId: "controls",
+    id: "PRIM-10",
+    name: "Liquid Controls",
+    section: "Primitives",
+  },
+  {
     aliases: ["search", "search input", "filter box", "live results", "typeahead"],
     color: "var(--ds-gray-1000)",
     description: "Bold search that lists live results as you type, with the count; or a quiet frosted field with a key hint.",

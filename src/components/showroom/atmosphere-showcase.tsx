@@ -14,6 +14,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactCard } from "@/components/ui/contact-card";
 import { DataPanel } from "@/components/ui/data-panel";
+import { FerroPerfNote, FerroVesselDemo } from "./liquid-demos";
 import { DotField, DotHistogram } from "@/components/ui/dot-charts";
 import { Magnetic } from "@/components/ui/magnetic";
 import { StatusSignal } from "@/components/ui/status-signal";
@@ -295,11 +296,17 @@ export function DotChartsShowcase() {
           <CardTitle>Every project this year, by status</CardTitle>
           <CardDescription>
             A total as a crowd of a few hundred dots, each standing for a round number of projects. They pour in by
-            status, drift slowly, and part where you point. The legend keeps the exact numbers.
+            status, drift slowly, and part where you point; neighbours of the same colour flow together like drops of
+            ferrofluid. The legend keeps the exact numbers.
           </CardDescription>
         </CardHeader>
         <DotField groups={projectGroups} label="Projects this year by status" unitLabel="projects" />
+        <div className="mt-4">
+          <FerroPerfNote />
+        </div>
       </Card>
+
+      <FerroVesselDemo />
 
       <Card tone="frost">
         <CardHeader>

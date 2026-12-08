@@ -18,6 +18,8 @@ import {
 import { Gauge } from "@/components/ui/gauge";
 import { DumbbellChart } from "@/components/ui/charts/dumbbell";
 import { useOnScreen, useReducedMotion } from "@/components/ui/charts/chart-kit";
+import { Segmented } from "@/components/ui/toggle";
+import { VesselGauges } from "./liquid-demos";
 import { Surface } from "@/components/ui/surface";
 import { StatusSignal } from "@/components/ui/status-signal";
 import {
@@ -182,23 +184,7 @@ export function ChartShowcase() {
           title="Operational signal chart"
         />
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ds-gray-alpha-300)] px-4 py-2">
-          <div className="flex items-center gap-1 rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] p-1">
-            {signalRangeOptions.map((option) => (
-              <button
-                aria-pressed={signalRange === option.value}
-                className={`h-7 rounded-[5px] px-2.5 text-[12px] font-medium transition ${
-                  signalRange === option.value
-                    ? "bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)]"
-                    : "text-[var(--ds-gray-700)] hover:bg-[var(--ds-gray-100)] hover:text-[var(--ds-gray-1000)]"
-                }`}
-                key={option.value}
-                onClick={() => setSignalRange(option.value)}
-                type="button"
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          <Segmented label="Range" onChange={setSignalRange} options={signalRangeOptions} value={signalRange} />
           <div className="flex flex-wrap items-center gap-1.5">
             {signalSeries.map((item) => {
               const isActive = visibleSignals.includes(item.key);
@@ -313,10 +299,10 @@ export function ChartShowcase() {
             </>
           }
           label="Radial"
-          summary="Ring clocks: each value is a ring swept from twelve o'clock, colour only as light on the ring. The thin arc is the quieter variant for one number."
+          summary="Ring clocks: each value is a ring swept from twelve o'clock, colour only as light on the ring. The thin arc is the quieter variant for one number; the filling vessel is the liquid one."
           title="Capacity gauges"
         />
-        <div className="grid gap-6 p-5 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-6 p-5 md:grid-cols-2">
           <GaugeDemo caption="Ring clock, the default. Two values, one inside the other.">
             <Gauge
               label="CPU and readiness"
@@ -337,6 +323,9 @@ export function ChartShowcase() {
               <LiveArcGauge />
               <Gauge color="var(--ds-green-700)" label="Readiness" value={86} variant="arc" word="Ready" />
             </div>
+          </GaugeDemo>
+          <GaugeDemo caption={'Filling vessel, variant="vessel": the level springs and sways once when it changes.'}>
+            <VesselGauges />
           </GaugeDemo>
         </div>
       </Surface>
