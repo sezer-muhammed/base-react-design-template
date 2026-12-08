@@ -204,17 +204,28 @@ export function Segmented<T extends string | number>({
     m.raf = requestAnimationFrame(frame);
   }, [index, paint]);
 
-  useLayoutEffect(() => { place(false); }, [place]);
+  const placeRef = useRef(place);
+  useLayoutEffect(() => {
+    placeRef.current = place;
+    place(false);
+  }, [place]);
 
+  // A new size (fonts arriving, a narrower screen) re-seats the thumb at once. Observed once, so a change of
+  // option never re-creates the observer (its first callback would make the move instant).
   useEffect(() => {
     const el = groupRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => place(true));
+    let width = el.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.offsetWidth === width) return;
+      width = el.offsetWidth;
+      placeRef.current(true);
+    });
     ro.observe(el);
-    document.fonts?.ready.then(() => place(true)).catch(() => {});
+    document.fonts?.ready.then(() => placeRef.current(true)).catch(() => {});
     const m = motion.current;
     return () => { ro.disconnect(); cancelAnimationFrame(m.raf); };
-  }, [place]);
+  }, []);
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const n = options.length;

@@ -207,7 +207,7 @@ export function DotField({
           // Low cohesion: at 0.3 the beads pulled each other into clumps (6.6 px mean off their slots, measured);
           // at 0.05 they stay on their slots (0.4 px) and only the field fuses neighbours the wave brings close.
           sim: { spacing: pitch / 2, viscosity: 4, tension: 0.05 },
-          look: { mode: "data", theme: currentTheme(), spectrum: FERRO_SPECTRUM, palette: enginePalette(), intensity: 0.45, splat: pitch < 14 ? 1.36 : 1.46, dome: pitch * 0.4, shadow: 0.35 },
+          look: { mode: "data", theme: currentTheme(), spectrum: FERRO_SPECTRUM, palette: enginePalette(), intensity: 0.45, splat: pitch < 14 ? 1.34 : 1.4, dome: pitch * 0.4, shadow: 0.35 },
           pointer: "repel",
           pointerRadius: pitch * 4.2,
           pointerStrength: 0.5,
@@ -256,7 +256,7 @@ export function DotField({
         layout();
         if (!ferro) return redraw();
         ferro.setSim({ spacing: pitch / 2 });
-        ferro.setLook({ splat: pitch < 14 ? 1.36 : 1.46, dome: pitch * 0.4 });
+        ferro.setLook({ splat: pitch < 14 ? 1.34 : 1.4, dome: pitch * 0.4 });
         ferro.relayout();
       } });
     ro.observe(cv);
