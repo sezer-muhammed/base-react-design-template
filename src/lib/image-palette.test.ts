@@ -49,6 +49,15 @@ describe("edgeAura", () => {
     expect(right.rgb[0]).toBeGreaterThan(right.rgb[2]);
   });
 
+  it("lights a white edge with the picture's most vivid colour", () => {
+    // 10 x 10 white paper with a 3 x 3 orange mark in the middle.
+    const w = 10, h = 10;
+    const data = new Uint8ClampedArray(w * h * 4).fill(255);
+    for (let y = 4; y < 7; y += 1) for (let x = 4; x < 7; x += 1) data.set([240, 120, 20, 255], (y * w + x) * 4);
+    const corner = edgeAura(data, w, h).find((a) => a.x === 0 && a.y === 0)!;
+    expect(corner.rgb[0]).toBeGreaterThan(corner.rgb[2] + 60);
+  });
+
   it("returns nothing for a picture with no pixels", () => {
     expect(edgeAura(new Uint8ClampedArray(), 0, 0)).toEqual([]);
   });
