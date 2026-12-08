@@ -104,7 +104,7 @@ Measured on an Apple M5 in headless Chrome, `/atmosphere`, every creature of the
 | Body text under the halo | 6.55 (8.10) | 5.75 (8.13) | 6.24 (8.10) | 6.60 (8.13) |
 | Headings under the halo | 11.23 (17.18) | 7.02 (17.94) | 10.83 (17.18) | 10.82 (17.94) |
 
-Script cost per frame at 60 fps (simulate 1/60 s + paint), same machine, two 10-second runs with the pointer moving, pixel ratio 2: sea 0.3–1.2 ms (9–11 creatures), sky 0.8–2.2 ms (23–41 creatures), light or dark, 1440 or 390 px wide. That is under the 4 ms budget in every run, and quality never stepped down. Headless Chrome throttles frames, so these are script costs, not frame rates. `/atmosphere` shows the live numbers.
+Script cost per frame at 60 fps (simulate 1/60 s + paint), same machine, three 10-second runs with the pointer moving, pixel ratio 2: sea 0.3–1.4 ms (9–11 creatures), sky 0.8–2.2 ms (23–41 creatures), light or dark, 1440 or 390 px wide. Every run stayed under the 4 ms budget and quality never stepped down; in the run where Chrome delivered frames at full rate, the page held 60 fps in all eight cases. `/atmosphere` shows the live numbers.
 
 ### Surface model
 
