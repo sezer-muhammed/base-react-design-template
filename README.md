@@ -167,7 +167,7 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 
 | Component | Path | Variants / props |
 |---|---|---|
-| `Button` | `components/ui/button.tsx` | `variant`: primary, secondary, ghost · `size`: md, sm · `icon` prop for Lucide icons |
+| `Button` | `components/ui/button.tsx` | `variant`: primary (ink with a soft inner rim of light), secondary, ghost · `size`: md, sm · `icon` prop for Lucide icons. Sinks when pressed, springs back on release (`.srt-btn`) |
 | `ButtonLink` | `components/ui/button.tsx` | Same API as Button, renders `<a>` |
 | `Badge` | `components/ui/badge.tsx` | Small inline label |
 | `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | Shadcn-style card slots |
@@ -218,7 +218,8 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 | `Toggle` | `components/ui/toggle.tsx` | Neutral-first switch (`checked`, `onChange`, `label`) |
 | `Segmented` | `components/ui/toggle.tsx` | Segmented control for small enumerations |
 | `PreferenceRow` | `components/ui/toggle.tsx` | Settings row: title + hint + control slot |
-| `SearchInput` | `components/ui/search-input.tsx` | Icon-left search box; controlled (`value`/`onChange`) or uncontrolled (`onSubmit`) |
+| `SearchInput` | `components/ui/search-input.tsx` | Controlled (`value`/`onChange`) or uncontrolled (`onSubmit`). Default `variant="results"`: a large field that lists live `items` below as you type (match in bold, arrows + Enter → `onSelect`) and counts them ("8 of 48") with a line of light that grows with the share. `variant="frosted"`: quiet frosted field, `shortcut` key hint (also focuses it), clear button |
+| `Calendar` | `components/ui/calendar.tsx` | `mode`: single, range. Default `variant="month"`: ink circles for chosen days, a rail of light under a range, the range said in words; arrow keys, Page Up/Down. `variant="week"`: a strip of days that springs the chosen day to the middle, with `agenda(date)` listed below |
 
 ### Typography
 
@@ -238,14 +239,18 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 | Component | Path | Notes |
 |---|---|---|
 | `RecursiveMenu` | `components/ui/recursive-menu.tsx` | Nested menu tree from a data array |
-| `Pagination` | `components/ui/pagination.tsx` | Windowed page numbers + mobile prev/next; transport-agnostic `onPageChange` |
+| `Pagination` | `components/ui/pagination.tsx` | Default `variant="slider"`: "Page 3 of 21" over a glowing rail; drag or flick the thumb (momentum, then it snaps to a page), tap the rail, or use arrows, Page Up/Down, Home, End (`role="slider"`). `variant="numbers"`: page numbers slide under a fixed frosted pill like a camera's mode picker (swipe, flick, click, arrows; a listbox). Physics in `lib/snap-physics.ts` + `lib/use-snap-drag.ts`; `onPageChange` fires when it lands |
 
 ### Overlays
 
 | Component | Path | Notes |
 |---|---|---|
-| `DialogFrame` | `components/ui/overlay-frame.tsx` | Radix Dialog wrapper with consistent sizing and animation |
+| `DialogFrame` | `components/ui/overlay-frame.tsx` | Radix Dialog window born from the button that opened it (grows out of it, folds back into it), light leaking softly from behind; Radix keeps focus, Escape and focus return. Pair with `<Dialog.Overlay className="srt-veil">` |
 | `DefaultDialogFooter` | `components/ui/overlay-frame.tsx` | Cancel + confirm button row for dialogs |
+| `Alert` | `components/ui/alert.tsx` | Icon, bold word, sentence, optional action, close. `duration` makes it timed: a line of light fills and closes it; hover, focus, off screen or a hidden tab hold it; reduced motion never closes by itself. `tone`: info, success, warning, danger |
+| `Toast`, `ToastProvider` | `components/ui/toast.tsx` | Default `variant="countdown"`: Radix toast at the lower right whose light line runs down, pausing (and saying so) while pointed at or focused. `variant="inline"`: no card, one status line beside the control, the dot blooms when it changes |
+| `InfoTooltip` | `components/ui/info-tooltip.tsx` | Default `variant="bloom"`: the label's dot grows into the tip. `variant="thread"`: a thread of light joins the dot to the tip. Portalled with fixed coordinates, flips when there is no room, Escape closes |
+| `CommandMenu` | `components/ui/command-menu.tsx` | Combobox over a short command list. Default `variant="spotlight"`: one large field, the selected result glows in its colour. `variant="sliding"`: a lit row springs between items. The Ctrl/Cmd K palette uses it |
 
 ### Actions & search
 
@@ -300,7 +305,7 @@ The story-chart sections each start with "Same charts, other data": the same com
 
 **One list drives everything.** `src/data/showroom-sections.ts` holds the groups and sections in order. The page (`components/showroom/showroom-page.tsx`), the section nav, the Ctrl/Cmd K palette (`data/showroom-command-items.ts`) and the tests read it; add, rename or move a section there.
 
-**Navigation stays on the page.** On wide screens (xl and up) a sidebar lists the groups and opens the current group's sections; below xl a sticky bar names where you are and opens the full list as a sheet. Both follow the scroll (scroll-spy). Every same-page link, the nav and the palette go through `jumpTo` in `src/lib/in-page-navigation.ts`: short hops scroll smoothly, long jumps and reduced motion jump instantly, and the target lands below the sticky bar (`--showroom-scroll-mt`). Ctrl/Cmd K searches groups, sections, registered components, component docs and examples, and jumps to them.
+**Navigation stays on the page.** On wide screens (xl and up) a sidebar lists the groups and opens the current group's sections, with a pill of light that springs to the current item as you scroll; below xl a sticky bar names where you are and opens the full list as a sheet. Both follow the scroll (scroll-spy). Every same-page link, the nav and the palette go through `jumpTo` in `src/lib/in-page-navigation.ts`: short hops scroll smoothly, long jumps and reduced motion jump instantly, and the target lands below the sticky bar (`--showroom-scroll-mt`). Ctrl/Cmd K searches groups, sections, registered components, component docs and examples, and jumps to them.
 
 **It loads in pieces.** The intro, the tokens, media frames, menus, cards, the blueprint and "Start a product" render on the server. Every other section is its own chunk, fetched and mounted only when it comes within 1,200 px of the viewport (`LazyMount` + `next/dynamic` in `components/showroom/lazy-showcases.tsx`). Until then a placeholder holds the section's measured height, so anchors below it stay put; after changing a section a lot, re-measure its height at 390 and 1440 px and update `estimates` there.
 
