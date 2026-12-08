@@ -181,6 +181,7 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `SectionHeader` | `components/ui/surface.tsx` | Paired with Surface; accepts `title`, `summary`, `action` (no eyebrow: mono section labels are catalog-only) |
 | `ThemeToggle` | `components/ui/theme-toggle.tsx` | Light/dark choice over the OS default; `aria-pressed`, stored in `localStorage` |
 | `Magnetic` | `components/ui/magnetic.tsx` | Wraps the one call to action that leans toward the pointer and springs back (`strength`) |
+| `MediaFrame` | `components/ui/media-frame.tsx` | A picture in its own light: a blurred copy glows behind the frame and the caption, nothing is written on the picture. The caption has `title`, `details` and the picture's main colours as dots of light, read from the pixels (`colors`, 0 hides them; `lib/image-palette.ts`). `aspectRatio`, a pointer lens that stays still under reduced motion |
 | `ContactCard` | `components/ui/contact-card.tsx` | Frosted invitation: `email` to click or copy, `place` and `timeZone` for the local time, `title`, `actionLabel` |
 
 ### Data display
