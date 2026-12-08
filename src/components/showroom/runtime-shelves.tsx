@@ -4,12 +4,8 @@ import type { ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   AlertTriangle,
-  BellRing,
   CircleDashed,
-  Clock3,
   Command,
-  Database,
-  Gauge,
   Inbox,
   KeyRound,
   Loader2,
@@ -17,8 +13,6 @@ import {
   Play,
   Radio,
   Settings,
-  ShieldCheck,
-  UserRound,
   X,
   Zap,
 } from "lucide-react";
@@ -33,6 +27,11 @@ import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { ToggleCell } from "@/components/ui/toggle-cell";
 import { CatalogPanel } from "@/components/catalog/catalog-label";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
+import { DetailList } from "@/components/ui/detail-list";
+import { StateLooks } from "@/components/showroom/state-looks";
+import { CompanyLogo } from "@/components/ui/company-logo";
+import { MetricList, MetricTile } from "@/components/ui/metric-tile";
 
 const commandItems = [
   {
@@ -182,7 +181,7 @@ const stateRows = [
   {
     action: "Loading",
     color: "var(--ds-blue-700)",
-    description: "Skeleton rhythm keeps the layout stable while data arrives.",
+    description: "A slow line of light says work is under way; the panel keeps its size.",
     icon: Loader2,
     id: "STATE-02",
     title: "Loading state",
@@ -479,21 +478,23 @@ export function CommandShelf() {
 
 export function StateShelf() {
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
-      {stateRows.map((state) => (
-        <StateBlock
-          action={state.action}
-          color={state.color}
-          componentId={state.id}
-          description={state.description}
-          icon={state.icon}
-          key={state.id}
-          loading={state.id === "STATE-02"}
-          title={state.title}
-        >
-          <ComponentIdBadge id={state.id} />
-        </StateBlock>
-      ))}
+    <div className="grid gap-6">
+      <div className="grid gap-3 lg:grid-cols-3">
+        {stateRows.map((state) => (
+          <StateBlock
+            action={state.action}
+            color={state.color}
+            componentId={state.id}
+            description={state.description}
+            key={state.id}
+            loading={state.id === "STATE-02"}
+            title={state.title}
+          >
+            <ComponentIdBadge id={state.id} />
+          </StateBlock>
+        ))}
+      </div>
+      <StateLooks />
     </div>
   );
 }
@@ -512,9 +513,7 @@ export function AuthShellShelf() {
             <ComponentIdBadge id="AUTH-01" />
             <SignalPill color="var(--ds-green-700)">session ready</SignalPill>
           </div>
-          <div className="mt-8 grid h-12 w-12 place-items-center rounded-full border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] text-[15px] font-semibold">
-            BS
-          </div>
+          <CompanyLogo className="mt-8" name="Bora Sezer" size={48} />
           <h3 className="mt-4 text-[24px] font-semibold leading-7">
             Auth shell with role context.
           </h3>
@@ -581,11 +580,11 @@ export function AuthShellShelf() {
               <SocialAuthButton icon={<GitHubLogo />} provider="GitHub" />
             </div>
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <MetricTile color="var(--ds-green-700)" icon={<ShieldCheck />} label="Trust" value="98%" />
-            <MetricTile color="var(--ds-blue-700)" icon={<UserRound />} label="Users" value="24" />
-            <MetricTile color="var(--ds-amber-700)" icon={<BellRing />} label="Alerts" value="03" />
-          </div>
+          <MetricList className="mt-4" label="Workspace at a glance" variant="tile">
+            <MetricTile color="var(--ds-green-700)" label="Trust" value="98%" word="Good" />
+            <MetricTile color="var(--ds-blue-700)" label="Users" value="24" word="Online" />
+            <MetricTile color="var(--ds-amber-700)" label="Alerts" value="3" word="Review" />
+          </MetricList>
         </div>
       </div>
     </Surface>
@@ -699,21 +698,14 @@ export function JobMonitorShelf() {
           }
           title="Runner detail"
         >
-          <div className="grid gap-2">
-            {[
-              ["Last run", "2026-05-24 09:32"],
-              ["Retry policy", "3 attempts / 15 min"],
-              ["Cursor", "page_84 / stable"],
-            ].map(([label, value]) => (
-              <div
-                className="flex items-center justify-between rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2"
-                key={label}
-              >
-                <span className="text-[12px] text-[var(--ds-gray-700)]">{label}</span>
-                <span className="font-mono text-[12px]">{value}</span>
-              </div>
-            ))}
-          </div>
+          <DetailList
+            items={[
+              { label: "Last run", value: "24 May, 09:32" },
+              { label: "Retry policy", value: "3 tries, 15 min apart" },
+              { label: "Cursor", value: "Page 84, stable" },
+              { label: "Status", value: "Healthy", color: "var(--ds-green-700)" },
+            ]}
+          />
           <Button className="mt-4" icon={Play} size="sm" type="button" variant="primary">
             Run now
           </Button>
@@ -765,11 +757,11 @@ export function RealtimeShelf() {
             rows={streamRows}
           />
         </div>
-        <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-1">
-          <MetricTile color="var(--ds-green-700)" icon={<Gauge />} label="Uptime" value="99.9%" />
-          <MetricTile color="var(--ds-blue-700)" icon={<Database />} label="Events" value="18.4k" />
-          <MetricTile color="var(--ds-amber-700)" icon={<Clock3 />} label="Lag" value="241ms" />
-        </div>
+        <MetricList className="self-start" label="Stream health">
+          <MetricTile color="var(--ds-green-700)" label="Uptime" sentence="uptime over the last 30 days" value="99.9%" />
+          <MetricTile color="var(--ds-blue-700)" label="Events" sentence="events today, about usual" value="18.4k" />
+          <MetricTile color="var(--ds-amber-700)" label="Lag" sentence="lag, a little slow" value="241 ms" />
+        </MetricList>
     </CatalogPanel>
   );
 }
@@ -820,50 +812,15 @@ export function SettingsShelf() {
         }
         title="Config summary"
       >
-        <div className="grid gap-2">
-          {Object.entries(settings).map(([key, value], index) => (
-            <div
-              className="flex items-center justify-between rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2"
-              key={key}
-            >
-              <span className="flex items-center gap-2 text-[13px] font-medium capitalize">
-                <StatusSignal color={listColors[index % listColors.length]} variant="dot" />
-                {key}
-              </span>
-              <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-                {value ? "on" : "off"}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DetailList
+          items={Object.entries(settings).map(([key, value], index) => ({
+            color: value ? listColors[index % listColors.length] : "var(--ds-gray-600)",
+            label: key.charAt(0).toUpperCase() + key.slice(1),
+            value: value ? "On" : "Off",
+          }))}
+          variant="ruled"
+        />
       </RecordCard>
-    </div>
-  );
-}
-
-function MetricTile({
-  color,
-  icon,
-  label,
-  value,
-}: {
-  color: string;
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-[8px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] p-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] text-[var(--ds-gray-800)] [&_svg]:h-4 [&_svg]:w-4">
-          {icon}
-        </span>
-        <StatusSignal color={color} variant="dot" />
-      </div>
-      <p className="mt-3 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-        {label}
-      </p>
-      <p className="mt-1 text-[22px] font-semibold leading-7">{value}</p>
     </div>
   );
 }
@@ -883,16 +840,6 @@ function Field({
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}
 
 function SignalPill({
   children,

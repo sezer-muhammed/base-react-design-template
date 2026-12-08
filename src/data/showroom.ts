@@ -126,28 +126,25 @@ export const tokenRows = [
 
 export const cardSamples = [
   {
-    eyebrow: "01 / Signal",
+    meta: "Live · 12 events a minute",
     title: "Live Event Inbox",
-    body: "A compact record card for webhook events, queue jobs, alerts, or approval items.",
-    dot: "var(--ds-gray-1000)",
+    body: "Incoming webhooks land here first, grouped by source.",
+    dot: "var(--ds-green-700)",
+    tone: "default",
   },
   {
-    eyebrow: "02 / Advisory",
-    title: "Sync Health",
-    body: "Summarizes pull windows, stale records, retry counts, and the next scheduled run.",
-    dot: "var(--ds-teal-700)",
-  },
-  {
-    eyebrow: "03 / Accent",
+    meta: "Pinned · shown first on the dashboard",
     title: "Release Gate",
-    body: "Shows launch readiness, blockers, ownership, and environment-specific checks.",
+    body: "Launch readiness, blockers, owners and the checks each environment still needs.",
     dot: "var(--ds-blue-700)",
+    tone: "accent",
   },
   {
-    eyebrow: "04 / Risk",
+    meta: "Needs review · 3 failed deliveries",
     title: "Transport Watch",
-    body: "Flags adapter drift, packet loss, schema mismatch, and unhandled edge states.",
+    body: "Adapter drift, packet loss and schema mismatches that nobody has handled yet.",
     dot: "var(--ds-amber-700)",
+    tone: "warning",
   },
 ] as const;
 

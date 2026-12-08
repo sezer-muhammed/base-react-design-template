@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import { initialsOf, nameHue } from "@/lib/name-hue";
 
 /** Best-effort logo avatar with an initials fallback.
  *
@@ -9,7 +10,8 @@ import { cn } from "@/lib/cn";
  * that maps a domain to an image URL (e.g. a logo CDN). The domain is taken
  * from `domain` when known, otherwise guessed from `name` ("Acme Inc" ->
  * "acme.com"). On any miss (no resolver, wrong guess, network error) it falls
- * back to a neutral initials chip — purely decorative, never breaks a row.
+ * back to a frosted initials square with a small dot of light whose hue comes from the name — purely
+ * decorative, never breaks a row.
  *
  * Example wiring to a logo CDN:
  *   <CompanyLogo name="Acme" resolveSrc={(d) => `https://img.logo.dev/${d}?token=...`} />
@@ -51,20 +53,26 @@ export function CompanyLogo({
     setFailed(false);
   }
 
-  const initial = (name || "?").trim().charAt(0).toUpperCase() || "?";
   const box = { width: size, height: size };
+  const radius = Math.round(size * 0.3);
 
   if (!imageSrc || failed) {
+    // A frosted square with the initials in neutral ink; the only colour is a small dot of light in the
+    // corner, its hue picked from the name so the same company always gets the same light.
     return (
       <span
         aria-hidden="true"
         className={cn(
-          "inline-grid shrink-0 place-items-center rounded-[6px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] font-semibold text-[var(--ds-gray-800)]",
+          "relative inline-grid shrink-0 place-items-center border border-[var(--ds-gray-alpha-400)] bg-[hsla(var(--ds-background-100-value),0.86)] font-semibold leading-none text-[var(--ds-gray-1000)] shadow-[inset_0_1px_0_var(--rim-light)] backdrop-blur-[10px]",
           className,
         )}
-        style={{ ...box, fontSize: Math.round(size * 0.45) }}
+        style={{ ...box, borderRadius: radius, fontSize: Math.max(10, Math.round(size * (initialsOf(name).length > 1 ? 0.36 : 0.42))) }}
       >
-        {initial}
+        {initialsOf(name || "?")}
+        <span
+          className="light-dot absolute"
+          style={{ "--c": nameHue(name), bottom: -3, height: 8, minHeight: 8, minWidth: 8, right: -3, width: 8 } as CSSProperties}
+        />
       </span>
     );
   }
@@ -75,14 +83,14 @@ export function CompanyLogo({
       alt=""
       aria-hidden="true"
       className={cn(
-        "shrink-0 rounded-[6px] border border-[var(--ds-gray-alpha-300)] bg-white object-contain",
+        "shrink-0 border border-[var(--ds-gray-alpha-300)] bg-white object-contain",
         className,
       )}
       height={size}
       loading="lazy"
       onError={() => setFailed(true)}
       src={imageSrc}
-      style={box}
+      style={{ ...box, borderRadius: radius }}
       width={size}
     />
   );

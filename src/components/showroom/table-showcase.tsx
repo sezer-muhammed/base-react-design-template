@@ -4,6 +4,7 @@ import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 import { NestedHierarchyTable, OperationTable } from "@/components/showroom/interactive-tables";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
 
 /** The hierarchy table and the dense operations table. */
 export function TableShowcase() {
@@ -41,13 +42,3 @@ export function TableShowcase() {
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}

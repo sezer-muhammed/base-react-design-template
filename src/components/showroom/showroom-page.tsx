@@ -32,6 +32,8 @@ import { componentDocs } from "@/data/component-docs";
 import { showroomCommandItems } from "@/data/showroom-command-items";
 import { showroomGroups, type ShowroomGroup, type ShowroomSection } from "@/data/showroom-sections";
 import { CatalogLabel, CatalogSectionHeader } from "@/components/catalog/catalog-label";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
+import { DetailList } from "@/components/ui/detail-list";
 
 /**
  * The whole showroom on one long page: a short intro, then every group of sections in the order of
@@ -157,15 +159,13 @@ function CardSystem() {
     <div className="space-y-3">
       <div className="stagger catalog-adaptive-grid">
         {cardSamples.map((card) => (
-          <Card depth="lifted" key={card.title} tone="default">
-            <CardHeader>
-              <p className="flex items-center gap-2 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-                <StatusDot color={card.dot} />
-                {card.eyebrow}
-              </p>
-              <CardTitle className="mt-3">{card.title}</CardTitle>
-            </CardHeader>
+          <Card key={card.title} tone={card.tone}>
+            <CardTitle>{card.title}</CardTitle>
             <CardDescription>{card.body}</CardDescription>
+            <p className="mt-2.5 flex items-center gap-2 text-[12px] text-[var(--ds-gray-900)]">
+              <StatusDot color={card.dot} />
+              {card.meta}
+            </p>
           </Card>
         ))}
       </div>
@@ -236,16 +236,6 @@ function formatUsd(amount: number) {
   }).format(amount);
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}
 
 function StatusDot({ className, color }: { className?: string; color: string }) {
   return <StatusSignal className={className} color={color} variant="dot" />;
@@ -494,19 +484,14 @@ function AssetWideDataCard() {
             It can summarize channels, adapter readiness, and rollout state in one row family.
           </p>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-          {assetDemo.channels.map((channel) => (
-            <div
-              className="flex items-center justify-between rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2.5"
-              key={channel.name}
-            >
-              <span className="text-[13px] font-semibold">{channel.name}</span>
-              <span className="font-mono text-[12px] text-[var(--ds-gray-900)]">
-                {channel.monthlyVolume.toLocaleString("en-US")}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DetailList
+          className="min-w-[220px]"
+          items={assetDemo.channels.map((channel) => ({
+            label: channel.name,
+            value: channel.monthlyVolume.toLocaleString("en-US"),
+          }))}
+          variant="ruled"
+        />
       </div>
     </Card>
   );

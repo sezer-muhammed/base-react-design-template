@@ -23,6 +23,7 @@ import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { Toast, ToastProvider } from "@/components/ui/toast";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
 
 const alertRows: { action?: string; body: string; duration?: number; id: string; title: string; tone: AlertTone }[] = [
   { body: "Sync resumes at 14:00.", duration: 6500, id: "ALERT-01", title: "Info.", tone: "info" },
@@ -389,13 +390,3 @@ function DialogExample() {
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}

@@ -145,9 +145,10 @@ The product type scale lives in `src/components/ui/typography.tsx` and is sans-o
 
 **Mono section labels are catalog chrome; product pages and UI primitives never render them.**
 
-The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundation", "Color tokens", component-ID badges) exist only to name the sections of this template's own showroom and docs. They are documentation, not product UI:
+The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundation", "Color tokens") exist only to name the sections of this template's own showroom and docs. They are documentation, not product UI:
 
 - They come from `src/components/catalog/catalog-label.tsx` (`CatalogLabel`, `CatalogSectionHeader`, `CatalogPanel`), which only catalog code uses: `src/components/{catalog,showroom,docs}` (the showroom that `src/app/page.tsx` renders). Token names and code samples inside the catalog may stay mono.
+- A component's catalog ID ("CARD-01") is a `ComponentIdBadge` (`src/components/catalog/component-id-badge.tsx`): out of sight until its card is under the pointer or the button has focus, always in the tab order, shown on touch screens; a click copies the ID.
 - Product-facing code (`src/app/*.tsx`, the site shell and section nav in `components/layout`, `components/examples`, `src/features`) and the primitives in `components/ui` do not render mono section labels. `SectionHeader` and `DataPanel` have no eyebrow prop. If a section genuinely needs a small heading, use sans text from `typography.tsx`, no mono and no forced uppercase; usually the title alone is enough.
 - `npm run lint` enforces it: in product-facing paths, a `font-mono` or `uppercase` class, `textTransform: "uppercase"`, or an import from `components/catalog` is an error (see `eslint.config.mjs`). The only exception is `LiveTrainingTerminal`, whose log output is a terminal.
 
@@ -170,7 +171,7 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `Button` | `components/ui/button.tsx` | `variant`: primary (ink with a soft inner rim of light), secondary, ghost · `size`: md, sm · `icon` prop for Lucide icons. Sinks when pressed, springs back on release (`.srt-btn`) |
 | `ButtonLink` | `components/ui/button.tsx` | Same API as Button, renders `<a>` |
 | `Badge` | `components/ui/badge.tsx` | Small inline label |
-| `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | Shadcn-style card slots |
+| `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | A frosted card (translucent page colour, soft blur, hairline rim). `tone="accent"` / `"warning"` add a line of light along the top edge, never a coloured box; `muted` and `dark` stay opaque |
 | `Surface` | `components/ui/surface.tsx` | `tone`: flat, raised, sunken |
 | `SectionHeader` | `components/ui/surface.tsx` | Paired with Surface; accepts `title`, `summary`, `action` (no eyebrow: mono section labels are catalog-only) |
 | `ThemeToggle` | `components/ui/theme-toggle.tsx` | Light/dark choice over the OS default; `aria-pressed`, stored in `localStorage` |
@@ -183,11 +184,17 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 |---|---|---|
 | `DataTable` | `components/ui/data-table.tsx` | Generic typed table; column definitions via `TableColumn<T>[]`. Optional `onRowClick` and `cellHeight` |
 | `RecordTable` | `components/ui/record-table.tsx` | Richer table with status, actions per row; `RecordTableColumn<T>[]`. `density="roomy"` for reading-heavy tables |
-| `RecordCard` | `components/ui/record-card.tsx` | Compact card for a single record with a status signal |
+| `RecordCard` | `components/ui/record-card.tsx` | A frosted card for one record (title, description, content, footer); `tone` is a light on the top edge |
+| `DetailList` | `components/ui/detail-list.tsx` | Key and value pairs with no boxes. Default `variant="grid"`: small muted label on top, the value larger below, two columns. `variant="ruled"`: label left, value right, thin lines between rows. Optional `color` puts a dot of light before a value |
 | `DataPanel` | `components/ui/data-panel.tsx` | Key-value grid for metadata or stats |
+| `Gauge` | `components/ui/gauge.tsx` | A share out of 100. Default `variant="ring"`: a ring clock, each value a ring swept from twelve o'clock (`rings` puts two or three inside one another with a legend; one value shows its number in the middle). `variant="arc"`: a thin 270° arc with a glowing cap at the value, the number, a label and a `word` beside a dot of light. Sweeps in once; still under reduced motion |
+| `MetricTile`, `MetricList` | `components/ui/metric-tile.tsx` | A key number. Default `variant="sentence"`: a dot of light, the number big, then a short sentence ("99.9% uptime over the last 30 days"); a `MetricList` puts several on one frosted panel with thin rules. `variant="tile"`: frosted tiles with a label, the number and a state `word` |
+| `InteractiveConfusionMatrix` | `components/ui/confusion-matrix.tsx` | Rows actual, columns predicted. Default `variant="dot"`: neutral cells, a dot sized by the cell's share of its row, red light only on mistakes. `variant="ink"`: no hue, ink strength is the share (the low-contrast middle band is skipped so the numbers keep 4.5:1), the right calls ringed. `variant="bubble"`: bubbles you hover, focus or tap to read the cell as a sentence |
+| `LiveTrainingTerminal` | `components/ui/live-training-terminal.tsx` | A frosted card for a long-running job: the verdict as a dot of light and a word, loss / speed / finish as plain numbers, a thin progress line, and the raw output line (the only mono). `useSimulatedTraining({ running })` drives it without a backend; its loops stop off screen |
 | `ProgressCell` | `components/ui/progress-cell.tsx` | Inline progress bar for table cells; NaN-safe, clamps 0–100, renders `—` for missing values |
 | `ToggleCell` | `components/ui/toggle-cell.tsx` | Boolean toggle for table cells |
-| `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar with initials fallback; vendor-neutral via `src` or `resolveSrc(domain)` |
+| `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar; vendor-neutral via `src` or `resolveSrc(domain)`. Without a picture: a frosted square with the initials and a small dot of light whose hue comes from the name (`nameHue` in `lib/name-hue.ts`) |
+| `AvatarGroup` | `components/ui/avatar-group.tsx` | Round avatars that overlap and open up on a spring under the pointer or focus; each is a button with the name, and a polite live line says whose it is |
 | `DotField` | `components/ui/dot-charts.tsx` | A total as a few hundred dots coloured by group (`groups: { label, count, color? }[]`; no colour = soft muted fill, "not known"). `perDot` (default `"auto"`: a round unit for ~500 dots, ~260 on phones, split by largest remainder), `motion="liquid"` (pour in, one slow drift, same-colour dots merge like drops, pointer parts them; paused off screen and in a hidden tab) or `"still"`; reduced motion is always still |
 | `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items (`perDot` or picked from `maxStack`), with named `marks`; bins from `logBins()`; `motion="liquid"` pours the dots in |
 
@@ -202,6 +209,7 @@ Charts that say one thing clearly and keep the exact numbers a click away. Every
 | `VesselFill`, `VesselShelf` | `components/ui/charts/vessel-fill.tsx` | A measuring glass filled in layers to a share, a dashed mark for "what if", leader labels; the liquid rises and settles once. A shelf of small glasses for single shares (levels under 2 px drawn at 2 px, and it says so) |
 | `SoftTreemap` | `components/ui/charts/soft-treemap.tsx` | Squarified, soft corners, optional groups with an emphasised one, hatched rooms for the unknown; small rooms named in the legend |
 | `FlowRiver` | `components/ui/charts/flow-river.tsx` | A tree (`ChartNode`) as a river from the whole to its kinds, drawn in left to right; hover or focus a kind to light its whole path |
+| `DumbbellChart` | `components/ui/charts/dumbbell.tsx` | Value against target per row: a ring for the target, a dot of light for the value, the line between them is the gap; numbers at the end of each row. Both marks slide out from zero on first view |
 | `RingClock` | `components/ui/charts/ring-clock.tsx` | The same tree as concentric rings that sweep in like a clock hand; "Open up the small slices" magnifies chosen leaves and says the arcs are no longer to scale |
 | `FlockShare` | `components/ui/charts/flock-share.tsx` | A count as a flock (canvas): one mark per N items flies in and lines up in rows by group. `glyph`: `"bird"` (default), `"dot"` or your own draw function |
 | `LogSteps` | `components/ui/charts/log-steps.tsx` | Ordered steps on a log scale as a staircase, with ×/÷ ratios on the risers and the values that sit off the scale listed beside it |
@@ -263,8 +271,9 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 
 | Component | Path | Notes |
 |---|---|---|
-| `StateBlock` | `components/ui/state-block.tsx` | Catalog gallery tile for showroom state demos (icon, title, message) |
-| `EmptyState` | `components/ui/empty-state.tsx` | Drop-in empty / error / loading placeholder for content regions (dashed well, per-variant icon, optional action) |
+| `StatePanel` | `components/ui/state-panel.tsx` | Empty, loading or error. Default `look="panel"`: a frosted panel, a dot of light for the state, and while loading a slow line of light instead of a spinner. `look="skeleton"`: the shape of the content breathes while loading and fades back for a message. `look="dots"`: eight dots drift, gather into a turning ring while loading and scatter with one red on an error (loop only on screen; still under reduced motion) |
+| `StateBlock` | `components/ui/state-block.tsx` | A `StatePanel` tile with a corner slot; `color` is the state's light, a string `action` becomes a small button |
+| `EmptyState` | `components/ui/empty-state.tsx` | Drop-in empty / error / loading placeholder for content regions (`variant` is the state, `look` the style; see `StatePanel`) |
 
 ### Utilities (`src/lib`)
 

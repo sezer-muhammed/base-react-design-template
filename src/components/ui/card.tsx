@@ -2,8 +2,18 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
+const frostCard = "border-[var(--ds-gray-alpha-300)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-500)]";
+// The tone's light: a 2 px line along the top edge with a soft glow of the same hue (--tone).
+const toneLine =
+  "after:pointer-events-none after:absolute after:inset-x-[18px] after:top-0 after:h-[2px] after:rounded-[2px] after:bg-[var(--tone)] after:opacity-90 after:shadow-[0_0_12px_1px_var(--tone)] after:content-['']";
+
+/**
+ * A frosted card: translucent page colour with a soft blur, a hairline rim and rounded corners. Over an empty
+ * page it reads as a plain light card; over the living background or a picture it keeps the text readable.
+ * A tone is never a coloured box: "accent" and "warning" add a line of light along the top edge (blue, amber).
+ */
 export const cardVariants = cva(
-  "relative overflow-hidden rounded-[8px] border transition",
+  "relative overflow-hidden rounded-[12px] border transition",
   {
     defaultVariants: {
       density: "md",
@@ -17,26 +27,22 @@ export const cardVariants = cva(
         spacious: "p-5",
       },
       depth: {
-        base: "shadow-[0_1px_1px_rgb(0_0_0_/_0.03)]",
+        base: "shadow-[inset_0_1px_0_var(--rim-light),0_1px_2px_rgb(0_0_0_/_0.04)]",
         deep: "depth-surface",
         flat: "shadow-none",
-        glass: "liquid-glass-strong",
+        // Kept for older call sites: a deeper frosted card, no longer the decorative liquid glass.
+        glass: "depth-surface",
         lifted:
-          "shadow-[0_1px_1px_rgb(0_0_0_/_0.04),0_16px_32px_-24px_rgb(0_0_0_/_0.5)]",
+          "shadow-[inset_0_1px_0_var(--rim-light),0_1px_2px_rgb(0_0_0_/_0.05),0_14px_34px_-22px_rgb(0_0_0_/_0.35)]",
       },
       tone: {
-        accent:
-          "border-[var(--ds-blue-400)] bg-[var(--ds-blue-100)] text-[var(--ds-blue-1000)] hover:border-[var(--ds-blue-500)]",
+        accent: `frost ${frostCard} ${toneLine} [--tone:var(--ds-blue-700)]`,
         dark: "border-white/15 bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)] hover:border-white/25",
-        default:
-          "border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-500)]",
-        // Translucent and blurred: for content over a living background or any picture behind the page.
-        frost:
-          "frost border-[var(--ds-gray-alpha-400)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-500)]",
+        default: `frost ${frostCard}`,
+        frost: `frost ${frostCard}`,
         muted:
           "border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-400)]",
-        warning:
-          "border-[var(--ds-amber-400)] bg-[var(--ds-amber-100)] text-[var(--ds-amber-1000)] hover:border-[var(--ds-amber-500)]",
+        warning: `frost ${frostCard} ${toneLine} [--tone:var(--ds-amber-700)]`,
       },
     },
   },

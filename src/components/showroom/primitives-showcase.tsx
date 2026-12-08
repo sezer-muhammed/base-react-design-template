@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Calendar, type CalendarEvent, type DateRange } from "@/components/ui/calendar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
 import { CompanyLogo } from "@/components/ui/company-logo";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
@@ -230,16 +231,28 @@ export function PrimitivesShowcase() {
       >
         <CatalogSectionHeader
           label="CompanyLogo"
-          summary="Logo avatar with an initials fallback (shown here without a resolver)."
-          title="Logo avatar"
+          summary="One avatar is a frosted square with the initials and a small dot of light; a group overlaps and opens up under the pointer."
+          title="Avatars"
         />
-        <div className="flex flex-wrap items-center gap-3 p-4">
-          {["Acme", "Globex", "Initech", "Umbrella", "Hooli"].map((name) => (
-            <span className="flex items-center gap-2" key={name}>
-              <CompanyLogo name={name} size={32} />
-              <span className="text-[13px] text-[var(--ds-gray-900)]">{name}</span>
-            </span>
-          ))}
+        <div className="grid gap-4 p-4 md:grid-cols-2">
+          <ul className="m-0 grid list-none gap-0 rounded-[14px] border border-[var(--ds-gray-alpha-300)] p-1.5">
+            {[
+              ["Acme", "12 open roles"],
+              ["Globex", "4 open roles"],
+              ["Initech", "7 open roles"],
+              ["Bora Sezer", "You, admin"],
+            ].map(([name, meta]) => (
+              <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 px-2 py-1.5 text-[13.5px]" key={name}>
+                <CompanyLogo name={name} size={30} />
+                <span className="truncate font-medium">{name}</span>
+                <span className="whitespace-nowrap text-[12px] text-[var(--ds-gray-900)]">{meta}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="grid content-start gap-3 rounded-[14px] border border-[var(--ds-gray-alpha-300)] px-4 py-3.5">
+            <p className="m-0 text-[14px] font-semibold">Following this role</p>
+            <AvatarGroup caption="5 following. Point at one to see the name." label="Companies and people following" names={["Acme", "Globex", "Initech", "Hooli", "Bora Sezer"]} />
+          </div>
         </div>
       </Surface>
 
