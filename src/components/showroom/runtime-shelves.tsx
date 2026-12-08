@@ -9,7 +9,6 @@ import {
   Clock3,
   Command,
   Database,
-  FileSearch,
   Gauge,
   Inbox,
   KeyRound,
@@ -17,22 +16,18 @@ import {
   LockKeyhole,
   Play,
   Radio,
-  RefreshCw,
-  Search,
   Settings,
   ShieldCheck,
-  TerminalSquare,
   UserRound,
-  Webhook,
   X,
   Zap,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { CommandMenu } from "@/components/ui/command-menu";
 import { ProgressCell } from "@/components/ui/progress-cell";
 import { RecordCard } from "@/components/ui/record-card";
 import { RecordTable, type RecordTableColumn } from "@/components/ui/record-table";
-import { SearchFilterHeader } from "@/components/ui/search-filter-header";
 import { StateBlock } from "@/components/ui/state-block";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
@@ -45,7 +40,6 @@ const commandItems = [
     description: "Open the API route handler blueprint.",
     group: "Navigation",
     id: "cmd-api",
-    icon: TerminalSquare,
     title: "Go to API Surface",
   },
   {
@@ -53,7 +47,6 @@ const commandItems = [
     description: "Inspect signed webhook intake events.",
     group: "Runtime",
     id: "cmd-push",
-    icon: Webhook,
     title: "Open Push Inbox",
   },
   {
@@ -61,7 +54,6 @@ const commandItems = [
     description: "Review cursor sync jobs and retry windows.",
     group: "Jobs",
     id: "cmd-jobs",
-    icon: RefreshCw,
     title: "Review Pull Jobs",
   },
   {
@@ -69,7 +61,6 @@ const commandItems = [
     description: "Find risky config and feature flag drift.",
     group: "Search",
     id: "cmd-search",
-    icon: FileSearch,
     title: "Search Runtime Records",
   },
   {
@@ -77,7 +68,6 @@ const commandItems = [
     description: "Open realtime stream diagnostics.",
     group: "Realtime",
     id: "cmd-stream",
-    icon: Radio,
     title: "Watch Event Stream",
   },
 ];
@@ -207,7 +197,6 @@ const stateRows = [
   },
 ];
 
-type CommandItem = (typeof commandItems)[number];
 type JobRow = (typeof jobRows)[number];
 type StreamRow = (typeof streamRows)[number];
 type SettingKey = "audit" | "compact" | "preview" | "realtime";
@@ -247,49 +236,6 @@ const settingRows: Array<{
     id: "preview",
     label: "Preview adapters",
     scope: "Adapters",
-  },
-];
-
-const commandColumns: RecordTableColumn<CommandItem>[] = [
-  {
-    header: "Command",
-    key: "command",
-    render: (item) => {
-      const Icon = item.icon;
-
-      return (
-        <span className="flex min-w-0 items-center gap-3">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)]">
-            <Icon aria-hidden="true" className="h-4 w-4 text-[var(--ds-gray-800)]" />
-          </span>
-          <span className="min-w-0">
-            <span className="flex items-center gap-2 font-semibold">
-              <StatusSignal color={item.color} variant="dot" />
-              {item.title}
-            </span>
-            <span className="mt-0.5 block truncate text-[12px] text-[var(--ds-gray-700)]">
-              {item.description}
-            </span>
-          </span>
-        </span>
-      );
-    },
-  },
-  {
-    className: "w-[120px]",
-    header: "Group",
-    key: "group",
-    render: (item) => (
-      <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-        {item.group}
-      </span>
-    ),
-  },
-  {
-    className: "w-[100px]",
-    header: "Signal",
-    key: "signal",
-    render: (item) => <StatusSignal color={item.color} variant="pill">ready</StatusSignal>,
   },
 ];
 
@@ -460,105 +406,73 @@ function getSettingColumns({
 
 export function CommandShelf() {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const filteredCommands = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-
-    if (!needle) {
-      return commandItems;
-    }
-
-    return commandItems.filter((item) =>
-      `${item.title} ${item.description} ${item.group}`.toLowerCase().includes(needle),
-    );
-  }, [query]);
+  const [ran, setRan] = useState<{ spot?: string; sliding?: string }>({});
 
   return (
     <CatalogPanel
-      action={
-        <>
-          <ComponentIdBadge id="CMD-01" />
-          <StatusSignal color="var(--ds-gray-1000)" variant="pill">palette</StatusSignal>
-        </>
-      }
+      action={<ComponentIdBadge id="CMD-01" />}
       componentId="CMD-01"
-      contentClassName="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_360px]"
+      contentClassName="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 lg:grid-cols-2"
       label="Command menu"
       id="cmd-01-command-menu"
-      summary="A searchable command surface for navigation, records, and runtime actions."
-      title="Command palette pattern"
+      summary="Type to filter, arrows to move, Enter to run. The selected command glows from behind in its own colour."
+      title="Spotlight and sliding light"
     >
-        <div className="rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] p-3">
-          <SearchFilterHeader
-            onQueryChange={setQuery}
-            placeholder="Search commands, jobs, adapters..."
-            query={query}
-          >
-            <kbd className="rounded-[4px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ds-gray-700)]">
-              CMD K
-            </kbd>
-          </SearchFilterHeader>
-          <div className="mt-3 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)]">
-            <RecordTable
-              columns={commandColumns}
-              getRowId={(item) => item.id}
-              minWidth={620}
-              rows={filteredCommands}
-            />
-          </div>
-        </div>
+      <div className="grid content-start gap-2 rounded-[12px] border border-[var(--ds-gray-alpha-400)] p-4">
+        <p className="text-[13px] font-semibold text-[var(--ds-gray-1000)]">Spotlight</p>
+        <CommandMenu items={commandItems} maxResults={3} onSelect={(item) => setRan((value) => ({ ...value, spot: item.title }))} />
+        <p aria-live="polite" className="min-h-5 px-3 text-[12px] text-[var(--ds-gray-900)]">
+          {ran.spot ? `Opened ${ran.spot}` : ""}
+        </p>
+      </div>
+      <div className="grid content-start gap-2 rounded-[12px] border border-[var(--ds-gray-alpha-400)] p-1 pt-4">
+        <p className="px-3 text-[13px] font-semibold text-[var(--ds-gray-1000)]">Sliding light</p>
+        <CommandMenu
+          items={commandItems}
+          maxResults={4}
+          onSelect={(item) => setRan((value) => ({ ...value, sliding: item.title }))}
+          placeholder="Go to…"
+          variant="sliding"
+        />
+        <p aria-live="polite" className="min-h-5 px-3 pb-2 text-[12px] text-[var(--ds-gray-900)]">
+          {ran.sliding ? `Opened ${ran.sliding}` : "Enter to open"}
+        </p>
+      </div>
 
-        <RecordCard
-          action={<ComponentIdBadge id="CMD-02" />}
-          componentId="CMD-02"
-          description={
-            <>
-              Same data, overlay mode. Good for app-wide actions without adding
-              a permanent side panel.
-            </>
-          }
-          title="Modal command launcher"
-        >
-          <Dialog.Root open={open} onOpenChange={setOpen}>
-            <Dialog.Trigger asChild>
-              <Button icon={Command} type="button" variant="primary">
-                Open command menu
-              </Button>
-            </Dialog.Trigger>
-            <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35" />
-              <Dialog.Content className="depth-surface fixed left-1/2 top-[18vh] z-50 w-[min(620px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
-                <div className="flex items-center justify-between border-b border-[var(--ds-gray-alpha-400)] px-4 py-3">
-                  <Dialog.Title className="text-[15px] font-semibold">
-                    Command menu
-                  </Dialog.Title>
-                  <Dialog.Close className="rounded-[5px] p-1 hover:bg-[var(--ds-gray-100)]">
+      <div className="lg:col-span-2">
+      <RecordCard
+        action={<ComponentIdBadge id="CMD-02" />}
+        componentId="CMD-02"
+        description="The same menu over the page, for app-wide actions without a permanent side panel. Ctrl K opens the page's own."
+        title="Command menu in a dialog"
+      >
+        <Dialog.Root open={open} onOpenChange={setOpen}>
+          <Dialog.Trigger asChild>
+            <Button icon={Command} type="button" variant="primary">
+              Open command menu
+            </Button>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="srt-veil fixed inset-0 z-40" />
+            <Dialog.Content
+              aria-describedby={undefined}
+              className="srt-palette fixed left-1/2 top-[18vh] z-50 w-[min(560px,calc(100vw-32px))] -translate-x-1/2"
+            >
+              <Dialog.Title className="sr-only">Command menu</Dialog.Title>
+              <CommandMenu
+                items={commandItems}
+                onSelect={() => setOpen(false)}
+                trailing={
+                  <Dialog.Close aria-label="Close" className="srt-alert-x shrink-0">
                     <X aria-hidden="true" className="h-4 w-4" />
                   </Dialog.Close>
-                </div>
-                <div className="p-3">
-                  <div className="flex h-10 items-center gap-2 rounded-[7px] border border-[var(--ds-gray-alpha-400)] px-3">
-                    <Search aria-hidden="true" className="h-4 w-4 text-[var(--ds-gray-700)]" />
-                    <input
-                      className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--ds-gray-700)]"
-                      onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Type to filter..."
-                      value={query}
-                    />
-                  </div>
-                  <div className="mt-3 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-300)]">
-                    <RecordTable
-                      columns={commandColumns}
-                      getRowId={(item) => item.id}
-                      minWidth={620}
-                      rows={filteredCommands.slice(0, 4)}
-                    />
-                  </div>
-                </div>
-              </Dialog.Content>
-            </Dialog.Portal>
-          </Dialog.Root>
-        </RecordCard>
+                }
+              />
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </RecordCard>
+      </div>
     </CatalogPanel>
   );
 }

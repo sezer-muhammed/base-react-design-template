@@ -1,15 +1,14 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUpRight, Command, Search, X } from "lucide-react";
+import { Command, X } from "lucide-react";
 import {
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import type { KeyboardEvent } from "react";
-import { StatusSignal } from "@/components/ui/status-signal";
+import { CommandMenu } from "@/components/ui/command-menu";
 import { commandPaletteOpenEvent } from "@/config/events";
 import { cn } from "@/lib/cn";
 import { jumpTo, pulse } from "@/lib/in-page-navigation";
@@ -32,18 +31,15 @@ export type CommandItem = {
 };
 
 /**
- * Ctrl/Cmd K: search the items and jump to one on this page. With an empty query it lists the first items in
- * order, so put the page's sections first.
+ * Ctrl/Cmd K: search the items and jump to one on this page, in the spotlight CommandMenu (one large field, the
+ * selected result lit from behind in its colour). With an empty query it lists the first items in order, so put
+ * the page's sections first.
  */
 export function ComponentCommandPalette({ items }: { items: readonly CommandItem[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingJump = useRef<CommandItem | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-
-  const results = useMemo(() => getResults(items, query), [items, query]);
-  const selectedItem = results[activeIndex] ?? results[0];
+  const menuItems = useMemo(() => items.map((item) => ({ ...item, title: item.name })), [items]);
 
   useEffect(() => {
     function onOpenCommandPalette() {
@@ -103,30 +99,9 @@ export function ComponentCommandPalette({ items }: { items: readonly CommandItem
     if (!item) return;
     event.preventDefault();
     pendingJump.current = null;
-    setQuery("");
-    setActiveIndex(0);
     void jumpTo(item.anchor, { fallbackId: item.fallbackId }).then((element) => {
       if (element) pulse(element);
     });
-  }
-
-  function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActiveIndex((value) => (value + 1) % Math.max(results.length, 1));
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActiveIndex((value) =>
-        value === 0 ? Math.max(results.length - 1, 0) : value - 1,
-      );
-    }
-
-    if (event.key === "Enter" && selectedItem) {
-      event.preventDefault();
-      openItem(selectedItem);
-    }
   }
 
   return (
@@ -150,88 +125,28 @@ export function ComponentCommandPalette({ items }: { items: readonly CommandItem
 
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px]" />
-          <Dialog.Content onCloseAutoFocus={onCloseAutoFocus} className="depth-surface fixed left-1/2 top-[10vh] z-50 w-[min(760px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
-            <Dialog.Title className="sr-only">Component command palette</Dialog.Title>
-            <div className="flex items-center gap-3 border-b border-[var(--ds-gray-alpha-400)] px-3 py-3">
-              <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--ds-gray-700)]" />
-              <input
-                aria-activedescendant={selectedItem ? `command-result-${selectedItem.id}` : undefined}
-                aria-controls="component-command-results"
-                aria-label="Search sections and components"
-                className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[var(--ds-gray-700)]"
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setActiveIndex(0);
-                }}
-                onKeyDown={onInputKeyDown}
-                placeholder="Search sections, components, docs…"
-                ref={inputRef}
-                value={query}
-              />
-              <kbd className="hidden h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-sans text-[11px] font-medium text-[var(--ds-gray-700)] sm:inline-flex">
-                Enter
-              </kbd>
-              <Dialog.Close className="rounded-[5px] p-1 text-[var(--ds-gray-700)] hover:bg-[var(--ds-gray-100)]">
-                <X aria-hidden="true" className="h-4 w-4" />
-              </Dialog.Close>
-            </div>
-
-            <div
-              className="max-h-[min(640px,70vh)] overflow-y-auto p-2"
-              id="component-command-results"
-              role="listbox"
-            >
-              {results.length ? (
-                results.map((item, index) => (
-                  <button
-                    aria-selected={index === activeIndex}
-                    className={cn(
-                      "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[7px] border px-3 py-2.5 text-left transition",
-                      index === activeIndex
-                        ? "border-[var(--ds-gray-1000)] bg-[var(--ds-gray-100)]"
-                        : "border-transparent hover:bg-[var(--ds-gray-100)]",
-                    )}
-                    id={`command-result-${item.id}`}
-                    key={item.id}
-                    onClick={() => openItem(item)}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    role="option"
-                    type="button"
-                  >
-                    <span className="min-w-0">
-                      <span className="flex min-w-0 flex-wrap items-center gap-2">
-                        <StatusSignal color={item.color} variant="dot" />
-                        <span className="truncate text-[14px] font-semibold">
-                          {item.name}
-                        </span>
-                        <span className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 text-[12px] font-medium text-[var(--ds-gray-800)]">
-                          {item.id}
-                        </span>
-                      </span>
-                      <span className="mt-1 block truncate text-[12px] leading-5 text-[var(--ds-gray-800)]">
-                        {item.description}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2">
-                      <span className="hidden text-[12px] text-[var(--ds-gray-700)] sm:inline">
-                        {item.group}
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="h-4 w-4 text-[var(--ds-gray-700)]"
-                      />
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <div className="grid min-h-32 place-items-center rounded-[7px] border border-dashed border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] text-center">
-                  <p className="text-[13px] text-[var(--ds-gray-700)]">
-                    Nothing on this page matches
-                  </p>
-                </div>
-              )}
-            </div>
+          <Dialog.Overlay className="srt-veil fixed inset-0 z-40" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="srt-palette fixed left-1/2 top-[10vh] z-50 w-[min(680px,calc(100vw-24px))] -translate-x-1/2"
+            onCloseAutoFocus={onCloseAutoFocus}
+          >
+            <Dialog.Title className="sr-only">Jump to a section or component</Dialog.Title>
+            <CommandMenu
+              emptyText="Nothing on this page matches"
+              filter={getResults}
+              inputRef={inputRef}
+              items={menuItems}
+              label="Search sections and components"
+              maxResults={MAX_RESULTS}
+              onSelect={openItem}
+              placeholder="Search sections, components, docs…"
+              trailing={
+                <Dialog.Close aria-label="Close" className="srt-alert-x shrink-0">
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </Dialog.Close>
+              }
+            />
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
@@ -239,7 +154,7 @@ export function ComponentCommandPalette({ items }: { items: readonly CommandItem
   );
 }
 
-function getResults(items: readonly CommandItem[], query: string) {
+function getResults<T extends CommandItem>(items: readonly T[], query: string): T[] {
   const needle = normalize(query);
 
   if (!needle) {

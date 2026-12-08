@@ -1,36 +1,34 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import * as Toast from "@radix-ui/react-toast";
 import {
   ArrowUpRight,
-  Bell,
   BookOpen,
   Command,
-  Layers,
   Menu,
   Search,
   Sparkles,
-  X,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ActionBar } from "@/components/ui/action-bar";
+import { Alert, AlertAction, type AlertTone } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { GlassTag } from "@/components/ui/glass-tag";
-import { DefaultDialogFooter, DialogFrame } from "@/components/ui/overlay-frame";
+import { DialogFrame } from "@/components/ui/overlay-frame";
 import { ProgressCell } from "@/components/ui/progress-cell";
 import { RecordTable, type RecordTableColumn } from "@/components/ui/record-table";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
+import { Toast, ToastProvider } from "@/components/ui/toast";
 
-const alertRows = [
-  ["ALERT-01", "Info", "System notes stay neutral and use a small signal dot instead of a colored surface.", "var(--ds-blue-700)"],
-  ["ALERT-02", "Saved", "Successful states keep the same surface; only the signal color changes.", "var(--ds-green-700)"],
-  ["ALERT-03", "Risk", "Critical messages stay noticeable without shouting.", "var(--ds-red-700)"],
-] as const;
+const alertRows: { action?: string; body: string; duration?: number; id: string; title: string; tone: AlertTone }[] = [
+  { body: "Sync resumes at 14:00.", duration: 6500, id: "ALERT-01", title: "Info.", tone: "info" },
+  { action: "Undo", body: "Changes are in your draft.", duration: 8000, id: "ALERT-02", title: "Saved.", tone: "success" },
+  { action: "Review", body: "Two checks failed on main.", id: "ALERT-03", title: "Risk.", tone: "danger" },
+];
 
 const graphRows = [
   {
@@ -108,10 +106,8 @@ const badgeRows = [
 ] as const;
 
 export function ActionShowcase() {
-  const [toastOpen, setToastOpen] = useState(false);
-
   return (
-    <Toast.Provider swipeDirection="right">
+    <ToastProvider>
       <div className="grid items-start gap-3 xl:grid-cols-[1fr_360px]">
         <Surface
           className="p-4"
@@ -183,8 +179,8 @@ export function ActionShowcase() {
         </Surface>
 
         <div className="grid gap-3 lg:grid-cols-3 xl:col-span-2">
-          {alertRows.map(([id, title, body, color]) => (
-            <NeutralAlert body={body} color={color} id={id} key={id} title={title} />
+          {alertRows.map((row) => (
+            <AlertDemo key={row.id} {...row} />
           ))}
         </div>
 
@@ -232,100 +228,163 @@ export function ActionShowcase() {
         </Surface>
 
         <Surface
-          className="p-4 xl:col-span-2"
+          className="grid gap-3 p-4 xl:col-span-2 lg:grid-cols-3"
           data-component-id="OVER-01"
           id="over-01-modal-toast"
           tone="flat"
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <ComponentIdBadge id="OVER-01" />
+          <OverlayDemo caption="The window grows out of the button and folds back into it." title="Modal">
             <DialogExample />
-            <ComponentIdBadge id="OVER-02" />
-            <Button icon={Bell} onClick={() => setToastOpen(true)} type="button">
-              Show toast
-            </Button>
-            <Badge tone="gray">Radix powered</Badge>
-          </div>
+          </OverlayDemo>
+          <OverlayDemo caption="The light under the toast runs down; point at it to hold it. Or skip the card and say it beside the button." title="Toast">
+            <ToastExample />
+          </OverlayDemo>
+          <OverlayDemo caption="Hover or focus a dot: it grows into the tip, or a thread of light leads to it." title="Tooltip">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
+              <InfoTooltip color="var(--ds-green-700)" description="95 of every 100 requests finished faster than this. Lower is better." label="p95 latency" side="bottom" />
+              <InfoTooltip color="var(--ds-sky-700)" description="Requests that waited in the queue before a worker picked them up." label="Queue time" side="bottom" variant="thread" />
+            </div>
+          </OverlayDemo>
         </Surface>
       </div>
+    </ToastProvider>
+  );
+}
 
-      <Toast.Root
-        className="depth-surface fixed bottom-4 right-4 z-50 w-[320px] rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] p-3"
-        data-component-id="OVER-02"
-        duration={3000}
-        onOpenChange={setToastOpen}
-        open={toastOpen}
-      >
-        <div className="flex items-start gap-3">
-          <StatusSignal className="mt-2" color="var(--ds-green-700)" variant="dot" />
-          <div className="min-w-0">
-            <Toast.Title className="text-[13px] font-semibold">
-              Component saved
-            </Toast.Title>
-            <Toast.Description className="mt-1 text-[12px] leading-5 text-[var(--ds-gray-900)]">
-              Toast is working; the surface stays neutral and the signal comes from a small color dot.
-            </Toast.Description>
-          </div>
-          <Toast.Close className="ml-auto rounded-[5px] p-1 text-[var(--ds-gray-700)] hover:bg-[var(--ds-gray-100)]">
-            <X aria-hidden="true" className="h-4 w-4" />
-          </Toast.Close>
+function OverlayDemo({ caption, children, title }: { caption: string; children: ReactNode; title: string }) {
+  return (
+    <div className="grid content-start gap-3 rounded-[12px] border border-[var(--ds-gray-alpha-400)] p-4">
+      <div>
+        <h3 className="text-[14px] font-semibold text-[var(--ds-gray-1000)]">{title}</h3>
+        <p className="mt-0.5 text-[12.5px] leading-5 text-[var(--ds-gray-900)]">{caption}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function AlertDemo({ action, body, duration, id, title, tone }: (typeof alertRows)[number]) {
+  const [round, setRound] = useState(0);
+  const [gone, setGone] = useState(false);
+  const timed = Boolean(duration);
+
+  return (
+    <div className="grid min-h-[52px] items-center [&>*]:[grid-area:1/1]" data-component-id={id} id={id.toLowerCase()}>
+      {gone ? (
+        <button
+          className="srt-text-action justify-self-center"
+          onClick={() => {
+            setGone(false);
+            setRound((value) => value + 1);
+          }}
+          type="button"
+        >
+          Show again
+        </button>
+      ) : (
+        <Alert
+          action={action ? <AlertAction>{action}</AlertAction> : undefined}
+          duration={duration}
+          key={round}
+          onDismiss={timed ? () => setGone(true) : undefined}
+          title={title}
+          tone={tone}
+        >
+          {body}
+        </Alert>
+      )}
+    </div>
+  );
+}
+
+function ToastExample() {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<"idle" | "saving" | "saved">("saved");
+
+  return (
+    <div className="grid gap-3">
+      <div>
+        <Button data-component-id="OVER-02" onClick={() => setOpen(true)} type="button">
+          Save component
+        </Button>
+      </div>
+      <Toast
+        action={{ altText: "Undo from the component's history", label: "Undo", onClick: () => setOpen(false) }}
+        description="Your changes to Button are live in the catalog."
+        onOpenChange={setOpen}
+        open={open}
+        title="Component saved"
+      />
+      <div className="grid gap-1.5">
+        <label className="text-[12px] text-[var(--ds-gray-900)]" htmlFor="toast-inline-name">
+          Component name
+        </label>
+        <div className="flex gap-2">
+          <input
+            className="h-9 min-w-0 flex-1 rounded-[10px] border border-[var(--ds-gray-alpha-500)] bg-[var(--ds-background-100)] px-3 text-[13px] outline-none focus-visible:shadow-[var(--ds-focus-ring)]"
+            defaultValue="Primary button"
+            id="toast-inline-name"
+          />
+          <Button
+            onClick={() => {
+              setStatus("saving");
+              window.setTimeout(() => setStatus("saved"), 700);
+            }}
+            type="button"
+            variant="primary"
+          >
+            Save
+          </Button>
         </div>
-      </Toast.Root>
-      <Toast.Viewport />
-    </Toast.Provider>
+        <Toast
+          color={status === "saving" ? "var(--ds-blue-700)" : "var(--ds-green-700)"}
+          description={status === "saving" ? undefined : "just now"}
+          open={status !== "idle"}
+          title={status === "saving" ? "Saving…" : "Saved"}
+          variant="inline"
+        />
+      </div>
+    </div>
   );
 }
 
 function DialogExample() {
-  return (
-    <Dialog.Root>
-      <Dialog.Trigger asChild>
-        <Button data-component-id="OVER-01" icon={Layers} type="button" variant="primary">
-          Open modal
-        </Button>
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/35" />
-        <DialogFrame
-          description={
-            <>
-            Neutral modal surface. No colored decision block, just a clear frame and short action.
-            </>
-          }
-          footer={<DefaultDialogFooter />}
-          title="Modal"
-        />
-      </Dialog.Portal>
-    </Dialog.Root>
-  );
-}
+  const [published, setPublished] = useState(false);
 
-function NeutralAlert({
-  body,
-  color,
-  id,
-  title,
-}: {
-  body: string;
-  color: string;
-  id: string;
-  title: string;
-}) {
   return (
-    <div
-      className="rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] p-3 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.76),0_1px_1px_rgb(0_0_0_/_0.04)]"
-      data-component-id={id}
-      id={id.toLowerCase()}
-    >
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-center gap-2">
-          <ComponentIdBadge id={id} />
-          <StatusSignal color={color} variant="pill">
-            {title}
-          </StatusSignal>
-        </p>
-        <p className="mt-1 text-[12px] leading-5 text-[var(--ds-gray-900)]">{body}</p>
-      </div>
+    <div className="grid justify-items-start gap-2">
+      <p className="flex items-center gap-2 text-[12.5px] text-[var(--ds-gray-900)]">
+        <StatusSignal color={published ? "var(--ds-green-700)" : "var(--ds-amber-700)"} variant="dot" />
+        {published ? "Published just now" : "3 unpublished edits"}
+      </p>
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button data-component-id="OVER-01" type="button" variant="primary">
+            Publish changes
+          </Button>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className="srt-veil fixed inset-0 z-40" />
+          <DialogFrame
+            description="Your 3 edits to Button go live for everyone on the team."
+            footer={
+              <>
+                <Dialog.Close asChild>
+                  <Button type="button" variant="secondary">
+                    Cancel
+                  </Button>
+                </Dialog.Close>
+                <Dialog.Close asChild>
+                  <Button onClick={() => setPublished(true)} type="button" variant="primary">
+                    Publish
+                  </Button>
+                </Dialog.Close>
+              </>
+            }
+            title="Publish changes?"
+          />
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronDown, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { cn } from "@/lib/cn";
 import { jumpTo, navigateEvent, type NavigateDetail } from "@/lib/in-page-navigation";
 
@@ -89,10 +89,15 @@ function onNavClick(event: MouseEvent<HTMLAnchorElement>, id: string, before?: (
   else void jumpTo(id);
 }
 
-/** The sidebar list on wide screens: every group, with the current group's sections opened beneath it. */
+/**
+ * The sidebar list on wide screens: every group, with the current group's sections opened beneath it. A pill of
+ * soft light sits behind the current item and springs to the next one as the scroll-spy moves on.
+ */
 export function SectionSidebarNav({ groups }: { groups: readonly SectionNavGroup[] }) {
   const active = useScrollSpy(groups);
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
 
   // Keep the current item visible inside the sidebar's own scroll area.
   useEffect(() => {
@@ -105,53 +110,80 @@ export function SectionSidebarNav({ groups }: { groups: readonly SectionNavGroup
     }
   }, [active.group, active.section]);
 
+  // Move the pill under the current item: the section when it has its own row, otherwise its group.
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const pill = pillRef.current;
+    if (!track || !pill) return;
+    const place = () => {
+      const item =
+        track.querySelector<HTMLElement>('[aria-current="location"]') ?? track.querySelector<HTMLElement>("[data-group-active]");
+      if (!item) {
+        pill.style.opacity = "0";
+        return;
+      }
+      const box = track.getBoundingClientRect();
+      const rect = item.getBoundingClientRect();
+      pill.style.opacity = "1";
+      pill.style.transform = `translate(${(rect.left - box.left).toFixed(1)}px, ${(rect.top - box.top).toFixed(1)}px)`;
+      pill.style.width = `${rect.width.toFixed(1)}px`;
+      pill.style.height = `${rect.height.toFixed(1)}px`;
+      if (!pill.dataset.ready) requestAnimationFrame(() => (pill.dataset.ready = "1"));
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [active.group, active.section]);
+
   return (
     <nav aria-label="Sections" className="min-h-0 flex-1 overflow-y-auto p-2" ref={listRef}>
-      <ol className="grid gap-0.5">
-        {groups.map((group) => {
-          const groupActive = active.group === group.id;
-          return (
-            <li key={group.id}>
-              <a
-                aria-current={groupActive && !active.section ? "location" : undefined}
-                className={cn(
-                  "flex min-h-9 items-center gap-2 rounded-[7px] px-2 text-[13px] transition hover:bg-[var(--ds-gray-100)] focus-visible:shadow-[var(--ds-focus-ring)] focus-visible:outline-none",
-                  groupActive ? "font-semibold text-[var(--ds-gray-1000)]" : "font-medium text-[var(--ds-gray-900)]",
-                )}
-                href={`#${group.id}`}
-                onClick={(event) => onNavClick(event, group.id)}
-              >
-                <ActiveDot on={groupActive} />
-                {group.number ? <span className="w-5 shrink-0 text-[12px] tabular-nums text-[var(--ds-gray-700)]">{group.number}</span> : null}
-                <span className="truncate">{group.label}</span>
-              </a>
-              {groupActive && group.sections.length > 1 ? (
-                <ol className="mb-1 ml-[30px] grid gap-0.5 border-l border-[var(--ds-gray-alpha-300)] pl-2">
-                  {group.sections.map((section) => {
-                    const sectionActive = active.section === section.id;
-                    return (
-                      <li key={section.id}>
-                        <a
-                          aria-current={sectionActive ? "location" : undefined}
-                          className={cn(
-                            "flex min-h-8 items-center gap-2 rounded-[6px] px-2 text-[13px] transition hover:bg-[var(--ds-gray-100)] focus-visible:shadow-[var(--ds-focus-ring)] focus-visible:outline-none",
-                            sectionActive ? "font-medium text-[var(--ds-gray-1000)]" : "text-[var(--ds-gray-800)]",
-                          )}
-                          href={`#${section.id}`}
-                          onClick={(event) => onNavClick(event, section.id)}
-                        >
-                          <ActiveDot on={sectionActive} />
-                          <span className="truncate">{section.label}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ol>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+      <div className="relative isolate" ref={trackRef}>
+        <span aria-hidden="true" className="srt-nav-pill" ref={pillRef} />
+        <ol className="grid gap-0.5">
+          {groups.map((group) => {
+            const groupActive = active.group === group.id;
+            return (
+              <li key={group.id}>
+                <a
+                  aria-current={groupActive && !active.section ? "location" : undefined}
+                  className={cn(
+                    "srt-nav-link flex min-h-9 items-center gap-2 rounded-[9px] px-2.5 text-[13px] focus-visible:shadow-[var(--ds-focus-ring)] focus-visible:outline-none",
+                    groupActive ? "font-semibold text-[var(--ds-gray-1000)]" : "font-medium text-[var(--ds-gray-900)]",
+                  )}
+                  data-group-active={groupActive || undefined}
+                  href={`#${group.id}`}
+                  onClick={(event) => onNavClick(event, group.id)}
+                >
+                  <span className="truncate">{group.label}</span>
+                </a>
+                {groupActive && group.sections.length > 1 ? (
+                  <ol className="mb-1 ml-[18px] grid gap-0.5 border-l border-[var(--ds-gray-alpha-400)] pl-2">
+                    {group.sections.map((section) => {
+                      const sectionActive = active.section === section.id;
+                      return (
+                        <li key={section.id}>
+                          <a
+                            aria-current={sectionActive ? "location" : undefined}
+                            className={cn(
+                              "srt-nav-link flex min-h-8 items-center gap-2 rounded-[9px] px-2.5 text-[13px] focus-visible:shadow-[var(--ds-focus-ring)] focus-visible:outline-none",
+                              sectionActive ? "font-medium text-[var(--ds-gray-1000)]" : "text-[var(--ds-gray-900)]",
+                            )}
+                            href={`#${section.id}`}
+                            onClick={(event) => onNavClick(event, section.id)}
+                          >
+                            <span className="truncate">{section.label}</span>
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
     </nav>
   );
 }
