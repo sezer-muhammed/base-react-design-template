@@ -25,6 +25,8 @@
   --halo-veil: hsla(var(--ds-background-200-value), 0.72);
   --rim-light: rgb(255 255 255 / 0.85);
   --rim-inner: rgb(255 255 255 / 0.28);
+  /* Strength of the glow around a light dot, a capsule or an edge light (colour as light). */
+  --glow-alpha: 0.45;
   /* Calm spring for hover lifts (.lift) and other small settles. */
   --spring: linear(0, 0.063, 0.199, 0.355, 0.503, 0.631, 0.734, 0.814, 0.874, 0.917, 0.947, 0.968, 0.981, 0.99, 0.995, 0.999, 1, 1.001, 1.001, 1.001, 1, 1);
 
@@ -307,6 +309,7 @@
     --halo-veil: hsla(var(--ds-background-200-value), 0.9);
     --rim-light: rgb(255 255 255 / 0.07);
     --rim-inner: rgb(255 255 255 / 0.04);
+    --glow-alpha: 0.7;
     --background: #000000;
     --foreground: #ededed;
     --ds-background-100-value: 0, 0%, 4%;
@@ -378,6 +381,7 @@
   --halo-veil: hsla(var(--ds-background-200-value), 0.9);
   --rim-light: rgb(255 255 255 / 0.07);
   --rim-inner: rgb(255 255 255 / 0.04);
+  --glow-alpha: 0.7;
   --background: #000000;
   --foreground: #ededed;
   --ds-background-100-value: 0, 0%, 4%;
@@ -516,6 +520,19 @@ body {
     0 14px 30px -26px rgb(0 0 0 / 0.4);
 }
 
+@keyframes live-wave {
+  0% { transform: scale(1); opacity: 0.7; }
+  45%, 100% { transform: scale(3.6); opacity: 0; }
+}
+
+@keyframes live-flash {
+  18% {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent),
+      0 0 20px 4px color-mix(in srgb, var(--c) 80%, transparent);
+  }
+}
+
 @keyframes srt-spin {
   to { transform: rotate(1turn); }
 }
@@ -638,12 +655,13 @@ body {
     0 0 6px hsla(0, 0%, 100%, 0.5);
 }
 
-/* Status dot: a flat, solid color with a single crisp dark ring so the whole
-   family stays consistent. Color is set inline; size follows the adjacent text
-   (1em). No gloss/highlight — flat fill, as before, just bigger. */
+/* Status dot: a dot of coloured light, no dark ring. The fill stays where the markup sets it (inline or a
+   bg- class); set --c to the same colour for a soft rim of its own colour and a glow, stronger at night
+   (--glow-alpha). Unlayered on purpose, so keep it to box-shadow: a fill here would beat bg- utilities. */
 .ds-dot {
-  border: 1px solid rgb(0 0 0 / 0.55);
-  border-color: rgb(0 0 0 / 0.55);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c, transparent) 22%, transparent),
+    0 0 10px color-mix(in srgb, var(--c, transparent) calc(var(--glow-alpha) * 100%), transparent);
 }
 
 /* ── Liquid glass surfaces (60% liquid glass / 40% glassmorphism) ──────────
@@ -979,6 +997,156 @@ body {
       -200px -200px, calc(100% + 200px) -200px, calc(100% + 200px) calc(100% + 200px), -200px calc(100% + 200px), -200px -200px,
       32px 36px, calc(100% - 32px) 36px, calc(100% - 32px) calc(100% - 40px), 32px calc(100% - 40px), 32px 36px);
     content: "";
+  }
+
+  /* ── Signals: colour as light ─────────────────────────────────────────────
+     Every signal takes its hue from --c (a CSS colour such as var(--ds-green-700)). Text stays neutral.
+     .light-dot      a dot of light: no ring, a soft rim of its own colour and a glow (StatusDot "light").
+     .status-edge    a thin light on a row's left edge, leaking a little into the row (StatusDot "edge").
+                     The row needs position: relative and ~12px of left padding.
+     .light-capsule  a status capsule that follows the theme, with a soft halo of the state hue (Badge, pill).
+     .live-wave      one ring of light leaves the dot every few seconds (live, LiveIndicator "wave").
+     .frost-tag      a neutral frosted tag that matches the theme, the same on the page and on a picture. */
+  .light-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.6em;
+    min-width: 7px;
+    height: 0.6em;
+    min-height: 7px;
+    border-radius: 50%;
+    background: var(--c, var(--ds-gray-700));
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--c, var(--ds-gray-700)) 22%, transparent),
+      0 0 10px color-mix(in srgb, var(--c, var(--ds-gray-700)) calc(var(--glow-alpha) * 100%), transparent);
+    transition: background-color 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  .status-edge {
+    pointer-events: none;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 28px;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .status-edge::before,
+  .status-edge::after {
+    position: absolute;
+    content: "";
+  }
+
+  .status-edge::before {
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--c, var(--ds-gray-700));
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--c, var(--ds-gray-700)) 60%, transparent);
+    transition: background-color 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  .status-edge::after {
+    inset: 0;
+    background: radial-gradient(80% 60% at 0% 50%, color-mix(in srgb, var(--c, var(--ds-gray-700)) 28%, transparent), transparent);
+  }
+
+  /* Not started yet (a draft): the edge is a dashed hairline, no light. */
+  .status-edge[data-dashed]::before {
+    width: 0;
+    background: none;
+    box-shadow: none;
+    border-left: 2px dashed color-mix(in srgb, var(--ds-gray-1000) 35%, transparent);
+  }
+
+  .status-edge[data-dashed]::after {
+    display: none;
+  }
+
+  .light-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 24px;
+    padding: 0 10px 0 9px;
+    border: 1px solid var(--ds-gray-alpha-400);
+    border-radius: 999px;
+    background: hsla(var(--ds-background-100-value), 0.86);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 var(--rim-light),
+      0 0 0 1px color-mix(in srgb, var(--c, transparent) 10%, transparent),
+      0 2px 14px -3px color-mix(in srgb, var(--c, transparent) 45%, transparent);
+    color: var(--ds-gray-1000);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .light-capsule .light-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .frost-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 11px;
+    border: 1px solid var(--ds-gray-alpha-500);
+    border-radius: 999px;
+    background: hsla(var(--ds-background-100-value), 0.86);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    box-shadow: inset 0 1px 0 var(--rim-light), 0 4px 14px -8px rgb(0 0 0 / 0.35);
+    color: var(--ds-gray-1000);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .live-wave {
+    position: relative;
+    display: inline-flex;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .live-wave::after {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 1.5px var(--c, var(--ds-gray-700)),
+        0 0 8px color-mix(in srgb, var(--c, var(--ds-gray-700)) 60%, transparent);
+      opacity: 0;
+      animation: live-wave 4.8s cubic-bezier(0.2, 0.6, 0.3, 1) 0.6s infinite;
+      content: "";
+    }
+
+    /* New data landed: the dot brightens once (LiveIndicator "ago"). */
+    .live-flash .light-dot {
+      animation: live-flash 1.8s ease-out;
+    }
+
+    /* A hidden tab or a page scrolled far away does not need the wave: data-paused stops it. */
+    .live-wave[data-paused]::after {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .light-capsule,
+    .frost-tag {
+      background: var(--ds-background-100);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   /* Hover lift on the spring, no tilt. */

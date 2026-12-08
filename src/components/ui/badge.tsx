@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type BadgeTone =
@@ -15,7 +15,7 @@ type BadgeTone =
   | "sky"
   | "bronze";
 
-// The box is always neutral; color is carried only by the dot.
+// The capsule is always neutral; colour is carried only by the dot and the soft halo around it.
 const toneDotColor: Record<BadgeTone, string | null> = {
   amber: "var(--ds-amber-700)",
   blue: "var(--ds-blue-700)",
@@ -31,6 +31,10 @@ const toneDotColor: Record<BadgeTone, string | null> = {
   bronze: "var(--ds-bronze-700)",
 };
 
+/**
+ * A light capsule: a small frosted capsule that follows the theme. A gray badge is plain; any other tone adds a
+ * dot of light and a soft halo of that hue around the capsule. The word stays neutral.
+ */
 export function Badge({
   children,
   className,
@@ -44,18 +48,10 @@ export function Badge({
 
   return (
     <span
-      className={cn(
-        "badge-frost inline-flex h-6 shrink-0 items-center gap-1.5 rounded-[6px] border px-2 text-[11px] font-medium leading-none text-[var(--ds-gray-1000)]",
-        className,
-      )}
+      className={cn("light-capsule shrink-0", !dotColor && "px-[10px]", className)}
+      style={dotColor ? ({ "--c": dotColor } as CSSProperties) : undefined}
     >
-      {dotColor ? (
-        <span
-          aria-hidden="true"
-          className="ds-dot h-[1em] w-[1em] shrink-0 rounded-full"
-          style={{ background: dotColor }}
-        />
-      ) : null}
+      {dotColor ? <span aria-hidden="true" className="light-dot" /> : null}
       {children}
     </span>
   );
