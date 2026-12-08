@@ -30,6 +30,9 @@ export const cardVariants = cva(
         dark: "border-white/15 bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)] hover:border-white/25",
         default:
           "border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-500)]",
+        // Translucent and blurred: for content over a living background or any picture behind the page.
+        frost:
+          "frost border-[var(--ds-gray-alpha-400)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-500)]",
         muted:
           "border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-400)]",
         warning:

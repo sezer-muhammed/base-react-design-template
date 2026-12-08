@@ -17,7 +17,7 @@
  * `npm run check:labels` (scripts/check-catalog-labels.mjs) enforces this.
  */
 import type { ReactNode } from "react";
-import { Surface } from "@/components/ui/surface";
+import { Surface, type SurfaceTone } from "@/components/ui/surface";
 import { cn } from "@/lib/cn";
 
 /** Class strings for catalog-only mono labels. */
@@ -100,7 +100,7 @@ export function CatalogPanel({
   padded?: boolean;
   summary?: string;
   title: string;
-  tone?: "flat" | "raised" | "sunken";
+  tone?: SurfaceTone;
 }) {
   return (
     <Surface
