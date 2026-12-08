@@ -82,10 +82,24 @@ const AURA_ANCHORS: [number, number][] = [
  * The light a picture would throw around its own edges, like a screen's ambient light. For each corner and
  * side it reads the pixels near that spot, takes the colour that is both present and vivid there, and lifts it
  * into a soft light: more saturated, never near-black or near-white, so a grey wall glows faintly grey and a
- * patch of sky glows blue. `rgba` is a small `width` × `height` copy of the picture.
+ * patch of sky glows blue. An edge that is only white or grey takes the picture's most vivid colour instead,
+ * so a chart on white paper glows in the colours of its lines. `rgba` is a small `width` × `height` copy.
  */
 export function edgeAura(rgba: ArrayLike<number>, width: number, height: number): AuraLight[] {
   if (width < 1 || height < 1 || rgba.length < width * height * 4) return [];
+  // The picture's most vivid colour that covers a real part of it: the light for an edge that is only white
+  // or grey (a chart on paper, a diagram), so a picture with any colour in it never glows plain grey.
+  let vivid: [number, number, number] | null = null;
+  let vividScore = 0;
+  for (const c of medianCutPalette(rgba, 12)) {
+    const sat = saturation(c.rgb);
+    if (sat < 0.25 || c.share < 0.015) continue;
+    const score = Math.sqrt(c.share) * sat;
+    if (score > vividScore) {
+      vividScore = score;
+      vivid = c.rgb;
+    }
+  }
   const rw = Math.max(1, Math.round(width * 0.34));
   const rh = Math.max(1, Math.round(height * 0.34));
   return AURA_ANCHORS.map(([ax, ay]) => {
@@ -110,7 +124,8 @@ export function edgeAura(rgba: ArrayLike<number>, width: number, height: number)
         pick = c;
       }
     }
-    return { x: ax, y: ay, rgb: pick ? toLight(pick.rgb) : [128, 128, 128] };
+    const base = pick && (saturation(pick.rgb) >= 0.12 || !vivid) ? pick.rgb : vivid ?? [128, 128, 128];
+    return { x: ax, y: ay, rgb: toLight(base) };
   });
 }
 
