@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Calendar, type CalendarEvent, type DateRange } from "@/components/ui/calendar";
 import { CompanyLogo } from "@/components/ui/company-logo";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Pagination } from "@/components/ui/pagination";
 import { ProgressCell } from "@/components/ui/progress-cell";
-import { SearchInput } from "@/components/ui/search-input";
+import { SearchInput, type SearchItem } from "@/components/ui/search-input";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { PreferenceRow, Segmented, Toggle } from "@/components/ui/toggle";
@@ -28,6 +29,38 @@ const typeScale: { key: keyof typeof text; sample: string }[] = [
 ];
 
 const scoreSamples = [42, 63, 81, 95];
+
+const runStates = [
+  { color: "var(--ds-green-700)", state: "Healthy" },
+  { color: "var(--ds-blue-700)", state: "Running" },
+  { color: "var(--ds-amber-700)", state: "Watch" },
+  { color: "var(--ds-gray-700)", state: "Queued" },
+] as const;
+
+/** 48 sample training runs: eight model families, six kinds of run each. */
+const runs: SearchItem[] = ["resnet-50", "resnet-101", "vit-b16", "vit-l14", "llama-ft", "clip-distill", "whisper-small", "yolo-v8"].flatMap((family, f) =>
+  ["baseline", "sweep", "lr 3e-4", "fp16", "eval", "ablation"].map((kind, k) => {
+    const state = runStates[(f + k) % runStates.length];
+    return { color: state.color, description: state.state, id: `${family}-${k}`, label: `${family} ${kind}` };
+  }),
+);
+
+const agendaItems: CalendarEvent[] = [
+  { color: "var(--ds-sky-700)", time: "09:30", title: "Stand-up" },
+  { color: "var(--ds-purple-700)", time: "11:00", title: "Model review" },
+  { color: "var(--ds-teal-700)", time: "14:30", title: "Deploy window" },
+  { color: "var(--ds-amber-700)", time: "16:00", title: "1:1 with Ada" },
+];
+
+/** A made-up week: two things on most weekdays, nothing at weekends. */
+function sampleAgenda(date: Date) {
+  if (date.getDay() === 0 || date.getDay() === 6) return [];
+  return agendaItems.filter((_, k) => (date.getDate() + k) % 3 !== 0).slice(0, 2);
+}
+
+function addDays(date: Date, days: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
 
 /** Type scale, score signals and the chart palette: the "Type" part of the showroom. */
 export function TypeShowcase() {
@@ -115,6 +148,11 @@ export function PrimitivesShowcase() {
   const [compact, setCompact] = useState(false);
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   const [page, setPage] = useState(3);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [range, setRange] = useState<DateRange>(() => {
+    const today = new Date();
+    return { end: addDays(today, 8), start: addDays(today, 2) };
+  });
 
   return (
     <div className="grid gap-3">
@@ -165,15 +203,22 @@ export function PrimitivesShowcase() {
         >
           <CatalogSectionHeader
             label="SearchInput"
-            summary="Icon-left search box with a submit button. Controlled or uncontrolled."
+            summary="A bold field that lists live results as you type and says how many match; below it, the quiet frosted field."
             title="Search"
           />
-          <div className="space-y-3 p-4">
-            <SearchInput placeholder="Search records..." />
-            <p className="text-[12px] leading-5 text-[var(--ds-gray-700)]">
-              Transport-agnostic: wire <code className="font-mono">onSubmit</code> to a router push
-              or <code className="font-mono">onChange</code> to a live filter.
+          <div className="grid gap-6 p-4">
+            <SearchInput
+              defaultValue="vit"
+              items={runs}
+              label="Search runs"
+              noun="runs"
+              onSelect={(item) => setPicked(item.label)}
+              placeholder="Search runs"
+            />
+            <p aria-live="polite" className="-mt-4 min-h-5 text-[12px] text-[var(--ds-gray-900)]">
+              {picked ? `Opened ${picked}` : "Arrow keys move through the results; Enter opens one."}
             </p>
+            <SearchInput label="Search records" placeholder="Search records" shortcut="/" variant="frosted" />
           </div>
         </Surface>
       </div>
@@ -228,20 +273,39 @@ export function PrimitivesShowcase() {
         </div>
       </Surface>
 
-      <Surface
-        className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
-        id="prim-pagination"
-        tone="flat"
-      >
-        <CatalogSectionHeader
-          label="Pagination"
-          summary="Windowed page numbers with a mobile prev/next fallback."
-          title="Pagination"
-        />
-        <div className="p-4">
-          <Pagination currentPage={page} limit={20} onPageChange={setPage} total={420} />
-        </div>
-      </Surface>
+      <div className="grid gap-3 xl:grid-cols-2">
+        <Surface
+          className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
+          id="prim-pagination"
+          tone="flat"
+        >
+          <CatalogSectionHeader
+            label="Pagination"
+            summary="Drag or flick the page slider and it snaps to a page; the numbers slide under the pill like a camera's mode picker. Both follow the same page."
+            title="Pagination"
+          />
+          <div className="grid justify-items-center gap-8 p-4 py-6">
+            <Pagination currentPage={page} limit={20} onPageChange={setPage} total={420} />
+            <Pagination currentPage={page} limit={20} onPageChange={setPage} total={420} variant="numbers" />
+          </div>
+        </Surface>
+
+        <Surface
+          className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
+          id="prim-calendar"
+          tone="flat"
+        >
+          <CatalogSectionHeader
+            label="Calendar"
+            summary="Pick two days and a rail of light joins them; or scroll a strip of days and read what is on."
+            title="Calendar"
+          />
+          <div className="flex flex-wrap items-start justify-center gap-x-6 gap-y-8 p-4 py-6">
+            <Calendar mode="range" onRangeChange={setRange} range={range} />
+            <Calendar agenda={sampleAgenda} variant="week" />
+          </div>
+        </Surface>
+      </div>
     </div>
   );
 }

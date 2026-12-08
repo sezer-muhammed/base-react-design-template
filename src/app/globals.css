@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./srt-controls.css";
 
 /* Dark theme: follows the OS unless <html data-theme="light|dark"> says otherwise (ThemeToggle sets it, and
    the inline script in app/layout.tsx restores it before first paint). `dark:` in markup means exactly this. */

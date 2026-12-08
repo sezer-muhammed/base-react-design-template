@@ -78,7 +78,7 @@ export const showroomGroups = [
     summary: "Inputs with validation, small controls for settings, and file intake.",
     sections: [
       { id: "form-system", componentId: "S-09", label: "Form system", layout: "wide", title: "Form system", summary: "Inputs, selects, validation, toggles, and form actions for create and edit flows." },
-      { id: "controls", componentId: "S-10", label: "Controls", layout: "wide", title: "Controls, search and placeholders", summary: "Toggles, segmented controls, search, pagination, logo avatars and state placeholders synced from production apps." },
+      { id: "controls", componentId: "S-10", label: "Controls", layout: "wide", title: "Controls, search and placeholders", summary: "Toggles, segmented controls, search with live results, pagination, calendars, logo avatars and state placeholders." },
       { id: "uploads", componentId: "S-11", label: "Uploads", layout: "full", title: "File upload", summary: "A compact dropzone, queue, and import summary for dashboards and admin flows." },
     ],
   },
