@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { logScale } from "@/lib/chart-scales";
 import { logTicks, type Bin } from "@/lib/dot-scale";
@@ -43,7 +43,29 @@ type Box = { x: number; w: number };
 type Placed<T> = T & Box;
 
 /** Width of a line of sans text, roughly, for layout before it is drawn. */
-const textWidth = (s: string, size = 13, weight = 600) => s.length * size * (weight >= 600 ? 0.6 : 0.55);
+let measurer: CanvasRenderingContext2D | null | undefined;
+
+/**
+ * Width of a line of sans text in px, measured with the page's own font so labels can be kept inside the chart;
+ * a generous estimate where there is no canvas (the server, tests).
+ */
+function textWidth(s: string, size = 13, weight = 600) {
+  if (measurer === undefined) measurer = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+  if (!measurer) return s.length * size * (weight >= 600 ? 0.6 : 0.55);
+  measurer.font = `${weight} ${size}px ${getComputedStyle(document.body).fontFamily}`;
+  return Math.ceil(measurer.measureText(s).width) + 2;
+}
+
+/** Re-renders once the web fonts are in, so measured label widths match the font on screen. */
+function useFontsReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    document.fonts?.ready.then(() => live && setReady(true));
+    return () => { live = false; };
+  }, []);
+  return ready;
+}
 
 /** A rounded rectangle as a path, drawn clockwise from the top-left corner. */
 function roundedRect(x: number, y: number, w: number, h: number, r: number) {
@@ -136,6 +158,7 @@ export function FieldNotes({
   shareLabel?: string;
 }) {
   const [frameRef, width] = useWidth<HTMLDivElement>();
+  useFontsReady();
   const [viewRef, seen] = useFirstView<HTMLDivElement>(0.25);
   const reduced = useReducedMotion();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -330,6 +353,7 @@ export function FieldNotesCurve({
   note?: ReactNode;
 }) {
   const [frameRef, width] = useWidth<HTMLDivElement>();
+  useFontsReady();
   const [viewRef, seen] = useFirstView<HTMLDivElement>(0.25);
   const reduced = useReducedMotion();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -346,8 +370,8 @@ export function FieldNotesCurve({
     // Mark labels in rows above the curve: each takes the first row where it fits.
     const rowH = 26, rowsTaken: [number, number][][] = [];
     const labels = sorted.map((m) => {
-      const name = narrow && m.short ? m.short : m.label, text = `${name} ${format(m.value)}`, w = textWidth(text);
-      const mx = x(m.value), left = Math.min(W - w - 2, Math.max(2, mx - w / 2));
+      const name = narrow && m.short ? m.short : m.label, w = textWidth(name) + textWidth(` ${format(m.value)}`, 13, 400);
+      const mx = x(m.value), left = Math.max(2, Math.min(W - w - 2, mx - w / 2));
       let row = 0;
       while (rowsTaken[row]?.some(([a, b]) => left < b + 12 && left + w > a - 12)) row++;
       (rowsTaken[row] ??= []).push([left, left + w]);
@@ -395,7 +419,13 @@ export function FieldNotesCurve({
       out.push(<Ink className={styles.lit} color={color} d={`M${l.mx - 6},${base}a6,6 0 1,0 12,0a6,6 0 1,0 -12,0`} delay={d0} key={`ring-${i}`} length={38} />);
       out.push(<Ink className={styles.soft} d={`M${lx},${ly + 7}Q${(lx + l.mx) / 2 + bend},${(ly + base) / 2} ${l.mx},${base - 9}`} delay={d0 + 120} key={`lead-${i}`} length={base - ly} />);
       out.push(<circle className={styles.pin} cx={l.mx} cy={base - 9} data-pop="" key={`pin-${i}`} r={2.2} style={{ "--d": `${d0 + 700}ms` } as CSSProperties} />);
-      out.push(<Note delay={d0 + 200} href={l.m.href} key={`ml-${i}`} x={l.left} y={ly}>{l.name}<tspan className={styles.value}> {format(l.m.value)}</tspan></Note>);
+      // A label pushed against an edge is anchored to that edge, so it can never run past the chart box.
+      const atRight = l.left + l.w >= W - 3, atLeft = l.left <= 3;
+      out.push(
+        <Note anchor={atRight && !atLeft ? "end" : "start"} delay={d0 + 200} href={l.m.href} key={`ml-${i}`} x={atRight && !atLeft ? W - 2 : l.left} y={ly}>
+          {l.name}<tspan className={styles.value}> {format(l.m.value)}</tspan>
+        </Note>,
+      );
     });
     svg = (
       <svg aria-hidden="true" className={cn(styles.svg, "block overflow-visible")} height={H} width={W}>
