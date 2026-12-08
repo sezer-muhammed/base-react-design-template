@@ -107,11 +107,15 @@ export const showroomGroups = [
     id: "charts",
     label: "Charts",
     number: "08",
-    title: "Charts and dot charts",
-    summary: "Recharts for exact values, and dot charts for totals people should feel rather than read.",
+    title: "Charts",
+    summary: "Recharts for exact values, dot charts for totals people should feel, and story charts that say one thing clearly and keep the exact numbers a click away.",
     sections: [
       { id: "graphs", componentId: "S-15", label: "Charts", layout: "wide", title: "Graph and chart system", summary: "Crisp SVG, composable React primitives, and CSS-variable theming." },
       { id: "dot-charts", componentId: "S-16", label: "Dot charts", layout: "wide", title: "Dot charts", summary: "Fewer, bigger dots: each one stands for a round number of items, and the legend keeps the exact counts." },
+      { id: "story-charts", componentId: "S-17", label: "Sentences and shares", layout: "wide", title: "Sentences, tiles and vessels", summary: "One number said as a sentence, a hundred tiles that add up to exactly 100, and a glass that fills to the share." },
+      { id: "part-charts", componentId: "S-18", label: "Parts of a whole", layout: "wide", title: "Treemaps, rivers and rings", summary: "How a whole splits into groups and kinds: soft rooms by area, a river that branches left to right, and rings that open up." },
+      { id: "crowd-charts", componentId: "S-19", label: "Crowds, steps and faces", layout: "wide", title: "Flocks, steps and faces", summary: "A count as a flock that lines up, a log staircase that says how much each step shrinks, and named examples with their pictures." },
+      { id: "field-notes", componentId: "S-20", label: "Field notes", layout: "wide", title: "Field notes", summary: "Charts that annotate themselves: lines draw in, the slice that matters is circled and opened up, and the notes say why." },
     ],
   },
   {
@@ -121,8 +125,8 @@ export const showroomGroups = [
     title: "Motion",
     summary: "Calm, optional movement on springs. Everything here has a still path under reduced motion.",
     sections: [
-      { id: "animation", componentId: "S-17", label: "Animation", layout: "wide", title: "The accent, in motion", summary: "Micro-animations where a single coloured dot carries every change. Hover or click any tile to replay." },
-      { id: "motion-lab", componentId: "S-18", label: "Motion lab", layout: "wide", title: "The dot, unleashed", summary: "Eighteen physics-driven micro-animations. Dots stay ink-black at rest and light up only where the pointer touches them." },
+      { id: "animation", componentId: "S-21", label: "Animation", layout: "wide", title: "The accent, in motion", summary: "Micro-animations where a single coloured dot carries every change. Hover or click any tile to replay." },
+      { id: "motion-lab", componentId: "S-22", label: "Motion lab", layout: "wide", title: "The dot, unleashed", summary: "Eighteen physics-driven micro-animations. Dots stay ink-black at rest and light up only where the pointer touches them." },
     ],
   },
   {
@@ -132,7 +136,7 @@ export const showroomGroups = [
     title: "Living background",
     summary: "Creatures that live behind the page, under frosted content. Off unless a product turns it on; here the sea wakes up while this part of the page is on screen.",
     sections: [
-      { id: "living", componentId: "S-19", label: "Living background", layout: "wide", title: "Creatures behind the page", summary: "Dot pixel art in page space, one pack at a time, measured over the densest frame." },
+      { id: "living", componentId: "S-23", label: "Living background", layout: "wide", title: "Creatures behind the page", summary: "Dot pixel art in page space, one pack at a time, measured over the densest frame." },
     ],
   },
   {
@@ -142,13 +146,13 @@ export const showroomGroups = [
     title: "Patterns",
     summary: "Finished pieces in the same language, and the runtime surfaces a live product needs.",
     sections: [
-      { id: "contact", componentId: "S-20", label: "Contact and CTA", layout: "wide", title: "Contact card and magnetic action", summary: "Small, finished pieces: frosted, neutral text, colour as light." },
-      { id: "states", componentId: "S-21", label: "States", layout: "default", title: "Empty, loading and error", summary: "Neutral state surfaces with small signal dots instead of coloured panels." },
-      { id: "auth", componentId: "S-22", label: "Auth", layout: "wide", title: "Auth shell", summary: "A compact authentication and permission surface that can become sign-in, invite, or role review." },
-      { id: "jobs", componentId: "S-23", label: "Jobs", layout: "wide", title: "Pull and worker jobs", summary: "Scheduled sync, queues, retry windows, and manual triggers." },
-      { id: "realtime", componentId: "S-24", label: "Realtime", layout: "full", title: "Realtime stream", summary: "A feed pattern for SSE, WebSocket, broadcast channels, and local event previews." },
-      { id: "settings", componentId: "S-25", label: "Settings", layout: "wide", title: "Settings and config", summary: "Toggle rows, summary cards, and environment-aware config slots." },
-      { id: "blueprint", componentId: "S-26", label: "Blueprint", layout: "wide", title: "Extensible runtime blueprint", summary: "Adapter slots for API, push, pull, triggers, realtime, and future TCP / UDP transports." },
+      { id: "contact", componentId: "S-24", label: "Contact and CTA", layout: "wide", title: "Contact card and magnetic action", summary: "Small, finished pieces: frosted, neutral text, colour as light." },
+      { id: "states", componentId: "S-25", label: "States", layout: "default", title: "Empty, loading and error", summary: "Neutral state surfaces with small signal dots instead of coloured panels." },
+      { id: "auth", componentId: "S-26", label: "Auth", layout: "wide", title: "Auth shell", summary: "A compact authentication and permission surface that can become sign-in, invite, or role review." },
+      { id: "jobs", componentId: "S-27", label: "Jobs", layout: "wide", title: "Pull and worker jobs", summary: "Scheduled sync, queues, retry windows, and manual triggers." },
+      { id: "realtime", componentId: "S-28", label: "Realtime", layout: "full", title: "Realtime stream", summary: "A feed pattern for SSE, WebSocket, broadcast channels, and local event previews." },
+      { id: "settings", componentId: "S-29", label: "Settings", layout: "wide", title: "Settings and config", summary: "Toggle rows, summary cards, and environment-aware config slots." },
+      { id: "blueprint", componentId: "S-30", label: "Blueprint", layout: "wide", title: "Extensible runtime blueprint", summary: "Adapter slots for API, push, pull, triggers, realtime, and future TCP / UDP transports." },
     ],
   },
   {
@@ -158,11 +162,11 @@ export const showroomGroups = [
     title: "Templates and examples",
     summary: "Whole screens composed from the pieces above, the reference for each primitive, and how to start a product from here.",
     sections: [
-      { id: "page-templates", componentId: "S-27", label: "Page templates", layout: "wide", title: "Starter page templates", summary: "Ready-made page patterns for dashboards, detail views, editors, and analytics screens." },
-      { id: "examples", componentId: "S-28", label: "Examples", layout: "full", title: "Composed product screens", summary: "Dashboard, admin, realtime and workflow screens. The records are scenario data, not claims." },
-      { id: "usage", componentId: "S-29", label: "Usage notes", layout: "wide", title: "Usage notes and props", summary: "Documentation blocks for when to use, what to avoid, props, and code previews." },
-      { id: "reference", componentId: "S-30", label: "Component reference", layout: "wide", title: "Component reference", summary: "Every reusable primitive with a live preview, its main props, and where its source lives." },
-      { id: "start", componentId: "S-31", label: "Start a product", layout: "wide", title: "Start a product from this template", summary: "Where code belongs, and the few files to delete so the showroom leaves with nothing left behind." },
+      { id: "page-templates", componentId: "S-31", label: "Page templates", layout: "wide", title: "Starter page templates", summary: "Ready-made page patterns for dashboards, detail views, editors, and analytics screens." },
+      { id: "examples", componentId: "S-32", label: "Examples", layout: "full", title: "Composed product screens", summary: "Dashboard, admin, realtime and workflow screens. The records are scenario data, not claims." },
+      { id: "usage", componentId: "S-33", label: "Usage notes", layout: "wide", title: "Usage notes and props", summary: "Documentation blocks for when to use, what to avoid, props, and code previews." },
+      { id: "reference", componentId: "S-34", label: "Component reference", layout: "wide", title: "Component reference", summary: "Every reusable primitive with a live preview, its main props, and where its source lives." },
+      { id: "start", componentId: "S-35", label: "Start a product", layout: "wide", title: "Start a product from this template", summary: "Where code belongs, and the few files to delete so the showroom leaves with nothing left behind." },
     ],
   },
 ] as const satisfies readonly ShowroomGroup[];

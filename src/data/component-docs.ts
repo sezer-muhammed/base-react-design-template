@@ -16,7 +16,17 @@ export type ComponentPreviewKind =
   | "state-block"
   | "status-signal"
   | "surface"
-  | "toggle-cell";
+  | "toggle-cell"
+  | "chart-sentence"
+  | "chart-waffle"
+  | "chart-vessel"
+  | "chart-treemap"
+  | "chart-river"
+  | "chart-rings"
+  | "chart-flock"
+  | "chart-steps"
+  | "chart-media"
+  | "chart-notes";
 
 export type ComponentDoc = {
   api: string[];
@@ -247,6 +257,126 @@ export const componentDocs = [
     source: "src/components/ui/calendar.tsx",
     usage: "Use for scheduling, date filters, reporting windows, and time-bounded workflows.",
     whenToUse: "Use when dates are a primary part of a form or query.",
+  },
+  {
+    api: ["value: number", "sentence: ReactNode", "segments: { label, value, color?, emphasis? }[]", "lede?, kicker?, bracketLabel?, note?", "SentenceCards: items, total"],
+    category: "Charts",
+    color: "var(--ds-red-700)",
+    description: "One number said as a sentence, with a proportional hairline bar and sentence cards under it.",
+    name: "SentenceStat",
+    preview: "chart-sentence",
+    slug: "sentence-stat",
+    source: "src/components/ui/charts/sentence-stat.tsx",
+    usage: "Lead with the number people should remember, then let the bar and the cards carry the context. The emphasised segments get colour; the rest stay grey.",
+    whenToUse: "Use when one figure is the story and everything else supports it.",
+  },
+  {
+    api: ["groups: { label, value, color?, code?, emphasis?, section? }[]", "tiles?: number (100)", "unitLabel?: string", "ShareWaffle: value, total, color, text"],
+    category: "Charts",
+    color: "var(--ds-green-700)",
+    description: "A hundred big rounded tiles, each one per cent, that always add up; legend rows light their tiles.",
+    name: "TileWaffle",
+    preview: "chart-waffle",
+    slug: "tile-waffle",
+    source: "src/components/ui/charts/tile-waffle.tsx",
+    usage: "Use for parts of a whole people should count, not read off an axis. Groups under half a tile get none, and the note says so.",
+    whenToUse: "Use for a share between about 1% and 99% that should feel countable.",
+  },
+  {
+    api: ["layers: { label, value, color, code? }[] (bottom up)", "total: number", "mark?: { value, label }", "children: the copy beside the glass", "VesselShelf: items, total"],
+    category: "Charts",
+    color: "var(--ds-orange-700)",
+    description: "A measuring glass that fills to a share in layers, with a dashed mark for a second level.",
+    name: "VesselFill",
+    preview: "chart-vessel",
+    slug: "vessel-fill",
+    source: "src/components/ui/charts/vessel-fill.tsx",
+    usage: "Use for one share made of a few layers. The liquid rises and settles once; under reduced motion it is simply full.",
+    whenToUse: "Use when a share reads best as how full something is.",
+  },
+  {
+    api: ["items?: { label, value, color?, code?, short?, href?, hatched? }[]", "groups?: { label, items, emphasis? }[]", "height?: (width) => number"],
+    category: "Charts",
+    color: "var(--ds-teal-700)",
+    description: "A squarified treemap with soft corners, optional groups and hatched rooms for the unknown.",
+    name: "SoftTreemap",
+    preview: "chart-treemap",
+    slug: "soft-treemap",
+    source: "src/components/ui/charts/soft-treemap.tsx",
+    usage: "Use for many parts of a whole where area is enough. Rooms too small to label are named in the legend and the table.",
+    whenToUse: "Use when there are more parts than a bar can label.",
+  },
+  {
+    api: ["root: ChartNode (id, label, value, color?, href?, children?)", "columns?: string[]", "minBand?: number (2 px)"],
+    category: "Charts",
+    color: "var(--ds-green-700)",
+    description: "A river from the whole to its kinds, drawn left to right; hover a kind to light its whole path.",
+    name: "FlowRiver",
+    preview: "chart-river",
+    slug: "flow-river",
+    source: "src/components/ui/charts/flow-river.tsx",
+    usage: "Use for a tree two or three levels deep. Thin bands are drawn at 2 px and the note says so.",
+    whenToUse: "Use when the path from the whole to each kind matters.",
+  },
+  {
+    api: ["root: ChartNode", "openIds?: string[] (leaves to open up)", "centre?, openCentre?: { value, label }", "trueLabel?, openLabel?"],
+    category: "Charts",
+    color: "var(--ds-amber-700)",
+    description: "Concentric rings that sweep in like a clock hand and can open up their small slices.",
+    name: "RingClock",
+    preview: "chart-rings",
+    slug: "ring-clock",
+    source: "src/components/ui/charts/ring-clock.tsx",
+    usage: "The toggle magnifies the chosen leaves and says the arcs are no longer to scale; the list beside it keeps the exact numbers.",
+    whenToUse: "Use when small slices matter as much as the big one.",
+  },
+  {
+    api: ["groups: { label, value, color?, kind?: colour | plain | faint | outline }[]", "perMark?: number | 'auto'", "glyph?: 'bird' | 'dot' | (ctx, size, flap) => void"],
+    category: "Charts",
+    color: "var(--ds-sky-700)",
+    description: "A count as a flock: one mark per N items flies in and lines up in rows by group.",
+    name: "FlockShare",
+    preview: "chart-flock",
+    slug: "flock-share",
+    source: "src/components/ui/charts/flock-share.tsx",
+    usage: "Each mark stands for a round number of items and the key says so; exact counts stay in the rows and the table. The flock stops moving once it has lined up.",
+    whenToUse: "Use for a count that should feel like a crowd.",
+  },
+  {
+    api: ["steps: { label, value, code?, color?, href? }[]", "off?: { label, value, color? }[]", "height?: number"],
+    category: "Charts",
+    color: "var(--ds-slate-700)",
+    description: "Ordered steps on a log scale as a staircase, with ×/÷ ratios on the risers.",
+    name: "LogSteps",
+    preview: "chart-steps",
+    slug: "log-steps",
+    source: "src/components/ui/charts/log-steps.tsx",
+    usage: "Use when values fall by orders of magnitude from one step to the next; the ratios say how far each step drops.",
+    whenToUse: "Use for funnels and ordered scales with huge differences.",
+  },
+  {
+    api: ["groups: { key, label, count, color?, code?, href?, items }[]", "items: { title, subtitle?, href?, image?, credit? }[]", "id: string", "intro?: ReactNode"],
+    category: "Charts",
+    color: "var(--ds-pink-700)",
+    description: "Named examples with their pictures, grouped by kind, with the count of each group.",
+    name: "MediaGroups",
+    preview: "chart-media",
+    slug: "media-groups",
+    source: "src/components/ui/charts/media-groups.tsx",
+    usage: "Use to give a count faces. Items without a picture get a neutral tile with initials; credits sit under each photo.",
+    whenToUse: "Use when a few real examples make a number concrete.",
+  },
+  {
+    api: ["parts: { id, label, value, color?, code?, href? }[]", "focus: { partId, parts }", "aside?: { partId, title, items }", "FieldNotesCurve: bins, marks, band?, format"],
+    category: "Charts",
+    color: "var(--ds-red-700)",
+    description: "Charts that annotate themselves: hairline ink draws in, the part that matters is circled and opened up.",
+    name: "FieldNotes",
+    preview: "chart-notes",
+    slug: "field-notes",
+    source: "src/components/ui/charts/field-notes.tsx",
+    usage: "Use where a chart needs a guide: one part magnified, a side note pointed at, a band shaded with its share.",
+    whenToUse: "Use for the one chart on a page that should explain itself.",
   },
 ] as const satisfies readonly ComponentDoc[];
 

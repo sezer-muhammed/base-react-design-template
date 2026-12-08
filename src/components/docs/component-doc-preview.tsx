@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { AlertCircle, ArrowRight, Layers3 } from "lucide-react";
 import { ActionBar } from "@/components/ui/action-bar";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,7 @@ import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { ToggleCell } from "@/components/ui/toggle-cell";
 import type { ComponentPreviewKind } from "@/data/component-docs";
+import type { StoryChartPreviewKind } from "./story-chart-previews";
 
 type PreviewRecord = {
   id: string;
@@ -71,10 +73,18 @@ const dataTableColumns: TableColumn<PreviewRecord>[] = [
   { header: "State", key: "state", render: (row) => row.state },
 ];
 
+// The story charts are heavier: their previews are fetched only when one of their rows opens.
+const StoryChartPreview = dynamic(() => import("./story-chart-previews").then((m) => m.StoryChartPreview), {
+  loading: () => <div className="min-h-40" />,
+  ssr: false,
+});
+
 export function ComponentDocPreview({ kind }: { kind: ComponentPreviewKind }) {
   const [enabled, setEnabled] = useState(true);
   const [query, setQuery] = useState("");
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date(2026, 6, 15));
+
+  if (kind.startsWith("chart-")) return <StoryChartPreview kind={kind as StoryChartPreviewKind} />;
 
   switch (kind) {
     case "button":
