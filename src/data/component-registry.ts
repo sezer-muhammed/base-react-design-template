@@ -325,9 +325,9 @@ export const componentRegistry = [
     section: "Cards",
   },
   {
-    aliases: ["image", "media", "photo", "ambient", "palette"],
+    aliases: ["image", "media", "photo", "ambient", "aura"],
     color: "var(--ds-teal-700)",
-    description: "Wide picture framed by its own light, with its colours in the caption.",
+    description: "Wide picture with a faint aura of its own colours.",
     anchor: "media-01",
     sectionId: "media",
     id: "MEDIA-01",
@@ -335,9 +335,9 @@ export const componentRegistry = [
     section: "Media",
   },
   {
-    aliases: ["image", "media", "portrait", "ambient", "palette"],
+    aliases: ["image", "media", "portrait", "ambient", "aura"],
     color: "var(--ds-amber-700)",
-    description: "Portrait picture in the same frame; its own colours set the light.",
+    description: "Portrait picture; its own colours set the aura.",
     anchor: "media-02",
     sectionId: "media",
     id: "MEDIA-02",

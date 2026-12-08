@@ -1,49 +1,40 @@
-/* Media frame: the picture's own colours as light behind it; nothing is written on the picture. */
+/* Media frame: a faint aura in the picture's own colours around the frame; nothing is written on the picture. */
 .root {
   margin: 0;
   display: grid;
   gap: 14px;
-  container-type: inline-size;
   min-width: 0;
 }
 
-/* The stage leaves room for the light to spill past the frame without clipping. */
 .stage {
+  --aura-shadow: rgb(0 0 0);
   position: relative;
   isolation: isolate;
 }
 
-/* A blurred copy of the same picture, behind the frame and the caption, so both sit in the photo's light. */
-.ambient {
+/* One soft light per corner and side, in the colour the picture has there. Quiet on purpose: it frames the
+   picture and never outshines it. */
+.aura {
   position: absolute;
   z-index: -1;
-  inset: 4% 3% -6%;
-  border-radius: 32px;
-  overflow: hidden;
-  filter: blur(36px) saturate(1.6);
+  inset: -7% -5%;
+  filter: blur(42px) saturate(1.15);
   opacity: 0;
-  transform: scale(1.02);
-  transition: opacity 1.2s var(--spring);
+  transition: opacity 1.4s var(--spring);
   pointer-events: none;
 }
 
-.ambient img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.root[data-ready="true"] .aura {
+  opacity: 0.4;
 }
 
-.root[data-ready="true"] .ambient {
-  opacity: 0.5;
-}
-
-:root[data-theme="dark"] .root[data-ready="true"] .ambient {
-  opacity: 0.72;
+:root[data-theme="dark"] .root[data-ready="true"] .aura {
+  opacity: 0.46;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .root[data-ready="true"] .ambient {
-    opacity: 0.72;
+  :root:not([data-theme="light"]) .root[data-ready="true"] .aura {
+    opacity: 0.46;
   }
 }
 
@@ -53,6 +44,11 @@
   border-radius: 16px;
   border: 1px solid var(--ds-gray-alpha-400);
   background: var(--ds-gray-200);
+  /* The shadow takes the tint of the picture's lower edge, faintly. */
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 22px 44px -26px color-mix(in srgb, var(--aura-shadow) 55%, rgb(0 0 0 / 0.5));
+  transition: box-shadow 1.4s var(--spring);
 }
 
 .frame img {
@@ -76,12 +72,9 @@
   }
 }
 
-/* Caption: aligned to the frame's edges. Title and details on the left, the photo's colours on the right. */
 .caption {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 8px 24px;
+  gap: 4px;
   padding-inline: 4px;
 }
 
@@ -95,73 +88,15 @@
 }
 
 .details {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--ds-gray-900);
   font-size: 13.5px;
   line-height: 1.5;
 }
 
-.palette {
-  display: grid;
-  justify-items: end;
-  gap: 6px;
-  margin: 0;
-}
-
-.swatches {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A swatch is a dot of the photo's light; its size follows how much of the photo it covers. A faint rim
-   keeps a near-black or near-white colour visible on the page in either theme. */
-.swatch {
-  --size: 12px;
-  display: block;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow:
-    0 0 0 1px var(--ds-gray-alpha-500),
-    0 0 12px color-mix(in srgb, var(--c) 70%, transparent);
-  transform: scale(0.4);
-  opacity: 0;
-  transition: transform 0.9s var(--spring), opacity 0.5s ease;
-  transition-delay: calc(var(--i) * 70ms);
-}
-
-.root[data-ready="true"] .swatch {
-  transform: none;
-  opacity: 1;
-}
-
-.paletteLabel {
-  color: var(--ds-gray-900);
-  font-size: 12.5px;
-  line-height: 1.3;
-}
-
-@container (max-width: 460px) {
-  .caption {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .palette {
-    grid-auto-flow: column;
-    justify-content: start;
-    align-items: center;
-    gap: 10px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ambient,
-  .swatch {
+  .aura,
+  .frame {
     transition: none;
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colorName, medianCutPalette, salientColors } from "./image-palette";
+import { edgeAura, medianCutPalette, toLight } from "./image-palette";
 
 const px = (...colors: [number, number, number, number?][]) =>
   Uint8ClampedArray.from(colors.flatMap(([r, g, b, a = 255]) => [r, g, b, a]));
@@ -31,25 +31,36 @@ describe("medianCutPalette", () => {
   });
 });
 
-describe("colorName", () => {
-  it("names greys and hues in plain words", () => {
-    expect(colorName([12, 12, 12])).toBe("black");
-    expect(colorName([185, 188, 192])).toBe("light grey");
-    expect(colorName([40, 110, 220])).toBe("blue");
-    expect(colorName([245, 215, 60])).toBe("yellow");
-    expect(colorName([20, 40, 90])).toBe("deep blue");
+describe("edgeAura", () => {
+  it("lights each edge with the colour found there", () => {
+    // 10 x 10: left half blue sky, right half yellow.
+    const w = 10, h = 10;
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+      const i = (y * w + x) * 4;
+      const [r, g, b] = x < 5 ? [70, 150, 230] : [240, 200, 40];
+      data.set([r, g, b, 255], i);
+    }
+    const aura = edgeAura(data, w, h);
+    expect(aura).toHaveLength(8);
+    const left = aura.find((a) => a.x === 0 && a.y === 50)!;
+    const right = aura.find((a) => a.x === 100 && a.y === 50)!;
+    expect(left.rgb[2]).toBeGreaterThan(left.rgb[0]);
+    expect(right.rgb[0]).toBeGreaterThan(right.rgb[2]);
+  });
+
+  it("returns nothing for a picture with no pixels", () => {
+    expect(edgeAura(new Uint8ClampedArray(), 0, 0)).toEqual([]);
   });
 });
 
-describe("salientColors", () => {
-  it("keeps a small vivid colour over another near-identical grey", () => {
-    const c = (rgb: [number, number, number], share: number) => ({ rgb, share });
-    const out = salientColors([c([240, 240, 238], 0.5), c([225, 226, 224], 0.3), c([200, 200, 198], 0.15), c([235, 200, 40], 0.05)], 2);
-    expect(out.map((x) => x.rgb)).toEqual([[240, 240, 238], [235, 200, 40]]);
-  });
-
-  it("never returns two colours closer than the minimum distance", () => {
-    const c = (rgb: [number, number, number], share: number) => ({ rgb, share });
-    expect(salientColors([c([10, 10, 10], 0.6), c([14, 12, 10], 0.4)], 5)).toHaveLength(1);
+describe("toLight", () => {
+  it("keeps greys grey and holds lightness in the light range", () => {
+    const [r, g, b] = toLight([10, 10, 10]);
+    expect(r).toBe(g);
+    expect(g).toBe(b);
+    expect(r).toBeGreaterThanOrEqual(Math.round(0.42 * 255));
+    const white = toLight([255, 255, 255]);
+    expect(white[0]).toBeLessThanOrEqual(Math.round(0.68 * 255));
   });
 });
