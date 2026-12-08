@@ -41,6 +41,11 @@ expected (data series via `chartPalette` or `var(--ds-*)`).
 Dot charts (`DotField`, `DotHistogram`) use a few hundred generous dots, each
 standing for a round number of items ("Each dot is 25 projects"), never one
 speck per item; exact numbers go in the legend.
+Story charts (`src/components/ui/charts`: `SentenceStat`, `TileWaffle`, `VesselFill`,
+`SoftTreemap`, `FlowRiver`, `RingClock`, `FlockShare`, `LogSteps`, `MediaGroups`,
+`FieldNotes`) take plain data (label, value, a CSS colour or `var(--ds-*)`, optional
+`href`), keep text neutral, pair every colour with a label, code, hatch or outline,
+and always offer "Show the numbers". A chart that bends the scale says so in its note.
 
 ## Depth through light and frost (rule)
 Elevation comes from light and frost, not big shadows. For content over a picture

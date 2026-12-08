@@ -191,6 +191,26 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `DotField` | `components/ui/dot-charts.tsx` | A total as a few hundred dots coloured by group (`groups: { label, count, color? }[]`; no colour = soft muted fill, "not known"). `perDot` (default `"auto"`: a round unit for ~500 dots, ~260 on phones, split by largest remainder), `motion="liquid"` (pour in, one slow drift, same-colour dots merge like drops, pointer parts them; paused off screen and in a hidden tab) or `"still"`; reduced motion is always still |
 | `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items (`perDot` or picked from `maxStack`), with named `marks`; bins from `logBins()`; `motion="liquid"` pours the dots in |
 
+### Story charts (`components/ui/charts`)
+
+Charts that say one thing clearly and keep the exact numbers a click away. Every one takes plain data (labels, values, a CSS colour or `var(--token)` per group, optional links), has a "Show the numbers" table (`NumbersTable`), keeps text neutral and colour as light, never relies on colour alone (labels, codes, hatching, outlines), works at 390 px, enters once on first view (calm, on springs), is still under reduced motion, and runs no loop off screen. Where a chart bends the scale (a thin level drawn at 2 px, rings opened up, a log axis) it says so under the chart. No chart library: SVG, a little canvas, CSS.
+
+| Component | Path | Notes |
+|---|---|---|
+| `SentenceStat`, `SentenceCards` | `components/ui/charts/sentence-stat.tsx` | One number said as a sentence, a proportional bar with a bracket over the parts that matter, then short sentence cards with a thin meter each |
+| `TileWaffle`, `ShareWaffle` | `components/ui/charts/tile-waffle.tsx` | 100 big rounded tiles (largest remainder, always exactly 100); press a legend row to light its tiles. `ShareWaffle`: one share of a total as a small 10 × 10 |
+| `VesselFill`, `VesselShelf` | `components/ui/charts/vessel-fill.tsx` | A measuring glass filled in layers to a share, a dashed mark for "what if", leader labels; the liquid rises and settles once. A shelf of small glasses for single shares (levels under 2 px drawn at 2 px, and it says so) |
+| `SoftTreemap` | `components/ui/charts/soft-treemap.tsx` | Squarified, soft corners, optional groups with an emphasised one, hatched rooms for the unknown; small rooms named in the legend |
+| `FlowRiver` | `components/ui/charts/flow-river.tsx` | A tree (`ChartNode`) as a river from the whole to its kinds, drawn in left to right; hover or focus a kind to light its whole path |
+| `RingClock` | `components/ui/charts/ring-clock.tsx` | The same tree as concentric rings that sweep in like a clock hand; "Open up the small slices" magnifies chosen leaves and says the arcs are no longer to scale |
+| `FlockShare` | `components/ui/charts/flock-share.tsx` | A count as a flock (canvas): one mark per N items flies in and lines up in rows by group. `glyph`: `"bird"` (default), `"dot"` or your own draw function |
+| `LogSteps` | `components/ui/charts/log-steps.tsx` | Ordered steps on a log scale as a staircase, with ×/÷ ratios on the risers and the values that sit off the scale listed beside it |
+| `MediaGroups` | `components/ui/charts/media-groups.tsx` | Named examples with pictures, grouped by kind with each group's count and a proportional index; cards scroll sideways inside their row on phones |
+| `FieldNotes`, `FieldNotesCurve` | `components/ui/charts/field-notes.tsx` | Charts that annotate themselves: hairline ink draws in, the part that matters is circled with a line of its own light and opened up through a soft beam, side notes get a leader. `FieldNotesCurve`: a log-axis distribution with a shaded band and named values circled |
+| `ChartDot`, `NumbersTable`, `ChartFoot`, hooks | `components/ui/charts/chart-kit.tsx` | Shared pieces: legend dot (glows at night), the numbers table, the note line, `useFirstView`, `useOnScreen`, `useReducedMotion`, `useWidth`, `tint()` |
+
+Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "shown"` on a chart's root, `data-enter`, `data-grow`, `data-pop` or `data-fade` on its parts, `--d` for each delay.
+
 ### Form controls
 
 | Component | Path | Variants / props |
@@ -250,6 +270,10 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `getScoreColor`, `getScoreGrade` | `lib/score-colors.ts` | Map a 0–100 score to a signal color (for a dot) and a letter grade |
 | `THEME_SCRIPT`, `currentTheme`, `setTheme`, `subscribeTheme` | `lib/theme.ts` | Light/dark choice, restored before first paint |
 | `logBins`, `dotUnit`, `dotsFor`, `allocateDots`, `fieldGrid`, `neckAmount`, `logTicks`, `dotGrid` | `lib/dot-scale.ts` | Scales for dot charts: round units, largest-remainder dots per group, the waffle grid, metaball merging |
+| `allocateTotal`, `logScale`, `stepRatio`, `spreadLabels`, `formatShare`, `formatCount` | `lib/chart-scales.ts` | Whole units that add up exactly, log positions, "÷9.3" step ratios, labels pushed apart, shares as people say them |
+| `squarify` | `lib/squarify.ts` | Squarified treemap layout |
+| `ChartNode`, `padTree`, `flowLayout`, `treeLeaves` | `lib/flow-layout.ts` | The tree type the river and the rings share, padding shallow leaves to one depth, and the river (sankey) layout |
+| `ringLayout`, `ringShares` | `lib/ring-layout.ts` | Ring angles from twelve o'clock, with "open up" magnification of chosen leaves |
 
 ---
 
@@ -266,11 +290,13 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | 05 | Forms `#forms` | form system `#form-system`, controls `#controls`, uploads `#uploads` |
 | 06 | Tables `#tables` | tables `#data-tables`, workflows `#workflows` |
 | 07 | Cards `#cards` | card system `#card-system` |
-| 08 | Charts `#charts` | Recharts `#graphs`, dot charts `#dot-charts` |
+| 08 | Charts `#charts` | Recharts `#graphs`, dot charts `#dot-charts`, sentences and shares `#story-charts`, parts of a whole `#part-charts`, crowds, steps and faces `#crowd-charts`, field notes `#field-notes` |
 | 09 | Motion `#motion` | animation `#animation`, motion lab `#motion-lab` |
 | 10 | Atmosphere `#atmosphere` | living background `#living` |
 | 11 | Patterns `#patterns` | contact and CTA `#contact`, states, auth, jobs, realtime, settings, blueprint |
 | 12 | Templates `#templates` | page templates, examples `#examples` (`#example-dashboard`, `-admin`, `-realtime`, `-workflows`), usage notes, component reference `#reference` (`#doc-<slug>`), start a product `#start` |
+
+The story-chart sections each start with "Same charts, other data": the same components shown with the birds.sezer.ai IUCN snapshot (real numbers) or an invented project portfolio (`data/showroom-chart-samples.ts`).
 
 **One list drives everything.** `src/data/showroom-sections.ts` holds the groups and sections in order. The page (`components/showroom/showroom-page.tsx`), the section nav, the Ctrl/Cmd K palette (`data/showroom-command-items.ts`) and the tests read it; add, rename or move a section there.
 
@@ -296,7 +322,7 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 The showroom is the template's catalog, not part of a product. To start a product:
 
 1. Replace `src/app/page.tsx` with the product's home. Render it inside `SiteShell` (pass your own `navigation` and `commandItems`, or none) or your own shell.
-2. Delete `src/components/showroom`, `src/components/docs`, `src/components/catalog`, `src/components/examples`, `src/data/showroom*.ts`, `src/data/component-registry.ts`, `src/data/component-docs.ts` and `src/config/catalog-layout.ts`.
+2. Delete `src/components/showroom`, `src/components/docs`, `src/components/catalog`, `src/components/examples`, `src/data/showroom*.ts` (the chart samples and `public/showroom` go with it), `src/data/component-registry.ts`, `src/data/component-docs.ts` and `src/config/catalog-layout.ts`.
 3. Delete `src/config/legacy-routes.ts` and the `legacyRedirects()` line in `next.config.ts`. Keep only the host redirects you still need.
 4. Keep `components/ui`, `components/layout`, `components/living-background`, the tokens in `globals.css` and the theme script.
 
@@ -371,6 +397,7 @@ src/
     examples/           ← Composed dashboard, admin, realtime, and workflow screens
     catalog/            ← Catalog-only mono labels
     ui/                 ← All reusable primitives
+      charts/           ← Story charts (sentence, waffle, vessel, treemap, river, rings, flock, steps, faces, field notes)
   config/
     capabilities.ts     ← Platform capability definitions
     legacy-routes.ts    ← Old showroom routes → anchors (read by next.config.ts)
@@ -383,6 +410,7 @@ src/
     operations.ts, showroom.ts ← Scenario data for the showcases
   lib/
     cn.ts               ← clsx + tailwind-merge helper
+    chart-scales.ts, squarify.ts, flow-layout.ts, ring-layout.ts ← Pure chart layout, with tests
     in-page-navigation.ts ← jumpTo: offset, reduced motion, lazy targets
   server/
     contracts/          ← Adapter and platform contracts
