@@ -1,0 +1,101 @@
+/* Shared by SoftTreemap, FlowRiver and RingClock. Colour arrives as --c (a CSS colour or var(--token)). */
+
+/* Treemap rooms: a soft tint of the colour with a rim of it; emphasised rooms a little stronger. */
+.room {
+  background: color-mix(in srgb, var(--c) 20%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent);
+  transition: background-color 0.25s ease;
+}
+
+.room[data-emphasis] {
+  background: color-mix(in srgb, var(--c) 32%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+
+a.room:hover,
+a.room:focus-visible {
+  background: color-mix(in srgb, var(--c) 42%, transparent);
+}
+
+/* Unknown or coded: no colour, a quiet hatch so it never reads as a kind of its own. */
+.room[data-hatched],
+.swatch[data-hatched] {
+  background: repeating-linear-gradient(135deg, var(--ds-gray-alpha-400) 0 4px, transparent 4px 9px);
+  box-shadow: inset 0 0 0 1.5px var(--ds-gray-alpha-500);
+}
+
+.group {
+  background: hsla(var(--ds-background-100-value), 0.35);
+  box-shadow: inset 0 0 0 1px var(--ds-gray-alpha-400);
+}
+
+.group[data-emphasis] {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--c) 10%, transparent);
+}
+
+.swatch {
+  background: color-mix(in srgb, var(--c) 30%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+
+/* River bands mix like light: darken on paper, add up at night. */
+.band {
+  mix-blend-mode: multiply;
+  transition: opacity 0.35s ease;
+}
+
+.river[data-dim] .band:not([data-hot]) {
+  opacity: 0.2;
+}
+
+.river[data-dim] .leafLabel:not([data-hot]) {
+  opacity: 0.45;
+}
+
+.leafLabel a:hover text,
+.leafLabel a:focus-visible text {
+  text-decoration: underline;
+}
+
+.leafLabel a {
+  outline: none;
+}
+
+.leafLabel a:focus-visible text {
+  text-decoration-thickness: 2px;
+}
+
+/* Ring arcs: separated by a hairline of the surface colour; the rest steps back while one is in focus. */
+.arc {
+  stroke: var(--ds-background-100);
+  stroke-width: 1.5px;
+  transition: opacity 0.3s ease;
+}
+
+.dial[data-dim] .arc:not([data-hot]) {
+  opacity: 0.28;
+}
+
+:global([data-theme="dark"]) .group[data-emphasis] {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, transparent),
+    0 0 28px color-mix(in srgb, var(--c) 22%, transparent);
+}
+
+:global([data-theme="dark"]) .band {
+  mix-blend-mode: screen;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .group[data-emphasis] {
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, transparent),
+      0 0 28px color-mix(in srgb, var(--c) 22%, transparent);
+  }
+
+  :global(:root:not([data-theme="light"])) .band {
+    mix-blend-mode: screen;
+  }
+}
