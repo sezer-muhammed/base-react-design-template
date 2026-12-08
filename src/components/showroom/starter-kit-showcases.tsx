@@ -106,7 +106,7 @@ const workflowColumns: RecordTableColumn<(typeof workflowRows)[number]>[] = [
     render: (row) => (
       <span className="min-w-0">
         <span className="block truncate font-semibold">{row.name}</span>
-        <span className="mt-0.5 block font-mono text-[11px] text-[var(--ds-gray-700)]">
+        <span className="mt-0.5 block text-[12px] text-[var(--ds-gray-900)]">
           {row.id}
         </span>
       </span>
@@ -270,7 +270,7 @@ export function FormsShowcase() {
             <Calendar mode="range" onRangeChange={setRange} range={range} />
           </div>
           <CardFooter>
-            <p className="font-mono text-[12px] text-[var(--ds-gray-700)]">{rangeLabel}</p>
+            <p className="text-[12px] text-[var(--ds-gray-900)]">{rangeLabel}</p>
           </CardFooter>
         </Card>
       </div>
@@ -470,7 +470,7 @@ export function ThemeConfigShowcase() {
               key={label}
             >
               <StatusSignal color={color} variant="dot" />
-              <p className="mt-3 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+              <p className="mt-3 text-[12px] text-[var(--ds-gray-900)]">
                 {label}
               </p>
               <p className="mt-1 text-[18px] font-semibold">{value}</p>

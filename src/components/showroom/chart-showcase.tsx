@@ -186,7 +186,7 @@ export function ChartShowcase() {
             {signalRangeOptions.map((option) => (
               <button
                 aria-pressed={signalRange === option.value}
-                className={`h-7 rounded-[5px] px-2.5 font-mono text-[11px] font-medium transition ${
+                className={`h-7 rounded-[5px] px-2.5 text-[12px] font-medium transition ${
                   signalRange === option.value
                     ? "bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)]"
                     : "text-[var(--ds-gray-700)] hover:bg-[var(--ds-gray-100)] hover:text-[var(--ds-gray-1000)]"
@@ -206,7 +206,7 @@ export function ChartShowcase() {
               return (
                 <button
                   aria-pressed={isActive}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2 font-mono text-[11px] transition ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2 text-[12px] transition ${
                     isActive
                       ? "border-[var(--ds-gray-alpha-500)] bg-[var(--ds-background-100)] text-[var(--ds-gray-1000)]"
                       : "border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] text-[var(--ds-gray-600)] opacity-70"
@@ -514,7 +514,7 @@ function DonutChartCard() {
                 <StatusDot color={item.color} />
                 <span className="truncate">{item.label}</span>
               </span>
-              <span className="text-right font-mono text-[12px] text-[var(--ds-gray-900)]">
+              <span className="text-right text-[12px] text-[var(--ds-gray-900)]">
                 {Math.round((item.value / total) * 100)}%
               </span>
             </div>
@@ -546,7 +546,7 @@ function DonutTooltip({
 
   return (
     <div className="rounded-[6px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] p-2 text-[11px] shadow-sm">
-      <p className="font-mono text-[var(--ds-gray-700)]">{item.label}</p>
+      <p className="text-[var(--ds-gray-900)]">{item.label}</p>
       <p className="mt-1">
         Share: <strong>{Math.round((item.value / total) * 100)}%</strong>
       </p>
@@ -583,7 +583,7 @@ function ChartDecisionCard() {
             className="grid grid-cols-[86px_minmax(0,1fr)] gap-3 rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] p-2.5"
             key={label}
           >
-            <span className="flex items-center gap-2 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+            <span className="flex items-center gap-2 text-[12px] text-[var(--ds-gray-900)]">
               <StatusDot color={color} />
               {label}
             </span>

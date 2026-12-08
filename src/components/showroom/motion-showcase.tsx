@@ -74,7 +74,7 @@ function Frame({
     >
       {children}
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 px-4 py-3.5">
-        <p className="font-mono text-[11px] uppercase tracking-normal text-[var(--ds-gray-600)]">
+        <p className="text-[12px] text-[var(--ds-gray-900)]">
           {index} · {kind}
         </p>
         <p className="text-[14px] font-medium text-[var(--ds-gray-1000)]">
@@ -91,7 +91,7 @@ function Frame({
 function GroupLabel({ children }: { children: React.ReactNode }) {
   return (
     <div className="col-span-full mb-1 flex items-center gap-3">
-      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--ds-gray-700)]">
+      <span className="text-[12px] text-[var(--ds-gray-900)]">
         {children}
       </span>
       <span className="h-px flex-1 bg-[var(--ds-gray-alpha-300)]" />
@@ -120,7 +120,7 @@ function PageRevealTile() {
               build #4821 · ready
             </span>
           </div>
-          <span className="pl-[22px] font-mono text-[13px] text-[var(--ds-gray-600)]">
+          <span className="pl-[22px] text-[13px] text-[var(--ds-gray-900)]">
             main · 2 commits ahead
           </span>
         </div>
@@ -140,7 +140,7 @@ function PageRevealTile() {
               Deployed to production
             </span>
           </div>
-          <span className="pl-[22px] font-mono text-[13px] text-[var(--ds-gray-600)]">
+          <span className="pl-[22px] text-[13px] text-[var(--ds-gray-900)]">
             iad1 · live · 320ms
           </span>
         </div>
@@ -224,7 +224,7 @@ function DotMorphTile() {
             <div className="h-2 w-[74%] rounded-[5px] bg-[var(--ds-gray-alpha-300)]" />
             <div className="flex items-center gap-2">
               <span className="ds-dot h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--ds-green-700)]" />
-              <span className="whitespace-nowrap font-mono text-[11px] text-[var(--ds-gray-700)]">
+              <span className="whitespace-nowrap text-[12px] text-[var(--ds-gray-900)]">
                 all systems healthy
               </span>
             </div>
@@ -333,7 +333,7 @@ function PulseTile() {
           <span className="ds-dot absolute inset-0 rounded-full bg-[var(--ds-green-700)]" />
           <span className="absolute inset-0 rounded-full bg-[var(--ds-green-700)] [animation:ms-pulse_1.7s_ease-out_infinite]" />
         </span>
-        <span className="font-mono text-[13px] tracking-[0.02em] text-[var(--ds-gray-900)]">
+        <span className="text-[13px] text-[var(--ds-gray-900)]">
           Live
         </span>
       </Stage>
@@ -398,7 +398,7 @@ function ProgressTile() {
         </div>
         <div
           ref={pctRef}
-          className="font-mono text-[13px] text-[var(--ds-gray-800)]"
+          className="text-[13px] text-[var(--ds-gray-800)]"
         >
           0%
         </div>
@@ -618,10 +618,10 @@ function AccordionTile() {
             }}
           >
             <div className="flex flex-col gap-1.5 pb-3 pl-[31px] pr-3.5">
-              <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">
+              <span className="text-[12px] text-[var(--ds-gray-900)]">
                 NODE_ENV = production
               </span>
-              <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">
+              <span className="text-[12px] text-[var(--ds-gray-900)]">
                 REGION = iad1
               </span>
             </div>
@@ -685,7 +685,7 @@ function SkeletonRevealTile() {
               <span className="text-[13px] font-semibold text-[var(--ds-gray-1000)]">
                 Ada Lovelace
               </span>
-              <span className="font-mono text-[11px] text-[var(--ds-gray-600)]">
+              <span className="text-[12px] text-[var(--ds-gray-900)]">
                 ada · online
               </span>
             </div>
@@ -763,7 +763,7 @@ function CountUpTile() {
           >
             1,284
           </span>
-          <span className="font-mono text-[11px] text-[var(--ds-gray-600)]">
+          <span className="text-[12px] text-[var(--ds-gray-900)]">
             requests / s
           </span>
         </div>

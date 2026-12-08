@@ -549,7 +549,6 @@ const TILES: Tile[] = [
   { name: "confetti", num: "18", kind: "Burst", title: "Confetti burst · click", h: 220, cursor: "pointer" },
 ];
 
-const mono = "var(--font-geist-mono)";
 const card: React.CSSProperties = { background: "var(--ds-background-100)", border: "1px solid var(--ds-gray-alpha-400)", borderRadius: 13, overflow: "hidden", display: "flex", flexDirection: "column" };
 
 export function MotionLab({ accent = "blue", intensity = 1, reduceMotion = false }: Props) {
@@ -571,7 +570,7 @@ export function MotionLab({ accent = "blue", intensity = 1, reduceMotion = false
         {TILES.map((tile, i) => {
           if (tile.divider) return (
             <div key={"d" + i} style={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 12, margin: "6px 0 -4px" }}>
-              <span style={{ fontFamily: mono, fontSize: 11, letterSpacing: ".1em", color: "var(--ds-gray-700)", textTransform: "uppercase" }}>{tile.divider}</span>
+              <span style={{ fontSize: 12, color: "var(--ds-gray-900)" }}>{tile.divider}</span>
               <span style={{ flex: 1, height: 1, background: "var(--ds-gray-alpha-300)" }} />
             </div>
           );
@@ -598,7 +597,7 @@ export function MotionLab({ accent = "blue", intensity = 1, reduceMotion = false
                 )}
               </div>
               <div style={{ padding: "15px 17px", display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontFamily: mono, fontSize: 11, letterSpacing: ".06em", color: "var(--ds-gray-600)", textTransform: "uppercase" }}>{tile.num} · {tile.kind}</span>
+                <span style={{ fontSize: 12, color: "var(--ds-gray-900)" }}>{tile.num} · {tile.kind}</span>
                 <span style={{ fontSize: 14, color: "var(--ds-gray-1000)", fontWeight: 500 }}>{tile.title}</span>
                 {tile.hint ? <span style={{ marginLeft: "auto", fontSize: 13, color: "var(--ds-gray-600)" }}>{tile.hint}</span> : null}
               </div>

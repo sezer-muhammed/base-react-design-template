@@ -83,7 +83,7 @@ export function TypeShowcase() {
               className="grid items-baseline gap-2 px-4 py-3 sm:grid-cols-[120px_1fr]"
               key={row.key}
             >
-              <code className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+              <code className="font-mono text-[11px] text-[var(--ds-gray-700)]">
                 {row.key}
               </code>
               <span className={text[row.key]}>{row.sample}</span>
@@ -107,7 +107,7 @@ export function TypeShowcase() {
             {scoreSamples.map((score) => (
               <div className="flex items-center gap-3 px-4 py-3" key={score}>
                 <StatusSignal color={getScoreColor(score)} variant="dot" />
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[7px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] font-mono text-[13px] font-semibold text-[var(--ds-gray-1000)]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[7px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] text-[13px] font-semibold text-[var(--ds-gray-1000)]">
                   {getScoreGrade(score)}
                 </span>
                 <ProgressCell color="var(--ds-gray-1000)" showValue value={score} />

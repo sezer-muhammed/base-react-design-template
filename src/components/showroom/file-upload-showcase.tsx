@@ -291,7 +291,7 @@ export function FileUploadShowcase() {
                 ))}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ds-gray-alpha-300)] pt-3">
-                <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+                <span className="text-[12px] text-[var(--ds-gray-900)]">
                   max {maxSizeMb}mb per file
                 </span>
                 <Button
@@ -313,7 +313,7 @@ export function FileUploadShowcase() {
           <div className="min-w-0 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--ds-gray-alpha-300)] p-3">
               <div>
-                <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+                <p className="text-[12px] text-[var(--ds-gray-900)]">
                   Queue
                 </p>
                 <p className="mt-1 text-[14px] font-semibold">
