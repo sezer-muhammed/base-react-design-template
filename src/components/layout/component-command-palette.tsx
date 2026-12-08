@@ -1,7 +1,6 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, Command, Search, X } from "lucide-react";
 import {
   useEffect,
@@ -11,30 +10,39 @@ import {
 } from "react";
 import type { KeyboardEvent } from "react";
 import { StatusSignal } from "@/components/ui/status-signal";
-import {
-  componentRegistry,
-  type ComponentRegistryItem,
-} from "@/data/component-registry";
 import { commandPaletteOpenEvent } from "@/config/events";
 import { cn } from "@/lib/cn";
+import { jumpTo, pulse } from "@/lib/in-page-navigation";
 
 const MAX_RESULTS = 12;
-const pendingTargetKey = "base-template-command-target";
 
-type PendingTarget = {
+/** One place on the page the palette can jump to. */
+export type CommandItem = {
+  aliases?: readonly string[];
+  /** The element id to land on. */
   anchor: string;
+  color: string;
+  description: string;
+  /** Where to land first when `anchor` is inside content that has not mounted yet (a lazy section). */
+  fallbackId?: string;
+  /** Group label shown on the right of each result. */
+  group: string;
   id: string;
+  name: string;
 };
 
-export function ComponentCommandPalette() {
+/**
+ * Ctrl/Cmd K: search the items and jump to one on this page. With an empty query it lists the first items in
+ * order, so put the page's sections first.
+ */
+export function ComponentCommandPalette({ items }: { items: readonly CommandItem[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const pathname = usePathname();
-  const router = useRouter();
+  const pendingJump = useRef<CommandItem | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const results = useMemo(() => getResults(query), [query]);
+  const results = useMemo(() => getResults(items, query), [items, query]);
   const selectedItem = results[activeIndex] ?? results[0];
 
   useEffect(() => {
@@ -84,39 +92,22 @@ export function ComponentCommandPalette() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const pendingTarget = readPendingTarget();
-
-    if (!pendingTarget) {
-      return;
-    }
-
-    window.setTimeout(() => {
-      focusRegisteredTarget(pendingTarget);
-      sessionStorage.removeItem(pendingTargetKey);
-    }, 140);
-  }, [pathname]);
-
-  function openItem(item: ComponentRegistryItem) {
-    const url = new URL(item.href, window.location.origin);
-    const pendingTarget = {
-      anchor: url.hash.replace("#", ""),
-      id: item.id,
-    };
-
-    sessionStorage.setItem(pendingTargetKey, JSON.stringify(pendingTarget));
+  function openItem(item: CommandItem) {
+    pendingJump.current = item;
     setOpen(false);
+  }
 
-    if (url.pathname === window.location.pathname) {
-      window.history.pushState(null, "", item.href);
-      window.setTimeout(() => {
-        focusRegisteredTarget(pendingTarget);
-        sessionStorage.removeItem(pendingTargetKey);
-      }, 40);
-      return;
-    }
-
-    router.push(item.href);
+  // Jump once the dialog has closed and given focus back, so returning focus cannot pull the page around.
+  function onCloseAutoFocus(event: Event) {
+    const item = pendingJump.current;
+    if (!item) return;
+    event.preventDefault();
+    pendingJump.current = null;
+    setQuery("");
+    setActiveIndex(0);
+    void jumpTo(item.anchor, { fallbackId: item.fallbackId }).then((element) => {
+      if (element) pulse(element);
+    });
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -160,21 +151,21 @@ export function ComponentCommandPalette() {
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[2px]" />
-          <Dialog.Content className="depth-surface fixed left-1/2 top-[10vh] z-50 w-[min(760px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
+          <Dialog.Content onCloseAutoFocus={onCloseAutoFocus} className="depth-surface fixed left-1/2 top-[10vh] z-50 w-[min(760px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
             <Dialog.Title className="sr-only">Component command palette</Dialog.Title>
             <div className="flex items-center gap-3 border-b border-[var(--ds-gray-alpha-400)] px-3 py-3">
               <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[var(--ds-gray-700)]" />
               <input
                 aria-activedescendant={selectedItem ? `command-result-${selectedItem.id}` : undefined}
                 aria-controls="component-command-results"
-                aria-label="Search registered components"
+                aria-label="Search sections and components"
                 className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[var(--ds-gray-700)]"
                 onChange={(event) => {
                   setQuery(event.target.value);
                   setActiveIndex(0);
                 }}
                 onKeyDown={onInputKeyDown}
-                placeholder="Search component id, name, section..."
+                placeholder="Search sections, components, docs…"
                 ref={inputRef}
                 value={query}
               />
@@ -224,7 +215,7 @@ export function ComponentCommandPalette() {
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
                       <span className="hidden text-[12px] text-[var(--ds-gray-700)] sm:inline">
-                        {item.section}
+                        {item.group}
                       </span>
                       <ArrowUpRight
                         aria-hidden="true"
@@ -236,7 +227,7 @@ export function ComponentCommandPalette() {
               ) : (
                 <div className="grid min-h-32 place-items-center rounded-[7px] border border-dashed border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] text-center">
                   <p className="text-[13px] text-[var(--ds-gray-700)]">
-                    No registered component
+                    Nothing on this page matches
                   </p>
                 </div>
               )}
@@ -248,30 +239,30 @@ export function ComponentCommandPalette() {
   );
 }
 
-function getResults(query: string) {
+function getResults(items: readonly CommandItem[], query: string) {
   const needle = normalize(query);
 
   if (!needle) {
-    return componentRegistry.slice(0, MAX_RESULTS);
+    return items.slice(0, MAX_RESULTS);
   }
 
-  return componentRegistry
+  return items
     .map((item) => ({
       item,
       score: scoreItem(item, needle),
     }))
     .filter((result) => result.score > 0)
-    .sort((a, b) => b.score - a.score || a.item.id.localeCompare(b.item.id))
+    .sort((a, b) => b.score - a.score)
     .slice(0, MAX_RESULTS)
     .map((result) => result.item);
 }
 
-function scoreItem(item: ComponentRegistryItem, needle: string) {
+function scoreItem(item: CommandItem, needle: string) {
   const id = normalize(item.id);
   const name = normalize(item.name);
-  const section = normalize(item.section);
+  const section = normalize(item.group);
   const text = normalize(
-    `${item.id} ${item.name} ${item.section} ${item.description} ${(item.aliases ?? []).join(" ")}`,
+    `${item.id} ${item.name} ${item.group} ${item.description} ${(item.aliases ?? []).join(" ")}`,
   );
 
   if (id === needle) {
@@ -295,59 +286,6 @@ function scoreItem(item: ComponentRegistryItem, needle: string) {
   }
 
   return 0;
-}
-
-function focusRegisteredTarget(target: PendingTarget) {
-  const element =
-    document.getElementById(target.anchor) ??
-    document.querySelector<HTMLElement>(`[data-component-id="${target.id}"]`);
-
-  if (!element) {
-    return;
-  }
-
-  const top = element.getBoundingClientRect().top + window.scrollY - 96;
-  const nextTop = Math.max(top, 0);
-
-  window.scrollTo({ top: nextTop });
-  document.documentElement.scrollTop = nextTop;
-  document.body.scrollTop = nextTop;
-  pulseElement(element);
-}
-
-function pulseElement(element: HTMLElement) {
-  const previousTransition = element.style.transition;
-  const previousBoxShadow = element.style.boxShadow;
-  const previousOutline = element.style.outline;
-  const previousOutlineOffset = element.style.outlineOffset;
-
-  element.style.transition = "box-shadow 180ms ease, outline-color 180ms ease";
-  element.style.boxShadow =
-    "0 0 0 3px color-mix(in srgb, var(--ds-blue-700) 28%, transparent), 0 22px 50px -34px rgb(0 0 0 / 0.65)";
-  element.style.outline = "1px solid var(--ds-blue-700)";
-  element.style.outlineOffset = "2px";
-
-  window.setTimeout(() => {
-    element.style.transition = previousTransition;
-    element.style.boxShadow = previousBoxShadow;
-    element.style.outline = previousOutline;
-    element.style.outlineOffset = previousOutlineOffset;
-  }, 1800);
-}
-
-function readPendingTarget(): PendingTarget | null {
-  const value = sessionStorage.getItem(pendingTargetKey);
-
-  if (!value) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(value) as PendingTarget;
-  } catch {
-    sessionStorage.removeItem(pendingTargetKey);
-    return null;
-  }
 }
 
 function normalize(value: string) {
