@@ -12,6 +12,7 @@ import { SearchInput, type SearchItem } from "@/components/ui/search-input";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { PreferenceRow, Segmented, Toggle } from "@/components/ui/toggle";
+import { ProgressDemo, SegmentedDemo, SpinnerDemo, ToggleDemo } from "./liquid-demos";
 import { text } from "@/components/ui/typography";
 import { CATEGORICAL_PALETTE } from "@/lib/chart-theme";
 import { getScoreColor, getScoreGrade } from "@/lib/score-colors";
@@ -182,6 +183,7 @@ export function PrimitivesShowcase() {
             <PreferenceRow
               control={
                 <Segmented
+                  label="Theme"
                   onChange={setTheme}
                   options={[
                     { label: "System", value: "system" },
@@ -223,6 +225,20 @@ export function PrimitivesShowcase() {
           </div>
         </Surface>
       </div>
+
+      <Surface className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]" id="prim-liquid" tone="flat">
+        <CatalogSectionHeader
+          label="Toggle · Segmented · ProgressCell · Spinner"
+          summary="Liquid controls on springs: the default of each first, then its variants. Colour arrives only as light."
+          title="Liquid controls"
+        />
+        <div className="grid gap-3 p-4">
+          <ToggleDemo />
+          <SegmentedDemo />
+          <ProgressDemo />
+          <SpinnerDemo />
+        </div>
+      </Surface>
 
       <Surface
         className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"

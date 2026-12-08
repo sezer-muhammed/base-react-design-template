@@ -16,7 +16,9 @@
  * Props:  accent ("blue"|"green"|"amber"|"purple"|"pink"|"teal"|"red"), intensity (0.4–2), reduceMotion
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { CalmField } from "@/components/ui/calm-field";
+import { FerroLabScene } from "./ferro-lab-scene";
 
 /* ------------------------------------------------------------------ engine */
 
@@ -103,35 +105,12 @@ class Engine {
   };
   init() {
     this.clearAll();
-    this.buildFerro(); this.buildFlock(); this.buildBoids(); this.buildMorph();
+    this.buildFlock(); this.buildBoids(); this.buildMorph();
     this.buildGoo(); this.buildOrbit(); this.buildConst(); this.buildPend(); this.buildElastic();
-    this.buildComet(); this.buildRippleGrid(); this.buildCradle(); this.buildInterf();
-    this.buildSpiro(); this.buildCloth(); this.buildBreath(); this.buildAttract(); this.buildConfetti();
+    this.buildComet(); this.buildCradle();
+    this.buildSpiro(); this.buildCloth(); this.buildAttract(); this.buildConfetti();
     const t = performance.now() / 1000;
     for (const s of this.scenes) { try { s.update(t, 1); } catch (e) {} }
-  }
-
-  /* 01 — ferrofluid magnetic grid */
-  buildFerro() {
-    const s = this.setup("ferro"); if (!s) return;
-    const { ctx, W, H } = s, gap = 23, dots: any[] = [];
-    const ox = ((W % gap) + gap) / 2, oy = ((H % gap) + gap) / 2;
-    for (let y = oy; y < H; y += gap) for (let x = ox; x < W; x += gap) dots.push({ hx: x, hy: y, x, y });
-    const sc: any = { p: { x: null, y: null }, update: (t: number, dt: number) => {
-      ctx.clearRect(0, 0, W, H);
-      const A = this.colors.accent, G = this.colors.gridGray, R = 130, F = this.force();
-      for (const d of dots) {
-        let tx = d.hx + Math.sin(t * 1.1 + d.hx * 0.05) * 1.6, ty = d.hy + Math.cos(t * 0.9 + d.hy * 0.05) * 1.6;
-        if (sc.p.x != null) {
-          const dx = d.hx - sc.p.x, dy = d.hy - sc.p.y, dist = Math.hypot(dx, dy) || 0.001;
-          if (dist < R) { const f = Math.pow(1 - dist / R, 1.6) * F, nx = dx / dist, ny = dy / dist, push = f * 48; tx += nx * push - ny * push * 0.55; ty += ny * push + nx * push * 0.55; }
-        }
-        d.x += (tx - d.x) * 0.2 * dt; d.y += (ty - d.y) * 0.2 * dt;
-        const k = Math.min(1, Math.hypot(d.x - d.hx, d.y - d.hy) / 44);
-        ctx.beginPath(); ctx.fillStyle = "rgb(" + this.mix(G, A, k) + ")"; ctx.arc(d.x, d.y, 1.3 + k * 3.2, 0, 7); ctx.fill();
-      }
-    }};
-    this.addPointer("ferro", sc); this.scenes.push(sc);
   }
 
   /* 02 — flocking swarm into words */
@@ -357,29 +336,6 @@ class Engine {
     this.addPointer("comet", sc); this.scenes.push(sc);
   }
 
-  /* 11 — ripple grid */
-  buildRippleGrid() {
-    const s = this.setup("rippleGrid"); if (!s) return;
-    const { ctx, W, H } = s, gap = 22, dots: any[] = [];
-    const ox = ((W % gap) + gap) / 2, oy = ((H % gap) + gap) / 2;
-    for (let y = oy; y < H; y += gap) for (let x = ox; x < W; x += gap) dots.push({ x, y });
-    const ripples: any[] = [];
-    const sc: any = { p: { x: null, y: null }, last: 0, update: (t: number, dt: number) => {
-      if (t - sc.last > 2.6) { sc.last = t; ripples.push({ x: Math.random() * W, y: Math.random() * H, t0: t }); }
-      for (let i = ripples.length - 1; i >= 0; i--) if (t - ripples[i].t0 > 2.2) ripples.splice(i, 1);
-      ctx.clearRect(0, 0, W, H);
-      const A = this.colors.accent, G = this.colors.gridGray;
-      for (const d of dots) {
-        let amp = 0;
-        for (const r of ripples) { const dist = Math.hypot(d.x - r.x, d.y - r.y), age = t - r.t0, env = Math.max(0, 1 - age * 0.5) * Math.max(0, 1 - dist / 240); amp += Math.sin(dist * 0.07 - age * 6) * env; }
-        const k = Math.min(1, Math.abs(amp));
-        ctx.fillStyle = "rgb(" + this.mix(G, A, k) + ")"; ctx.beginPath(); ctx.arc(d.x, d.y, 1.4 + k * 3.4, 0, 7); ctx.fill();
-      }
-    }};
-    this.addL(this.els["rippleGrid"], "click", (e: any) => { const r = this.els["rippleGrid"].getBoundingClientRect(); ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t0: performance.now() / 1000 }); });
-    this.scenes.push(sc);
-  }
-
   /* 12 — Newton's cradle */
   buildCradle() {
     const s = this.setup("cradle"); if (!s) return;
@@ -399,25 +355,6 @@ class Engine {
     }};
     this.addL(this.els["cradle"], "click", () => { sc.amp = Math.min(0.85, sc.amp + 0.25); });
     this.scenes.push(sc);
-  }
-
-  /* 13 — wave interference field */
-  buildInterf() {
-    const s = this.setup("interf"); if (!s) return;
-    const { ctx, W, H } = s, gap = 18, dots: any[] = [];
-    const ox = ((W % gap) + gap) / 2, oy = ((H % gap) + gap) / 2;
-    for (let y = oy; y < H; y += gap) for (let x = ox; x < W; x += gap) dots.push({ x, y });
-    const sc: any = { p: { x: null, y: null }, update: (t: number) => {
-      const A = this.colors.accent, G = this.colors.gridGray;
-      const s1x = W * 0.32, s1y = H / 2, s2x = sc.p.x != null ? sc.p.x : W * 0.68, s2y = sc.p.y != null ? sc.p.y : H / 2;
-      ctx.clearRect(0, 0, W, H);
-      for (const d of dots) {
-        const d1 = Math.hypot(d.x - s1x, d.y - s1y), d2 = Math.hypot(d.x - s2x, d.y - s2y);
-        const v = (Math.sin(d1 * 0.13 - t * 3) + Math.sin(d2 * 0.13 - t * 3)) / 2, k = Math.max(0, v);
-        ctx.fillStyle = "rgb(" + this.mix(G, A, k) + ")"; ctx.beginPath(); ctx.arc(d.x, d.y, 1.2 + Math.abs(v) * 3, 0, 7); ctx.fill();
-      }
-    }};
-    this.addPointer("interf", sc); this.scenes.push(sc);
   }
 
   /* 14 — spirograph trace */
@@ -458,21 +395,6 @@ class Engine {
       for (const o of nodes) { const near = sc.p.x != null && Math.hypot(sc.p.x - o.x, sc.p.y - o.y) < 70; ctx.fillStyle = near ? "rgb(" + A.join(",") + ")" : "rgb(" + INK.join(",") + ")"; ctx.beginPath(); ctx.arc(o.x, o.y, 2, 0, 7); ctx.fill(); }
     }};
     this.addPointer("cloth", sc); this.scenes.push(sc);
-  }
-
-  /* 16 — breathing grid */
-  buildBreath() {
-    const s = this.setup("breath"); if (!s) return;
-    const { ctx, W, H } = s, gap = 24, dots: any[] = [];
-    const ox = ((W % gap) + gap) / 2, oy = ((H % gap) + gap) / 2;
-    for (let y = oy; y < H; y += gap) for (let x = ox; x < W; x += gap) dots.push({ x, y });
-    const sc: any = { p: { x: null, y: null }, update: (t: number) => {
-      const A = this.colors.accent, G = this.colors.gridGray;
-      const cx = sc.p.x != null ? sc.p.x : W / 2, cy = sc.p.y != null ? sc.p.y : H / 2;
-      ctx.clearRect(0, 0, W, H);
-      for (const d of dots) { const dist = Math.hypot(d.x - cx, d.y - cy), k = (Math.sin(t * 1.8 - dist * 0.035) + 1) / 2; ctx.fillStyle = "rgb(" + this.mix(G, A, k * 0.9) + ")"; ctx.beginPath(); ctx.arc(d.x, d.y, 1.3 + k * 3.2, 0, 7); ctx.fill(); }
-    }};
-    this.addPointer("breath", sc); this.scenes.push(sc);
   }
 
   /* 17 — gravity attractor */
@@ -523,28 +445,34 @@ class Engine {
 
 type Props = { accent?: string; intensity?: number; reduceMotion?: boolean };
 
-type Tile = { name?: string; num?: string; kind?: string; title?: string; hint?: string; full?: boolean; h?: number; cursor?: string; svg?: boolean; divider?: string };
+type Tile = { name?: string; num?: string; kind?: string; title?: string; hint?: string; full?: boolean; h?: number; cursor?: string; svg?: boolean; divider?: string; render?: (h: number) => ReactNode };
 
 const TILES: Tile[] = [
-  { name: "ferro", num: "01", kind: "Field", title: "Ferrofluid magnetic grid", full: true, h: 280, hint: "Move your cursor across the field — dots bulge, swirl, and glow." },
+  { name: "ferro", num: "01", kind: "Ferrofluid", title: "Ferrofluid clock", full: true, h: 280, hint: "The local time in ferrofluid. Your pointer is a magnet too.", render: () => <FerroLabScene /> },
   { name: "flock", num: "02", kind: "Swarm", title: "Flocking dots → words", full: true, h: 248, cursor: "pointer", hint: "180 dots assemble into words. Click to morph · cursor scatters them." },
+  { divider: "Calm fields" },
+  { name: "drop", num: "03", kind: "Ferrofluid", title: "Ferrofluid drop", h: 220, hint: "Bring your pointer close.", render: (h) => <CalmField height={h} variant="ferro" /> },
+  { name: "sparse", num: "04", kind: "Field", title: "Sparse dot field", h: 220, hint: "Only the dots near your pointer light up.", render: (h) => <CalmField height={h} variant="sparse" /> },
+  { name: "pool", num: "05", kind: "Light", title: "Pool of light", full: true, h: 248, hint: "A soft light follows your pointer under the frosted panel.", render: (h) => (
+    <CalmField height={h} variant="pool">
+      <b style={{ fontSize: 14, fontWeight: 600, color: "var(--ds-gray-1000)" }}>Drop files to upload</b>
+      <span style={{ fontSize: 13, color: "var(--ds-gray-900)" }}>PDF or PNG, up to 25 MB each</span>
+    </CalmField>
+  ) },
   { divider: "More swarms" },
-  { name: "boids", num: "03", kind: "Swarm", title: "Boids — fish school", full: true, h: 248, hint: "A flock with cohesion, alignment & separation — it chases your cursor." },
-  { name: "morph", num: "04", kind: "Swarm", title: "Shape morph · ring → ✓ → bars → ♥", h: 220, cursor: "pointer" },
+  { name: "boids", num: "06", kind: "Swarm", title: "Boids — fish school", full: true, h: 248, hint: "A flock with cohesion, alignment & separation — it chases your cursor." },
+  { name: "morph", num: "07", kind: "Swarm", title: "Shape morph · ring → ✓ → bars → ♥", h: 220, cursor: "pointer" },
   { divider: "Fields & physics" },
-  { name: "goo", num: "05", kind: "Fluid", title: "Gooey metaball merge", h: 220, svg: true },
-  { name: "orbit", num: "06", kind: "Gravity", title: "Orbital system · hover to pull", h: 220 },
-  { name: "const", num: "07", kind: "Network", title: "Living constellation", h: 220 },
-  { name: "pend", num: "08", kind: "Rhythm", title: "Pendulum wave", h: 220 },
-  { name: "elastic", num: "09", kind: "Physics", title: "Elastic throw · drag & fling", h: 220, cursor: "grab" },
+  { name: "goo", num: "08", kind: "Fluid", title: "Gooey metaball merge", h: 220, svg: true },
+  { name: "orbit", num: "09", kind: "Gravity", title: "Orbital system · hover to pull", h: 220 },
+  { name: "const", num: "10", kind: "Network", title: "Living constellation", h: 220 },
+  { name: "pend", num: "11", kind: "Rhythm", title: "Pendulum wave", h: 220 },
+  { name: "elastic", num: "12", kind: "Physics", title: "Elastic throw · drag & fling", h: 220, cursor: "grab" },
   { divider: "New experiments" },
-  { name: "comet", num: "10", kind: "Trail", title: "Comet cursor trail", h: 220 },
-  { name: "rippleGrid", num: "11", kind: "Wave", title: "Ripple grid · click to pulse", h: 220, cursor: "pointer" },
-  { name: "cradle", num: "12", kind: "Physics", title: "Newton's cradle · click", h: 220, cursor: "pointer" },
-  { name: "interf", num: "13", kind: "Wave", title: "Interference field", full: true, h: 248, hint: "Two wave sources — move your cursor to steer one and watch the moiré bloom." },
-  { name: "spiro", num: "14", kind: "Geometry", title: "Spirograph trace", h: 220 },
-  { name: "cloth", num: "15", kind: "Cloth", title: "Spring mesh · push it", h: 220 },
-  { name: "breath", num: "16", kind: "Pulse", title: "Breathing grid", h: 220 },
+  { name: "comet", num: "13", kind: "Trail", title: "Comet cursor trail", h: 220 },
+  { name: "cradle", num: "14", kind: "Physics", title: "Newton's cradle · click", h: 220, cursor: "pointer" },
+  { name: "spiro", num: "15", kind: "Geometry", title: "Spirograph trace", h: 220 },
+  { name: "cloth", num: "16", kind: "Cloth", title: "Spring mesh · push it", h: 220 },
   { name: "attract", num: "17", kind: "Gravity", title: "Gravity attractor", full: true, h: 248, hint: "Particles fall into orbit around your cursor — an accretion disk in ink." },
   { name: "confetti", num: "18", kind: "Burst", title: "Confetti burst · click", h: 220, cursor: "pointer" },
 ];
@@ -577,7 +505,9 @@ export function MotionLab({ accent = "blue", intensity = 1, reduceMotion = false
           return (
             <article key={tile.name} style={{ ...card, gridColumn: tile.full ? "1 / -1" : undefined }}>
               <div style={{ position: "relative", height: tile.h, background: "var(--ds-background-200)", borderBottom: "1px solid var(--ds-gray-alpha-400)", cursor: tile.cursor }}>
-                {tile.svg ? (
+                {tile.render ? (
+                  <div style={{ position: "absolute", inset: 0 }}>{tile.render(tile.h ?? 220)}</div>
+                ) : tile.svg ? (
                   <svg ref={setRef("goo")} width="100%" height="100%" style={{ position: "absolute", inset: 0, display: "block" }}>
                     <defs>
                       <filter id="m-goo">
