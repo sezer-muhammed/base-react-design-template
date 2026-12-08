@@ -192,15 +192,16 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `RecordCard` | `components/ui/record-card.tsx` | A frosted card for one record (title, description, content, footer); `tone` is a light on the top edge |
 | `DetailList` | `components/ui/detail-list.tsx` | Key and value pairs with no boxes. Default `variant="grid"`: small muted label on top, the value larger below, two columns. `variant="ruled"`: label left, value right, thin lines between rows. Optional `color` puts a dot of light before a value |
 | `DataPanel` | `components/ui/data-panel.tsx` | Key-value grid for metadata or stats |
-| `Gauge` | `components/ui/gauge.tsx` | A share out of 100. Default `variant="ring"`: a ring clock, each value a ring swept from twelve o'clock (`rings` puts two or three inside one another with a legend; one value shows its number in the middle). `variant="arc"`: a thin 270° arc with a glowing cap at the value, the number, a label and a `word` beside a dot of light. Sweeps in once; still under reduced motion |
+| `Gauge` | `components/ui/gauge.tsx` | A share out of 100. Default `variant="ring"`: a ring clock, each value a ring swept from twelve o'clock (`rings` puts two or three inside one another with a legend; one value shows its number in the middle). `variant="arc"`: a thin 270° arc with a glowing cap at the value, the number, a label and a `word` beside a dot of light. `variant="vessel"`: a small glass that fills to the value, springs and sways once when it changes (`gauge-vessel.tsx`; `size` is its height). Sweeps in once; still under reduced motion |
 | `MetricTile`, `MetricList` | `components/ui/metric-tile.tsx` | A key number. Default `variant="sentence"`: a dot of light, the number big, then a short sentence ("99.9% uptime over the last 30 days"); a `MetricList` puts several on one frosted panel with thin rules. `variant="tile"`: frosted tiles with a label, the number and a state `word` |
 | `InteractiveConfusionMatrix` | `components/ui/confusion-matrix.tsx` | Rows actual, columns predicted. Default `variant="dot"`: neutral cells, a dot sized by the cell's share of its row, red light only on mistakes. `variant="ink"`: no hue, ink strength is the share (the low-contrast middle band is skipped so the numbers keep 4.5:1), the right calls ringed. `variant="bubble"`: bubbles you hover, focus or tap to read the cell as a sentence |
 | `LiveTrainingTerminal` | `components/ui/live-training-terminal.tsx` | A frosted card for a long-running job: the verdict as a dot of light and a word, loss / speed / finish as plain numbers, a thin progress line, and the raw output line (the only mono). `useSimulatedTraining({ running })` drives it without a backend; its loops stop off screen |
-| `ProgressCell` | `components/ui/progress-cell.tsx` | Inline progress bar for table cells; NaN-safe, clamps 0–100, renders `—` for missing values |
-| `ToggleCell` | `components/ui/toggle-cell.tsx` | Boolean toggle for table cells |
+| `ProgressCell` | `components/ui/progress-cell.tsx` | Inline progress for table cells; NaN-safe, clamps 0–100, renders `—` for missing values. `variant`: `"liquid"` (default: a capsule of liquid that springs and ripples to a new value) or `"dots"` (ten large dots, the leading one glows); `role="progressbar"`, optional `label` |
+| `ToggleCell` | `components/ui/toggle-cell.tsx` | The liquid `Toggle` for table cells (`label` for screen readers, `variant="word"` too) |
+| `FerroVessel` | `components/ui/ferro-vessel.tsx` | A small vessel of ferrofluid filled to a share, a quiet accent beside a number; a few cones rise under the pointer |
 | `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar; vendor-neutral via `src` or `resolveSrc(domain)`. Without a picture: a frosted square with the initials and a small dot of light whose hue comes from the name (`nameHue` in `lib/name-hue.ts`) |
 | `AvatarGroup` | `components/ui/avatar-group.tsx` | Round avatars that overlap and open up on a spring under the pointer or focus; each is a button with the name, and a polite live line says whose it is |
-| `DotField` | `components/ui/dot-charts.tsx` | A total as a few hundred dots coloured by group (`groups: { label, count, color? }[]`; no colour = soft muted fill, "not known"). `perDot` (default `"auto"`: a round unit for ~500 dots, ~260 on phones, split by largest remainder), `motion="liquid"` (pour in, one slow drift, same-colour dots merge like drops, pointer parts them; paused off screen and in a hidden tab) or `"still"`; reduced motion is always still |
+| `DotField` | `components/ui/dot-charts.tsx` | A total as a few hundred dots coloured by group (`groups: { label, count, color? }[]`; no colour = soft muted fill, "not known"). `perDot` (default `"auto"`: a round unit for ~500 dots, ~260 on phones, split by largest remainder), `motion="liquid"` (pour in, one slow drift, same-colour dots merge like drops, pointer parts them; drawn by the ferrofluid engine, one bead per dot, with the Canvas2D painter as fallback; paused off screen and in a hidden tab) or `"still"`; reduced motion is always still |
 | `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items (`perDot` or picked from `maxStack`), with named `marks`; bins from `logBins()`; `motion="liquid"` pours the dots in |
 
 ### Story charts (`components/ui/charts`)
@@ -228,8 +229,10 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 
 | Component | Path | Variants / props |
 |---|---|---|
-| `Toggle` | `components/ui/toggle.tsx` | Neutral-first switch (`checked`, `onChange`, `label`) |
-| `Segmented` | `components/ui/toggle.tsx` | Segmented control for small enumerations |
+| `Toggle` | `components/ui/toggle.tsx` | Switch (`checked`, `onChange`, `label`). `variant`: `"liquid"` (default: the knob flows across like a drop, green light fills the track), `"word"` (On / Off written in the track), `"row"` (the whole row is the switch, with `hint`) |
+| `Segmented` | `components/ui/toggle.tsx` | Radio group for small enumerations with a liquid thumb: the leading edge springs ahead, the thumb stretches across and gathers in the new option; arrow keys, Home, End; `label` |
+| `Spinner` | `components/ui/spinner.tsx` | Replaces Loader2 + animate-spin. `variant`: `"dots"` (default: three gathering dots of light) or `"drop"` (a liquid drop); `done` settles them (one green dot, a drop with a check); `label` makes it a polite live region |
+| `CalmField` | `components/ui/calm-field.tsx` | What replaces dense dot grids and striped patterns. `variant`: `"ferro"` (default: one ferrofluid drop that leans toward the pointer, light behind it), `"sparse"` (a sparse grid, only dots near the pointer light), `"pool"` (a pool of light under a frosted panel, `children`) |
 | `PreferenceRow` | `components/ui/toggle.tsx` | Settings row: title + hint + control slot |
 | `SearchInput` | `components/ui/search-input.tsx` | Controlled (`value`/`onChange`) or uncontrolled (`onSubmit`). Default `variant="results"`: a large field that lists live `items` below as you type (match in bold, arrows + Enter → `onSelect`) and counts them ("8 of 48") with a line of light that grows with the share. `variant="frosted"`: quiet frosted field, `shortcut` key hint (also focuses it), clear button |
 | `Calendar` | `components/ui/calendar.tsx` | `mode`: single, range. Default `variant="month"`: ink circles for chosen days, a rail of light under a range, the range said in words; arrow keys, Page Up/Down. `variant="week"`: a strip of days that springs the chosen day to the middle, with `agenda(date)` listed below |
@@ -245,7 +248,7 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 | Component | Path | Variants |
 |---|---|---|
 | `StatusSignal` | `components/ui/status-signal.tsx` | dot, inline, cell (a light dot and the word), pill and glass (a light capsule); `pulse` adds the live wave |
-| `StatusDot` | `components/ui/status-signal.tsx` | `variant`: edge (default, a light on the row's left edge; `dashed` for drafts), light (a dot of light) |
+| `StatusDot` | `components/ui/status-signal.tsx` | `variant`: edge (default, a light on the row's left edge; `dashed` for drafts), light (a dot of light), ferro (a ferrofluid drop of the state's light that falls into place when the state changes; `status-drop.tsx`) |
 | `LiveIndicator` | `components/ui/live-indicator.tsx` | `variant`: wave (default), heartbeat (`values`, `unit`, `caption`), ago (`updatedAt`, `detail`); `live={false}` shows Paused |
 | `GlassTag` | `components/ui/glass-tag.tsx` | A theme-matching frosted tag; `tone` is accepted for compatibility and ignored |
 
@@ -278,7 +281,7 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 
 | Component | Path | Notes |
 |---|---|---|
-| `StatePanel` | `components/ui/state-panel.tsx` | Empty, loading or error. Default `look="panel"`: a frosted panel, a dot of light for the state, and while loading a slow line of light instead of a spinner. `look="skeleton"`: the shape of the content breathes while loading and fades back for a message. `look="dots"`: eight dots drift, gather into a turning ring while loading and scatter with one red on an error (loop only on screen; still under reduced motion) |
+| `StatePanel` | `components/ui/state-panel.tsx` | Empty, loading or error. Default `look="panel"`: a frosted panel, a dot of light for the state, and while loading a slow line of light instead of a spinner. `look="skeleton"`: the shape of the content breathes while loading and fades back for a message. `look="dots"`: eight dots drift, gather into a turning ring while loading and scatter with one red on an error. `look="ferro"`: one ferrofluid drop that breathes when empty, gathers while loading and splits on an error (`StateDrop` in `ferro-drop.tsx`). Loops only on screen; still under reduced motion |
 | `StateBlock` | `components/ui/state-block.tsx` | A `StatePanel` tile with a corner slot; `color` is the state's light, a string `action` becomes a small button |
 | `EmptyState` | `components/ui/empty-state.tsx` | Drop-in empty / error / loading placeholder for content regions (`variant` is the state, `look` the style; see `StatePanel`) |
 
@@ -290,6 +293,8 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 | `CATEGORICAL_PALETTE`, `categorical`, `CHART_ACCENT`, `AXIS_TICK`, `GRID_STROKE` | `lib/chart-theme.ts` | Shared chart palette + axis/grid tokens for Recharts |
 | `getScoreColor`, `getScoreGrade` | `lib/score-colors.ts` | Map a 0–100 score to a signal color (for a dot) and a letter grade |
 | `THEME_SCRIPT`, `currentTheme`, `setTheme`, `subscribeTheme` | `lib/theme.ts` | Light/dark choice, restored before first paint |
+| `Ferro`, `useFerro`, `FerroSim`, `showGlyphs`, `ferroStats` | `lib/ferro/` | The ferrofluid engine (beads, magnets, a reservoir; splat → field → tiled composite). Every accent on a page shares one WebGL2 context and one animation loop; Canvas2D fallback; paused off screen; one still frame under reduced motion. Light: ink with white glints. Dark: `darkLook` `"graphite"` (default, ≥ 3:1 on every scene), `"mercury"` or `"glow"`. Keep it a quiet accent: spikes and drips are off by default. Live frame cost per accent: `window.__srtFerro.stats()` |
+| `stepSpring`, `createSpan`, `aimSpan`, `stepSpan` | `lib/spring.ts` | Damped springs for liquid controls; a two-edge span that stretches and gathers (the segmented thumb) |
 | `logBins`, `dotUnit`, `dotsFor`, `allocateDots`, `fieldGrid`, `neckAmount`, `logTicks`, `dotGrid` | `lib/dot-scale.ts` | Scales for dot charts: round units, largest-remainder dots per group, the waffle grid, metaball merging |
 | `allocateTotal`, `logScale`, `stepRatio`, `spreadLabels`, `formatShare`, `formatCount` | `lib/chart-scales.ts` | Whole units that add up exactly, log positions, "÷9.3" step ratios, labels pushed apart, shares as people say them |
 | `squarify` | `lib/squarify.ts` | Squarified treemap layout |
