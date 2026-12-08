@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { siteConfig } from "@/config/site";
+import { appearanceConfig, siteConfig } from "@/config/site";
+import { LivingBackground } from "@/components/living-background";
 import { LiquidGlassFilters } from "@/components/ui/liquid-glass-filters";
 import { AppProviders } from "@/components/providers/app-providers";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -38,6 +39,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <LivingBackground pack={appearanceConfig.livingBackground} />
         <LiquidGlassFilters />
         <AppProviders>{children}</AppProviders>
       </body>
