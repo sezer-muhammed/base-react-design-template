@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useOnScreen, useReducedMotion } from "@/components/ui/charts/chart-kit";
 import { cn } from "@/lib/cn";
+import { formatAgo, smoothPath } from "@/lib/live-signal";
 
 /**
  * "This is live", said calmly. Three looks, one job:
@@ -102,15 +103,6 @@ function useSecondsSince(since: number | undefined, ref: React.RefObject<Element
   return Math.max(0, Math.floor((now - since) / 1000));
 }
 
-export function formatAgo(seconds: number | null) {
-  if (seconds === null) return "updated just now";
-  if (seconds < 1) return "updated just now";
-  if (seconds < 60) return `updated ${seconds} s ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `updated ${minutes} min ago`;
-  return `updated ${Math.floor(minutes / 60)} h ago`;
-}
-
 function UpdatedAgo({ className, color = "var(--ds-green-700)", detail, label = "Live", live = true, pausedLabel = "Paused", updatedAt }: LiveIndicatorProps) {
   const ref = useRef<HTMLDivElement>(null);
   const since = updatedAt === undefined ? undefined : +updatedAt;
@@ -134,19 +126,6 @@ function UpdatedAgo({ className, color = "var(--ds-green-700)", detail, label = 
 
 const W = 220;
 const H = 60;
-
-/** A smooth path through points (x, y), as cubic curves with horizontal tangents. */
-export function smoothPath(points: readonly (readonly [number, number])[]) {
-  if (!points.length) return "";
-  let d = `M${points[0][0].toFixed(1)} ${points[0][1].toFixed(1)}`;
-  for (let k = 1; k < points.length; k++) {
-    const [x0, y0] = points[k - 1];
-    const [x1, y1] = points[k];
-    const mx = (x0 + x1) / 2;
-    d += ` C${mx.toFixed(1)} ${y0.toFixed(1)} ${mx.toFixed(1)} ${y1.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  return d;
-}
 
 function HeartbeatLine({ caption, className, color = "var(--ds-green-700)", label = "Live", live = true, pausedLabel = "Paused", unit, values = [] }: LiveIndicatorProps) {
   const reduced = useReducedMotion();

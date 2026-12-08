@@ -1,6 +1,7 @@
 "use client";
 
 import type { KeyboardEvent, ReactNode } from "react";
+import { StatusDot } from "@/components/ui/status-signal";
 import { cn } from "@/lib/cn";
 
 export type RecordTableColumn<T> = {
@@ -13,6 +14,9 @@ export type RecordTableColumn<T> = {
 
 type RecordTableDensity = "default" | "roomy";
 
+/** A row's state as light on its left edge: a hue, or a dashed hairline for something not started (a draft). */
+export type RecordTableRowSignal = { color: string; dashed?: boolean; label?: string };
+
 export function RecordTable<T>({
   columns,
   density = "default",
@@ -21,6 +25,7 @@ export function RecordTable<T>({
   minWidth = 640,
   onRowClick,
   rowClassName,
+  rowSignal,
   rows,
 }: {
   columns: readonly RecordTableColumn<T>[];
@@ -31,6 +36,11 @@ export function RecordTable<T>({
   minWidth?: number;
   onRowClick?: (row: T) => void;
   rowClassName?: (row: T) => string | undefined;
+  /**
+   * The row's state as a thin light on the left edge of its first cell (the table-cell status look). Put the
+   * state's word in a plain column; there is no pill. Return undefined for a row with no state.
+   */
+  rowSignal?: (row: T) => RecordTableRowSignal | undefined;
   rows: readonly T[];
 }) {
   const roomy = density === "roomy";
@@ -91,19 +101,24 @@ export function RecordTable<T>({
                 role={interactive ? "button" : undefined}
                 tabIndex={interactive ? 0 : undefined}
               >
-                {columns.map((column) => (
-                  <td
-                    className={cn(
-                      roomy ? "h-12 px-3.5" : "h-11 px-3",
-                      "align-middle text-[var(--ds-gray-1000)]",
-                      column.align === "right" && "text-right tabular-nums",
-                      column.className,
-                    )}
-                    key={column.key}
-                  >
-                    {column.render(row)}
-                  </td>
-                ))}
+                {columns.map((column, index) => {
+                  const signal = index === 0 ? rowSignal?.(row) : undefined;
+                  return (
+                    <td
+                      className={cn(
+                        roomy ? "h-12 px-3.5" : "h-11 px-3",
+                        "align-middle text-[var(--ds-gray-1000)]",
+                        column.align === "right" && "text-right tabular-nums",
+                        signal && "relative",
+                        column.className,
+                      )}
+                      key={column.key}
+                    >
+                      {signal ? <StatusDot color={signal.color} dashed={signal.dashed} label={signal.label} /> : null}
+                      {column.render(row)}
+                    </td>
+                  );
+                })}
               </tr>
             );
           })}

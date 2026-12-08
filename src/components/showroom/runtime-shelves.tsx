@@ -23,7 +23,8 @@ import { ProgressCell } from "@/components/ui/progress-cell";
 import { RecordCard } from "@/components/ui/record-card";
 import { RecordTable, type RecordTableColumn } from "@/components/ui/record-table";
 import { StateBlock } from "@/components/ui/state-block";
-import { StatusSignal } from "@/components/ui/status-signal";
+import { LiveIndicator } from "@/components/ui/live-indicator";
+import { StatusDot as SignalMark, StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { ToggleCell } from "@/components/ui/toggle-cell";
 import { CatalogPanel } from "@/components/catalog/catalog-label";
@@ -244,11 +245,8 @@ const jobColumns: RecordTableColumn<JobRow>[] = [
     key: "job",
     render: (job) => (
       <span className="min-w-0">
-        <span className="flex items-center gap-2 font-semibold">
-          <StatusSignal color={job.color} variant="dot" />
-          {job.label}
-        </span>
-        <span className="mt-1 block truncate font-mono text-[11px] text-[var(--ds-gray-700)]">
+        <span className="block font-semibold">{job.label}</span>
+        <span className="mt-0.5 block truncate text-[12px] text-[var(--ds-gray-900)]">
           {job.id}
         </span>
       </span>
@@ -264,7 +262,7 @@ const jobColumns: RecordTableColumn<JobRow>[] = [
     className: "w-[118px]",
     header: "Status",
     key: "status",
-    render: (job) => <StatusSignal color={job.color} variant="pill">{job.status}</StatusSignal>,
+    render: (job) => <span className="text-[12.5px]">{job.status}</span>,
   },
   {
     align: "right",
@@ -272,26 +270,20 @@ const jobColumns: RecordTableColumn<JobRow>[] = [
     header: "Next",
     key: "next",
     render: (job) => (
-      <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">
-        {job.nextRun}
-      </span>
+      <span className="text-[12.5px] text-[var(--ds-gray-900)] [font-variant-numeric:tabular-nums]">{job.nextRun}</span>
     ),
   },
 ];
 
-function getStreamColumns(live: boolean): RecordTableColumn<StreamRow>[] {
-  return [
+const streamColumns: RecordTableColumn<StreamRow>[] = [
     {
       className: "w-[22%]",
       header: "Event",
       key: "time",
       render: (row) => (
         <span className="min-w-0">
-          <span className="flex min-w-0 items-center gap-2 font-medium">
-            <StatusSignal color={row.color} pulse={live} variant="dot" />
-            <span className="truncate">{row.event}</span>
-          </span>
-          <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--ds-gray-700)]">
+          <span className="block truncate font-medium">{row.event}</span>
+          <span className="mt-0.5 block truncate text-[12px] text-[var(--ds-gray-900)] [font-variant-numeric:tabular-nums]">
             {row.time}
           </span>
         </span>
@@ -316,7 +308,7 @@ function getStreamColumns(live: boolean): RecordTableColumn<StreamRow>[] {
       className: "w-[15%]",
       header: "State",
       key: "channel",
-      render: (row) => <StatusSignal color={row.color} variant="pill">{row.status}</StatusSignal>,
+      render: (row) => <span className="text-[12.5px]">{row.status}</span>,
     },
     {
       className: "w-[20%]",
@@ -325,9 +317,7 @@ function getStreamColumns(live: boolean): RecordTableColumn<StreamRow>[] {
       render: (row) => (
         <span className="grid gap-1">
           <ProgressCell className="w-full" color={row.color} value={row.handled} />
-          <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">
-            {row.lag}
-          </span>
+          <span className="text-[12px] text-[var(--ds-gray-900)] [font-variant-numeric:tabular-nums]">{row.lag} lag</span>
         </span>
       ),
     },
@@ -337,13 +327,12 @@ function getStreamColumns(live: boolean): RecordTableColumn<StreamRow>[] {
       header: "Payload",
       key: "payload",
       render: (row) => (
-        <span className="block truncate font-mono text-[11px] text-[var(--ds-gray-800)]">
+        <span className="block truncate font-mono text-[12px] text-[var(--ds-gray-900)]">
           {row.payload}
         </span>
       ),
     },
-  ];
-}
+];
 
 function getSettingColumns({
   onToggle,
@@ -358,10 +347,7 @@ function getSettingColumns({
       key: "config",
       render: (row) => (
         <span className="min-w-0">
-          <span className="flex items-center gap-2 font-semibold">
-            <StatusSignal color={row.color} variant="dot" />
-            {row.label}
-          </span>
+          <span className="block font-semibold">{row.label}</span>
           <span className="mt-0.5 block text-[12px] leading-5 text-[var(--ds-gray-700)]">
             {row.description}
           </span>
@@ -373,9 +359,7 @@ function getSettingColumns({
       header: "Scope",
       key: "scope",
       render: (row) => (
-        <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-          {row.scope}
-        </span>
+        <span className="text-[12px] text-[var(--ds-gray-900)]">{row.scope}</span>
       ),
     },
     {
@@ -383,9 +367,7 @@ function getSettingColumns({
       header: "State",
       key: "state",
       render: (row) => (
-        <StatusSignal color={settings[row.id] ? row.color : "var(--ds-gray-700)"} variant="pill">
-          {settings[row.id] ? "on" : "off"}
-        </StatusSignal>
+        <span className="text-[12.5px]">{settings[row.id] ? "On" : "Off"}</span>
       ),
     },
     {
@@ -528,14 +510,12 @@ export function AuthShellShelf() {
               ["Viewer", "Read-only observability", "var(--ds-teal-700)"],
             ].map(([label, detail, color]) => (
               <div
-                className="rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] p-3"
+                className="relative overflow-hidden rounded-[10px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] py-2.5 pl-3.5 pr-3"
                 key={label}
               >
-                <p className="flex items-center gap-2 text-[13px] font-semibold">
-                  <StatusDot color={color} />
-                  {label}
-                </p>
-                <p className="mt-1 text-[12px] text-[var(--ds-gray-800)]">{detail}</p>
+                <SignalMark color={color} />
+                <p className="text-[13px] font-semibold">{label}</p>
+                <p className="mt-0.5 text-[12px] text-[var(--ds-gray-900)]">{detail}</p>
               </div>
             ))}
           </div>
@@ -571,7 +551,7 @@ export function AuthShellShelf() {
           <div className="mt-4">
             <div className="mb-2 flex items-center gap-3 text-[var(--ds-gray-700)]">
               <span className="h-px flex-1 bg-[var(--ds-gray-alpha-300)]" />
-              <span className="font-mono text-[11px] uppercase">or continue with</span>
+              <span className="text-[12px]">or continue with</span>
               <span className="h-px flex-1 bg-[var(--ds-gray-alpha-300)]" />
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -678,6 +658,7 @@ export function JobMonitorShelf() {
         <div className="overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-300)]">
           <RecordTable
             columns={jobColumns}
+            rowSignal={(job) => ({ color: job.color })}
             getRowId={(job) => job.id}
             minWidth={720}
             onRowClick={(job) => setSelectedJob(job.id)}
@@ -722,8 +703,8 @@ export function RealtimeShelf() {
       action={
         <>
           <ComponentIdBadge id="RT-01" />
-          <StatusSignal color={live ? "var(--ds-green-700)" : "var(--ds-gray-700)"} variant="pill">
-            {live ? "live" : "paused"}
+          <StatusSignal color={live ? "var(--ds-green-700)" : "var(--ds-gray-700)"} pulse={live} variant="pill">
+            {live ? "Live" : "Paused"}
           </StatusSignal>
         </>
       }
@@ -740,6 +721,9 @@ export function RealtimeShelf() {
               <Radio aria-hidden="true" className="h-4 w-4 text-[var(--ds-gray-700)]" />
               Event feed
             </span>
+            <span className="ml-auto mr-3">
+              <LiveIndicator live={live} />
+            </span>
             <Button
               icon={live ? CircleDashed : Zap}
               onClick={() => setLive((value) => !value)}
@@ -751,7 +735,8 @@ export function RealtimeShelf() {
             </Button>
           </div>
           <RecordTable
-            columns={getStreamColumns(live)}
+            columns={streamColumns}
+            rowSignal={(row) => ({ color: live ? row.color : "var(--ds-gray-600)" })}
             getRowId={(row) => row.id}
             minWidth={640}
             rows={streamRows}
@@ -790,6 +775,7 @@ export function SettingsShelf() {
       >
         <RecordTable
           columns={settingColumns}
+          rowSignal={(row) => (settings[row.id] ? { color: row.color } : { color: "var(--ds-gray-600)", dashed: true })}
           getRowId={(row) => row.id}
           minWidth={720}
           rows={settingRows}
@@ -853,10 +839,6 @@ function SignalPill({
       {children}
     </StatusSignal>
   );
-}
-
-function StatusDot({ className, color }: { className?: string; color: string }) {
-  return <StatusSignal className={className} color={color} variant="dot" />;
 }
 
 const inputClass =
