@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-// A glass pill that floats on a sliding diagonal stripe track — the glass refracts
-// the moving stripes as they slide past. Renders a Next <Link> for internal hrefs
+// A glass pill that floats on a slow pool of light (two soft glows drifting under it) — the glass refracts
+// the light as it moves. Renders a Next <Link> for internal hrefs
 // or an <a> for external ones. Requires the global #srt-liquid-chip filter, which
 // the root layout already mounts via <LiquidGlassFilters />.
 //

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./srt-controls.css";
+/* The liquid and ferrofluid family (spinner, liquid toggle and thumb, liquid progress, vessel, drops, calm fields). */
+@import "./liquid.css";
 
 /* Dark theme: follows the OS unless <html data-theme="light|dark"> says otherwise (ThemeToggle sets it, and
    the inline script in app/layout.tsx restores it before first paint). `dark:` in markup means exactly this. */
@@ -605,9 +607,10 @@ body {
     0 0 10px color-mix(in srgb, var(--c, transparent) calc(var(--glow-alpha) * 100%), transparent);
 }
 
-/* ── Stripe-glass button: a glass pill floats on a sliding diagonal track and the
-   glass refracts the moving stripes. Pair with the global #srt-liquid-chip filter
-   (mounted in the root layout). Use anywhere via <StripeGlassButton />. ───────── */
+/* ── Stripe-glass button (kept name): a glass pill floats on a slow pool of light — two soft glows drift under
+   the glass and the glass refracts them. It used to slide a dense diagonal stripe; the calm-field rule replaced
+   it (no high-frequency patterns). Pair with the global #srt-liquid-chip filter (root layout). Use anywhere via
+   <StripeGlassButton />. ───────── */
 .stripe-glass {
   position: relative;
   display: inline-flex;
@@ -620,15 +623,16 @@ body {
 }
 .stripe-glass-track {
   position: absolute;
-  inset: 0;
+  inset: -40% -20%;
   z-index: 0;
-  background-image: linear-gradient(-45deg,
-    #c4c4c4 25%, #f3f3f3 25%, #f3f3f3 50%,
-    #c4c4c4 50%, #c4c4c4 75%, #f3f3f3 75%);
-  background-size: 30px 30px;
-  animation: stripeGlassMove 1.7s linear infinite;
+  background:
+    radial-gradient(40% 60% at 30% 50%, color-mix(in srgb, var(--ds-sky-700) 55%, transparent), transparent 70%),
+    radial-gradient(40% 60% at 70% 50%, color-mix(in srgb, var(--ds-purple-700) 45%, transparent), transparent 70%),
+    var(--ds-background-200);
+  filter: blur(6px);
+  animation: stripeGlassMove 9s ease-in-out infinite alternate;
 }
-@keyframes stripeGlassMove { from { background-position: 0 0; } to { background-position: 30px 0; } }
+@keyframes stripeGlassMove { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
 .stripe-glass-face {
   position: relative;
   z-index: 1;

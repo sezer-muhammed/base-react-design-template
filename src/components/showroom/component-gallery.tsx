@@ -16,7 +16,6 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
-  Loader2,
   Mail,
   Menu,
   Search,
@@ -38,6 +37,7 @@ import {
 } from "@/components/ui/card";
 import { InteractiveSingleBarChart, chartPalette } from "@/components/ui/interactive-charts";
 import { Surface } from "@/components/ui/surface";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
 import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
@@ -837,7 +837,7 @@ function LoadingStateCard({ componentId }: { componentId: string }) {
         <ComponentIdBadge id={componentId} />
       </div>
       <div className="flex items-center gap-2">
-        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-[var(--ds-gray-700)]" />
+        <Spinner />
         <CardTitle>LoadingState</CardTitle>
       </div>
       <div className="mt-5 space-y-2">
