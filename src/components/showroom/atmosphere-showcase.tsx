@@ -290,10 +290,13 @@ export function PatternsShowcase() {
 
       <Card tone="frost">
         <CardHeader>
-          <CardTitle>Every project this year, one dot each</CardTitle>
-          <CardDescription>A dot field shows a total as a crowd; colour carries the status, the legend carries the numbers.</CardDescription>
+          <CardTitle>Every project this year, by status</CardTitle>
+          <CardDescription>
+            A total as a crowd of a few hundred dots, each standing for a round number of projects. They pour in by
+            status, drift slowly, and part where you point. The legend keeps the exact numbers.
+          </CardDescription>
         </CardHeader>
-        <DotField groups={projectGroups} label="Projects this year by status" />
+        <DotField groups={projectGroups} label="Projects this year by status" unitLabel="projects" />
       </Card>
 
       <Card tone="frost">

@@ -187,8 +187,8 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `ProgressCell` | `components/ui/progress-cell.tsx` | Inline progress bar for table cells; NaN-safe, clamps 0–100, renders `—` for missing values |
 | `ToggleCell` | `components/ui/toggle-cell.tsx` | Boolean toggle for table cells |
 | `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar with initials fallback; vendor-neutral via `src` or `resolveSrc(domain)` |
-| `DotField` | `components/ui/dot-charts.tsx` | One dot per item, coloured by group (`groups: { label, count, color? }[]`; no colour = hollow, "not known") |
-| `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items, with named `marks`; bins from `logBins()` |
+| `DotField` | `components/ui/dot-charts.tsx` | A total as a few hundred dots coloured by group (`groups: { label, count, color? }[]`; no colour = soft muted fill, "not known"). `perDot` (default `"auto"`: a round unit for ~500 dots, ~260 on phones, split by largest remainder), `motion="liquid"` (pour in, one slow drift, same-colour dots merge like drops, pointer parts them; paused off screen and in a hidden tab) or `"still"`; reduced motion is always still |
+| `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items (`perDot` or picked from `maxStack`), with named `marks`; bins from `logBins()`; `motion="liquid"` pours the dots in |
 
 ### Form controls
 
@@ -248,7 +248,7 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `CATEGORICAL_PALETTE`, `categorical`, `CHART_ACCENT`, `AXIS_TICK`, `GRID_STROKE` | `lib/chart-theme.ts` | Shared chart palette + axis/grid tokens for Recharts |
 | `getScoreColor`, `getScoreGrade` | `lib/score-colors.ts` | Map a 0–100 score to a signal color (for a dot) and a letter grade |
 | `THEME_SCRIPT`, `currentTheme`, `setTheme`, `subscribeTheme` | `lib/theme.ts` | Light/dark choice, restored before first paint |
-| `logBins`, `dotUnit`, `dotsFor`, `logTicks`, `dotGrid` | `lib/dot-scale.ts` | Scales for dot charts |
+| `logBins`, `dotUnit`, `dotsFor`, `allocateDots`, `fieldGrid`, `neckAmount`, `logTicks`, `dotGrid` | `lib/dot-scale.ts` | Scales for dot charts: round units, largest-remainder dots per group, the waffle grid, metaball merging |
 
 ---
 

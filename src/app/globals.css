@@ -903,19 +903,17 @@ body {
     .lift:hover { transform: translateY(-4px); }
   }
 
-  /* Dot charts (components/ui/dot-charts): stacks of dots rise in on first view. */
+  /* Dot charts (components/ui/dot-charts): on first view each dot pours in from above and settles. */
   @media (prefers-reduced-motion: no-preference) {
-    .dot-reveal circle {
+    .dot-pour circle {
       opacity: 0;
-      scale: 0.3;
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: opacity 0.5s ease var(--d, 0ms), scale 0.7s var(--spring) var(--d, 0ms);
+      translate: 0 calc(-1 * var(--fall, 40px));
+      transition: opacity 0.4s ease var(--d, 0ms), translate 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
     }
 
-    .dot-reveal.is-shown circle {
+    .dot-pour.is-shown circle {
       opacity: 1;
-      scale: 1;
+      translate: 0 0;
     }
   }
 
