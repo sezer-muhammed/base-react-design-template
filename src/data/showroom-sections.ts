@@ -55,7 +55,7 @@ export const showroomGroups = [
     summary: "Depth through light and frost: opaque surfaces for controls, frosted ones for content, and pictures in a frame.",
     sections: [
       { id: "frost", componentId: "S-04", label: "Frost and light", layout: "wide", title: "Frosted surfaces, halo, leaks", summary: "Frost for content, a halo for text that sits on the page, and colour only as light around the glass." },
-      { id: "media", componentId: "S-05", label: "Media frames", layout: "media", title: "Pictures in their own light", summary: "Nothing is written on the picture. Its own colours glow behind it, and the caption shows them as dots of light." },
+      { id: "media", componentId: "S-05", label: "Media frames", layout: "media", title: "Pictures in their own light", summary: "Nothing is written on the picture. A faint aura of its own colours frames it." },
     ],
   },
   {

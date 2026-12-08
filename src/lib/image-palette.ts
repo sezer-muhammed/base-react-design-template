@@ -65,67 +65,75 @@ export function rgbCss([r, g, b]: [number, number, number]): string {
   return `rgb(${r} ${g} ${b})`;
 }
 
-/** A plain colour word for a swatch, so the dots are never colour alone ("deep blue", "pale yellow"). */
-export function colorName([r, g, b]: [number, number, number]): string {
-  const max = Math.max(r, g, b) / 255;
-  const min = Math.min(r, g, b) / 255;
-  const l = (max + min) / 2;
-  const d = max - min;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  if (s < 0.14) {
-    if (l < 0.16) return "black";
-    if (l < 0.38) return "dark grey";
-    if (l < 0.7) return "grey";
-    if (l < 0.9) return "light grey";
-    return "white";
-  }
-  let h = 0;
-  const R = r / 255, G = g / 255, B = b / 255;
-  if (max === R) h = ((G - B) / d) % 6;
-  else if (max === G) h = (B - R) / d + 2;
-  else h = (R - G) / d + 4;
-  h = (h * 60 + 360) % 360;
-  const hue =
-    h < 15 ? "red" : h < 40 ? "orange" : h < 65 ? "yellow" : h < 160 ? "green" : h < 195 ? "teal" : h < 255 ? "blue" : h < 290 ? "violet" : h < 340 ? "pink" : "red";
-  const tone = l < 0.3 ? "deep " : l > 0.72 ? "pale " : "";
-  return `${tone}${hue}`;
-}
-
-/**
- * Picks `count` colours a person would name when describing the picture: the largest colour first, then,
- * greedily, the colour that is most present and most vivid and is clearly different from those already
- * picked. A small yellow or a patch of sky wins over a fifth shade of grey wall.
- */
-export function salientColors(candidates: PaletteColor[], count = 5, minDistance = 56): PaletteColor[] {
-  if (candidates.length === 0 || count < 1) return [];
-  const sorted = candidates.slice().sort((a, b) => b.share - a.share);
-  const picked: PaletteColor[] = [sorted[0]];
-  const rest = sorted.slice(1);
-  while (picked.length < count && rest.length > 0) {
-    let best = -1;
-    let bestScore = -Infinity;
-    for (let i = 0; i < rest.length; i += 1) {
-      const c = rest[i];
-      const near = Math.min(...picked.map((p) => distance(p.rgb, c.rgb)));
-      if (near < minDistance) continue;
-      const score = Math.sqrt(c.share) * (0.35 + saturation(c.rgb)) * Math.min(1, near / 120);
-      if (score > bestScore) {
-        bestScore = score;
-        best = i;
-      }
-    }
-    if (best < 0) break;
-    picked.push(rest.splice(best, 1)[0]);
-  }
-  return picked.sort((a, b) => b.share - a.share);
-}
-
-function distance(a: [number, number, number], b: [number, number, number]): number {
-  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-}
-
 function saturation([r, g, b]: [number, number, number]): number {
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   return max === 0 ? 0 : (max - min) / max;
+}
+
+export type AuraLight = { x: number; y: number; rgb: [number, number, number] };
+
+/** Where the aura's lights sit, in percent of the frame: the four corners and the middle of each side. */
+const AURA_ANCHORS: [number, number][] = [
+  [0, 0], [50, 0], [100, 0], [100, 50], [100, 100], [50, 100], [0, 100], [0, 50],
+];
+
+/**
+ * The light a picture would throw around its own edges, like a screen's ambient light. For each corner and
+ * side it reads the pixels near that spot, takes the colour that is both present and vivid there, and lifts it
+ * into a soft light: more saturated, never near-black or near-white, so a grey wall glows faintly grey and a
+ * patch of sky glows blue. `rgba` is a small `width` × `height` copy of the picture.
+ */
+export function edgeAura(rgba: ArrayLike<number>, width: number, height: number): AuraLight[] {
+  if (width < 1 || height < 1 || rgba.length < width * height * 4) return [];
+  const rw = Math.max(1, Math.round(width * 0.34));
+  const rh = Math.max(1, Math.round(height * 0.34));
+  return AURA_ANCHORS.map(([ax, ay]) => {
+    const cx = Math.round((ax / 100) * (width - 1));
+    const cy = Math.round((ay / 100) * (height - 1));
+    const x0 = Math.max(0, Math.min(width - rw, cx - (rw >> 1)));
+    const y0 = Math.max(0, Math.min(height - rh, cy - (rh >> 1)));
+    const region: number[] = [];
+    for (let y = y0; y < y0 + rh; y += 1) {
+      for (let x = x0; x < x0 + rw; x += 1) {
+        const i = (y * width + x) * 4;
+        region.push(rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3]);
+      }
+    }
+    const candidates = medianCutPalette(region, 6);
+    let pick = candidates[0];
+    let best = -Infinity;
+    for (const c of candidates) {
+      const score = Math.sqrt(c.share) * (0.2 + saturation(c.rgb));
+      if (score > best) {
+        best = score;
+        pick = c;
+      }
+    }
+    return { x: ax, y: ay, rgb: pick ? toLight(pick.rgb) : [128, 128, 128] };
+  });
+}
+
+/** Lifts a picture colour into light: more saturated, lightness held between 42% and 68%. */
+export function toLight([r, g, b]: [number, number, number]): [number, number, number] {
+  const R = r / 255, G = g / 255, B = b / 255;
+  const max = Math.max(R, G, B), min = Math.min(R, G, B);
+  let l = (max + min) / 2;
+  const d = max - min;
+  let s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d !== 0) {
+    if (max === R) h = ((G - B) / d) % 6;
+    else if (max === G) h = (B - R) / d + 2;
+    else h = (R - G) / d + 4;
+    h = (h * 60 + 360) % 360;
+  }
+  s = s < 0.06 ? s : Math.min(1, s * 1.4 + 0.08);
+  l = Math.min(0.68, Math.max(0.42, l));
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  const [r1, g1, b1] =
+    h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [Math.round((r1 + m) * 255), Math.round((g1 + m) * 255), Math.round((b1 + m) * 255)];
 }
