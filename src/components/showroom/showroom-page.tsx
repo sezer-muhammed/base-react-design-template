@@ -333,8 +333,9 @@ function FoundationTokenTable() {
                     <span className="block text-[12px] font-medium leading-4">
                       {label}
                     </span>
-                    <code className="block truncate font-mono text-[10px] leading-4 text-[var(--ds-gray-700)]">
-                      {value}
+                    {/* The token name, whole: it wraps rather than being cut to "var(--ds-backgro…". */}
+                    <code className="block font-mono text-[10px] leading-4 text-[var(--ds-gray-700)] [overflow-wrap:anywhere]">
+                      {value.replace(/^var\((.*)\)$/, "$1")}
                     </code>
                   </span>
                 </div>
@@ -569,13 +570,16 @@ function ImageFrame({
             <div className="absolute inset-0 bg-gradient-to-t from-black/58 via-transparent to-black/10" />
           </>
         )}
-        <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-          <ComponentIdBadge id={componentId} />
-          <GlassTag className={transparentTagClass} tone="dark">{soft ? "soft glass" : "2026-05-24"}</GlassTag>
-        </div>
-        <div className="absolute right-4 top-4 flex flex-wrap justify-end gap-2">
-          <GlassTag className={transparentTagClass} tone="dark">{assetDemo.identity.name}</GlassTag>
-          <GlassTag className={transparentTagClass} tone="dark">{soft ? assetDemo.identity.version : assetDemo.media.color}</GlassTag>
+        {/* One row that wraps, so the two tag groups never overlap on a narrow frame. */}
+        <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            <ComponentIdBadge id={componentId} />
+            <GlassTag className={transparentTagClass} tone="dark">{soft ? "soft glass" : "2026-05-24"}</GlassTag>
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <GlassTag className={transparentTagClass} tone="dark">{assetDemo.identity.name}</GlassTag>
+            <GlassTag className={transparentTagClass} tone="dark">{soft ? assetDemo.identity.version : assetDemo.media.color}</GlassTag>
+          </div>
         </div>
         <div className="absolute inset-x-4 bottom-4">
           <div className="liquid-glass-strong grid gap-3 rounded-[10px] p-4 text-[var(--ds-gray-1000)] sm:grid-cols-[1fr_auto] sm:items-end">

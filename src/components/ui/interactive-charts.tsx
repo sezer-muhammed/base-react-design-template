@@ -378,7 +378,7 @@ export function InteractiveScatterChart({
   return (
     <ChartFrame ariaLabel={ariaLabel}>
       <ResponsiveContainer height={height} width="100%">
-        <ScatterChart accessibilityLayer margin={{ bottom: 28, left: 8, right: 20, top: 8 }}>
+        <ScatterChart accessibilityLayer margin={{ bottom: 28, left: 18, right: 36, top: 8 }}>
           <CartesianGrid stroke="var(--ds-gray-alpha-300)" vertical={false} />
           <XAxis
             axisLine={false}
@@ -396,11 +396,13 @@ export function InteractiveScatterChart({
             axisLine={false}
             dataKey="predicted"
             domain={domain}
+            // The axis title sits outside the tick column (position "left" into the left margin), and the
+            // column is wide enough for a value with a unit ("130.0 CL") on one line.
             label={{
               value: "Predicted",
               angle: -90,
-              position: "insideLeft",
-              offset: 14,
+              position: "left",
+              offset: 2,
               fontSize: 11,
             }}
             name="Predicted"
@@ -408,6 +410,7 @@ export function InteractiveScatterChart({
             tickFormatter={valueFormatter}
             tickLine={false}
             type="number"
+            width={78}
           />
           <Tooltip
             content={<ScatterTooltip valueFormatter={valueFormatter} />}

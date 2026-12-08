@@ -228,7 +228,7 @@ export function FileUploadShowcase() {
           title="Upload dropzone"
         />
 
-        <div className="grid gap-3 p-3 lg:grid-cols-[minmax(300px,0.58fr)_minmax(560px,1.42fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 lg:grid-cols-[minmax(300px,0.58fr)_minmax(560px,1.42fr)]">
           <label
             className={cn(
               "relative flex min-h-[250px] cursor-pointer flex-col justify-between overflow-hidden rounded-[8px] border p-3 outline-none transition focus-within:shadow-[var(--ds-focus-ring)]",
@@ -309,7 +309,7 @@ export function FileUploadShowcase() {
             </div>
           </label>
 
-          <div className="rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
+          <div className="min-w-0 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)]">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--ds-gray-alpha-300)] p-3">
               <div>
                 <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
@@ -342,8 +342,8 @@ export function FileUploadShowcase() {
 
             <RecordTable
               columns={uploadColumns}
-              fit
               getRowId={(item) => item.id}
+              minWidth={600}
               rows={uploads}
             />
           </div>

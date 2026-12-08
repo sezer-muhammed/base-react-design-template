@@ -36,8 +36,9 @@ export function Toggle({
     >
       <span
         className={cn(
-          "absolute h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform duration-150",
-          checked ? "translate-x-[18px]" : "translate-x-[3px]",
+          "absolute h-3.5 w-3.5 rounded-full shadow-sm transition-transform duration-150",
+          // On, the track is the ink colour (near white in dark), so the knob takes the page colour to stay visible.
+          checked ? "translate-x-[18px] bg-[var(--ds-background-100)]" : "translate-x-[3px] bg-white",
         )}
       />
     </button>

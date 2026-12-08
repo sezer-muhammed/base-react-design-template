@@ -822,7 +822,7 @@ export function RealtimeShelf() {
         </>
       }
       componentId="RT-01"
-      contentClassName="grid gap-3 p-3 xl:grid-cols-[1fr_340px]"
+      contentClassName="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_340px]"
       label="Realtime stream"
       id="rt-01-realtime-stream"
       summary="A neutral event stream for SSE, WebSocket, broadcast channel, or local preview feeds."
@@ -846,8 +846,8 @@ export function RealtimeShelf() {
           </div>
           <RecordTable
             columns={getStreamColumns(live)}
-            fit
             getRowId={(row) => row.id}
+            minWidth={640}
             rows={streamRows}
           />
         </div>
