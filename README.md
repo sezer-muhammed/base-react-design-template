@@ -36,7 +36,8 @@ The system follows three rules:
 
 1. **Neutral first.** The base palette is white and black. Text is always neutral (black/white); color appears only as a *signal* — a small `StatusSignal` dot, a progress fill, or a border — never as colored text or a colored box, and never for decoration. A safety-net rule in `globals.css` folds any colored text utility (`text-blue-*`, `text-green-*`, …) back to neutral so the rule holds even in imported markup.
 2. **Compact density.** UI targets information-rich screens. Default body text is 13 px, captions are 12 px sans, section headers are 18 px semibold. Nothing is padded generously by default.
-3. **Depth through light, not shadows.** Elevation is expressed by subtle inset highlights, hairline borders, and layered backgrounds — not large drop shadows.
+3. **Depth through light and frost, not shadows.** Elevation is expressed by subtle inset highlights, hairline borders, layered backgrounds and frosted glass — not large drop shadows. Content sits on frost; whatever lives behind the page turns soft under it.
+4. **Colour as light.** Colour reaches the page only as light: a signal dot, a glow, a light leak around a card, the creatures of a living background. Text stays neutral, on frost or under a halo.
 
 ### Token system
 
@@ -52,7 +53,11 @@ All colors are referenced via CSS custom properties named `--ds-{color}-{step}`.
 
 **Focus ring:** `--ds-focus-ring` — a two-layer outline (background gap + blue accent) applied via `focus-visible`.
 
-Dark mode follows `@media (prefers-color-scheme: dark)` by default — no class toggle required. To let users override the OS setting, set `data-theme` on `<html>`: `data-theme="dark"` forces dark, `data-theme="light"` forces light, and no attribute follows the system. Only the HSL values are overridden; all semantic tokens resolve automatically.
+Dark mode follows `@media (prefers-color-scheme: dark)` by default. `data-theme` on `<html>` overrides the OS: `data-theme="dark"` forces dark, `data-theme="light"` forces light, and no attribute follows the system. Only the HSL values are overridden; all semantic tokens resolve automatically, and the `dark:` variant in markup means the same thing (OS or `data-theme`).
+
+### Theme
+
+`ThemeToggle` (`components/ui/theme-toggle.tsx`) sits in the sidebar and the compact header. It is a moon button with `aria-pressed`; the moon fills in while dark is on. The choice lives on `<html data-theme>` and in `localStorage` (wrapped in `try/catch`, so blocked storage just means "this page only"); with no choice made the OS decides. `THEME_SCRIPT` from `lib/theme.ts` runs inline in `<head>` (see `app/layout.tsx`) and restores a stored choice before the first paint, so a reload never flashes the other theme. `subscribeTheme` follows changes from the toggle, other tabs and the OS.
 
 ### Print
 
@@ -64,16 +69,52 @@ Beyond the fixed catalog widths, three fluid container utilities are available w
 
 ### Page background
 
-The `<body>` renders a 72 px grid pattern using two overlaid CSS `linear-gradient` layers, softened by a radial gradient at the top. The grid line color is `--page-grid-line` (very subtle in both light and dark). This gives pages an architectural feel without requiring any extra components.
+The page colour sits on `<html>` and `<body>` stays transparent, with no pattern on it. That leaves room for a layer between the page colour and the content: the living background below, or anything a product wants to put behind its pages.
+
+### Frost and light
+
+| Utility | Use |
+|---|---|
+| `.frost` | Frosted surface: translucent page colour, `backdrop-filter: blur(14px) saturate(2)`. For content over a living background or a picture. `Surface`, `Card` and `DataPanel` take `tone="frost"`. |
+| `.frost-bar` | Nearly opaque frost for sticky bars and navigation, which have page content scrolling under them. |
+| `.frost-ground` + `.frost-hug` | Text halo for text that sits straight on the page (intros, headings between cards): a feathered blur with a veil of the page colour, hugging the words. Invisible on an empty page. `.frost-flush` keeps it to the block for full-width bands. |
+| `.light-leak` | Coloured light from behind a surface, hues in `--c1` / `--c2` (HSL tuples such as `var(--ds-teal-700-value)`). Cut away behind the surface, so it never tints the text. |
+| `.lift` | A 4 px hover lift on the `--spring` curve; off with reduced motion and on touch screens. |
+
+The tokens behind them (`--frost-alpha`, `--frost-blur`, `--frost-saturate`, `--frost-bar-alpha`, `--halo-veil`) have light and dark values and were set by measured contrast, not taste: with every creature of a pack gathered right behind the text, body text keeps at least 5.6:1 (see "Living background" for the numbers). Re-measure if you lower them. Without `backdrop-filter`, or with `prefers-reduced-transparency: reduce`, frost falls back to opaque surfaces.
+
+Two rules keep frost working:
+- Frost for content, a halo for text that sits on the page. Controls, menus and dialogs stay opaque.
+- Do not fade a wrapper that holds frost with an opacity animation: the blur only sees what is inside the fading group. `.reveal` and `.stagger` already skip such wrappers and animate their children instead.
+
+### Living background
+
+Creatures that live on the page, behind the content: dot pixel art (every pixel a round dot, the dot's size its shading) drawn by a small, dependency-free engine in `src/components/living-background/`. **Off by default.**
+
+- **Turn it on:** set `appearanceConfig.livingBackground` in `src/config/site.ts` to `"sea"` or `"sky"`, or build with `NEXT_PUBLIC_LIVING_BACKGROUND=sea|sky`. `LivingBackground` in `app/layout.tsx` does the rest. A page can ask for another pack, or none, with `livingBackgroundOverride.request(pack | null)` (the `/atmosphere` picker does).
+- **Packs:** `packs/sea` (sharks on a towed spine that hunt the pointer and now and then circle it in a frenzy; crabs that scuttle and raise their claws at a shark) and `packs/sky` (a murmuration where each bird follows its seven nearest neighbours; a hawk that soars, stoops at the pointer and casts a shadow that shows its height). Each pack is one folder and one line in `packs.ts`, loaded on demand; delete what a product does not use.
+- **Engine:** one canvas per creature placed in page coordinates (the browser scrolls them with the content; a frame repaints only the squares creatures are in, so frost re-blurs only where something moves), pointer in page space, pixel ratio capped at 2, creatures far from the screen not drawn, loop stopped in a hidden tab, one still frame with reduced motion, day look (flat dots and shadows) and night look (dots lit from within) from the theme, full cleanup on unmount, and a frame budget (4 ms by default) that steps quality down if script time stays over it.
+- **Write a pack:** implement `Pack` from `engine/types.ts` (`creatures`, `resize`, `step`, `setLook`, optionally `gather`). Each `Creature` reports its centre, a `reach` no dot ever exceeds, a `z` order and `draw(ctx)` in page px. `spriteLayers` and `DotBatch` in `engine/dots.ts` give you dot sprites and batched day/night drawing.
+
+Measured on an Apple M5 in headless Chrome, `/atmosphere`, every creature of the pack gathered right behind the text. Each number is the contrast with the worst background pixel within 2 px of the glyphs, the lower of 1440 and 390 px wide; the empty page is in brackets. WCAG AA asks 4.5:1 for body text.
+
+| Text | Sea, light | Sea, dark | Sky, light | Sky, dark |
+|---|---|---|---|---|
+| Body text on a frosted card | 7.25 (8.38) | 5.62 (7.75) | 7.30 (8.38) | 6.53 (7.75) |
+| Body text under the halo | 6.55 (8.10) | 5.75 (8.13) | 6.24 (8.10) | 6.60 (8.13) |
+| Headings under the halo | 11.23 (17.18) | 7.02 (17.94) | 10.83 (17.18) | 10.82 (17.94) |
+
+Script cost per frame at 60 fps (simulate 1/60 s + paint), same machine, two 10-second runs with the pointer moving, pixel ratio 2: sea 0.3–1.2 ms (9–11 creatures), sky 0.8–2.2 ms (23–41 creatures), light or dark, 1440 or 390 px wide. That is under the 4 ms budget in every run, and quality never stepped down. Headless Chrome throttles frames, so these are script costs, not frame rates. `/atmosphere` shows the live numbers.
 
 ### Surface model
 
-Three surface tones encode elevation:
+Four surface tones encode elevation:
 
 | Tone | When to use | CSS |
 |---|---|---|
 | `raised` (default) | Cards, panels, dialogs | `depth-surface` + `background-100` |
 | `flat` | Inline sections, sidebars | `background-100`, no elevation |
+| `frost` | Content over a living background or a picture | `.frost` + `depth-surface` |
 | `sunken` | Code blocks, inset areas, inner wells | `background-200` + inset shadow |
 
 The `.depth-surface` utility class (defined in `globals.css`) layers three effects: an inset top highlight, an inset bottom shadow, a faint drop shadow, and a `::after` pseudo-element adding a 1 px inner border. This gives raised surfaces a subtle 3D quality without explicit box-shadow tokens.
@@ -85,7 +126,7 @@ Two components implement a frosted-glass aesthetic for use on colored or image b
 - **`GlassTag`** — a small label with `backdrop-blur-xl`, `backdrop-saturate-200`, white border, inset highlights, and a decorative light streak via `::after`.
 - **`StatusSignal` with `variant="glass"`** — the same treatment applied to a status pill with a colored dot.
 
-These are intentionally the only components using glass — it's a deliberate accent, not a system-wide style.
+These liquid-glass chips are a deliberate accent for coloured or image backgrounds. Frost (above) is the calmer, system-wide glass for content over a living background.
 
 ### Typography conventions
 
@@ -131,6 +172,9 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | Shadcn-style card slots |
 | `Surface` | `components/ui/surface.tsx` | `tone`: flat, raised, sunken |
 | `SectionHeader` | `components/ui/surface.tsx` | Paired with Surface; accepts `title`, `summary`, `action` (no eyebrow: mono section labels are catalog-only) |
+| `ThemeToggle` | `components/ui/theme-toggle.tsx` | Light/dark choice over the OS default; `aria-pressed`, stored in `localStorage` |
+| `Magnetic` | `components/ui/magnetic.tsx` | Wraps the one call to action that leans toward the pointer and springs back (`strength`) |
+| `ContactCard` | `components/ui/contact-card.tsx` | Frosted invitation: `email` to click or copy, `place` and `timeZone` for the local time, `title`, `actionLabel` |
 
 ### Data display
 
@@ -143,6 +187,8 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `ProgressCell` | `components/ui/progress-cell.tsx` | Inline progress bar for table cells; NaN-safe, clamps 0–100, renders `—` for missing values |
 | `ToggleCell` | `components/ui/toggle-cell.tsx` | Boolean toggle for table cells |
 | `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar with initials fallback; vendor-neutral via `src` or `resolveSrc(domain)` |
+| `DotField` | `components/ui/dot-charts.tsx` | One dot per item, coloured by group (`groups: { label, count, color? }[]`; no colour = hollow, "not known") |
+| `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items, with named `marks`; bins from `logBins()` |
 
 ### Form controls
 
@@ -201,6 +247,8 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | `cn` | `lib/cn.ts` | `clsx` + `tailwind-merge` class combiner |
 | `CATEGORICAL_PALETTE`, `categorical`, `CHART_ACCENT`, `AXIS_TICK`, `GRID_STROKE` | `lib/chart-theme.ts` | Shared chart palette + axis/grid tokens for Recharts |
 | `getScoreColor`, `getScoreGrade` | `lib/score-colors.ts` | Map a 0–100 score to a signal color (for a dot) and a letter grade |
+| `THEME_SCRIPT`, `currentTheme`, `setTheme`, `subscribeTheme` | `lib/theme.ts` | Light/dark choice, restored before first paint |
+| `logBins`, `dotUnit`, `dotsFor`, `logTicks`, `dotGrid` | `lib/dot-scale.ts` | Scales for dot charts |
 
 ---
 
@@ -254,6 +302,7 @@ Internal design references are split into direct pages:
 | `/cards` | Card tones, media cards, and wide data cards |
 | `/theme`, `/usage` | Template config controls and component docs patterns |
 | `/primitives` | Form controls, search, pagination, type scale, score signals, chart palette, logo avatars, and state placeholders |
+| `/atmosphere` | Frost, halo and light leaks over the living background (`?pack=sea|sky|off`), theme toggle, live frame cost and a contrast check, contact card, magnetic CTA, dot charts |
 | `/auth`, `/jobs`, `/realtime`, `/settings` | Runtime-oriented shelves |
 
 ---
@@ -316,6 +365,7 @@ src/
       page.tsx          - Full catalog mirror route
   components/
     layout/             ← SiteShell, SiteHeader, SiteFooter
+    living-background/  ← Engine + packs (sea, sky) for creatures behind the page
     marketing/          ← HomePage
     docs/               ← Component index, docs pages, and live previews
     examples/           ← Composed dashboard, admin, realtime, and workflow screens
@@ -362,4 +412,5 @@ npm run check   # lint + typecheck + tests + production build
 - **Add a new page** — create a route under `src/app/`, wrap its content in `SiteShell`, and use `Surface` + `SectionHeader` for the content structure.
 - **Add a new primitive** — create it in `src/components/ui/`, keep all color references on `--ds-*` tokens, and add a demo block to the relevant component page.
 - **Add a server adapter** — implement the relevant contract from `src/server/contracts/runtime.ts` and place the file in the matching `src/server/adapters/<slot>/` directory.
+- **Turn on a living background** — set `appearanceConfig.livingBackground` in `src/config/site.ts`; put content on `tone="frost"` surfaces and give text that sits on the page `.frost-ground .frost-hug`; then measure contrast over the creatures on `/atmosphere`.
 - **Add a design token** — declare the HSL value tuple in `:root` in `globals.css`, then add the resolved `hsla()` alias below the existing aliases. Dark-mode override goes in the `@media (prefers-color-scheme: dark)` block.
