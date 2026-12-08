@@ -25,6 +25,8 @@
   --halo-veil: hsla(var(--ds-background-200-value), 0.72);
   --rim-light: rgb(255 255 255 / 0.85);
   --rim-inner: rgb(255 255 255 / 0.28);
+  /* Strength of the glow around a light dot, a capsule or an edge light (colour as light). */
+  --glow-alpha: 0.45;
   /* Calm spring for hover lifts (.lift) and other small settles. */
   --spring: linear(0, 0.063, 0.199, 0.355, 0.503, 0.631, 0.734, 0.814, 0.874, 0.917, 0.947, 0.968, 0.981, 0.99, 0.995, 0.999, 1, 1.001, 1.001, 1.001, 1, 1);
 
@@ -307,6 +309,7 @@
     --halo-veil: hsla(var(--ds-background-200-value), 0.9);
     --rim-light: rgb(255 255 255 / 0.07);
     --rim-inner: rgb(255 255 255 / 0.04);
+    --glow-alpha: 0.7;
     --background: #000000;
     --foreground: #ededed;
     --ds-background-100-value: 0, 0%, 4%;
@@ -378,6 +381,7 @@
   --halo-veil: hsla(var(--ds-background-200-value), 0.9);
   --rim-light: rgb(255 255 255 / 0.07);
   --rim-inner: rgb(255 255 255 / 0.04);
+  --glow-alpha: 0.7;
   --background: #000000;
   --foreground: #ededed;
   --ds-background-100-value: 0, 0%, 4%;
@@ -516,6 +520,19 @@ body {
     0 14px 30px -26px rgb(0 0 0 / 0.4);
 }
 
+@keyframes live-wave {
+  0% { transform: scale(1); opacity: 0.7; }
+  45%, 100% { transform: scale(3.6); opacity: 0; }
+}
+
+@keyframes live-flash {
+  18% {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent),
+      0 0 20px 4px color-mix(in srgb, var(--c) 80%, transparent);
+  }
+}
+
 @keyframes srt-spin {
   to { transform: rotate(1turn); }
 }
@@ -579,159 +596,13 @@ body {
   background-size: 24px 24px;
 }
 
-/* Neutral frosted chip — liquid glass: a see-through tint lets the blurred,
-   saturated backdrop refract through (so it reacts to whatever is behind it).
-   An EVEN top-down sheen reads as light from above — no left/right hotspots —
-   and a crisp top edge + faint ring define the glass. No brightness wash, so the
-   frosted backdrop stays colorful instead of going flat-white. Color is never
-   carried by the box itself — use a .ds-dot for status. */
-.badge-frost {
-  position: relative;
-  background-color: hsla(var(--ds-gray-700-value), 0.07);
-  /* Even highlight: brightest along the top edge, fading straight down. */
-  background-image: linear-gradient(
-    to bottom,
-    hsla(0, 0%, 100%, 0.24) 0%,
-    hsla(0, 0%, 100%, 0) 52%
-  );
-  border-color: hsla(var(--ds-gray-700-value), 0.3);
-  /* Liquid-glass refraction: the #srt-liquid-chip filter (rendered globally in
-     the root layout) warps the backdrop through the chip; blur + saturate frost
-     it. -webkit- has no url() refraction (falls back to a plain frost). */
-  -webkit-backdrop-filter: blur(7px) saturate(150%);
-  backdrop-filter: url(#srt-liquid-chip) blur(7px) saturate(150%);
-  box-shadow:
-    inset 0 1px 0 hsla(0, 0%, 100%, 0.55),
-    inset 0 0 0 0.5px hsla(0, 0%, 100%, 0.18),
-    inset 0 -6px 10px -8px hsla(0, 0%, 0%, 0.05),
-    0 1px 2px rgb(0 0 0 / 0.07);
-}
-
-/* Translucent glass chip — liquid glass: a lightly-tinted, see-through fill so
-   the blurred + saturated backdrop clearly shows through and the chip reacts to
-   whatever is behind it (image, dark, light). Even top-down sheen + crisp top
-   edge; no diagonal hotspots. Black text stays legible via a soft white halo. */
-.glass-frost {
-  position: relative;
-  color: #0a0a0a;
-  /* Full-coverage fill (does NOT fade to transparent) so small label text stays
-     legible on images — same readable recipe as the approved dot-lab panel. */
-  background-color: hsla(0, 0%, 100%, 0.42);
-  background-image: linear-gradient(
-    to bottom,
-    hsla(0, 0%, 100%, 0.52) 0%,
-    hsla(0, 0%, 100%, 0.42) 100%
-  );
-  border-color: hsla(0, 0%, 0%, 0.1);
-  /* Liquid-glass refraction via the global #srt-liquid-chip filter; moderate blur
-     keeps the warp visible while text reads. -webkit- falls back to plain frost. */
-  -webkit-backdrop-filter: blur(13px) saturate(170%);
-  backdrop-filter: url(#srt-liquid-chip) blur(13px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 hsla(0, 0%, 100%, 0.72),
-    inset 0 0 0 0.5px hsla(0, 0%, 100%, 0.3),
-    inset 0 -8px 12px -8px hsla(0, 0%, 0%, 0.06),
-    0 1px 2px rgb(0 0 0 / 0.14),
-    0 6px 18px -12px rgb(0 0 0 / 0.4);
-  text-shadow:
-    0 1px 1px hsla(0, 0%, 100%, 0.7),
-    0 0 6px hsla(0, 0%, 100%, 0.5);
-}
-
-/* Status dot: a flat, solid color with a single crisp dark ring so the whole
-   family stays consistent. Color is set inline; size follows the adjacent text
-   (1em). No gloss/highlight — flat fill, as before, just bigger. */
+/* Status dot: a dot of coloured light, no dark ring. The fill stays where the markup sets it (inline or a
+   bg- class); set --c to the same colour for a soft rim of its own colour and a glow, stronger at night
+   (--glow-alpha). Unlayered on purpose, so keep it to box-shadow: a fill here would beat bg- utilities. */
 .ds-dot {
-  border: 1px solid rgb(0 0 0 / 0.55);
-  border-color: rgb(0 0 0 / 0.55);
-}
-
-/* ── Liquid glass surfaces (60% liquid glass / 40% glassmorphism) ──────────
-   Reusable on-image card/panel overlays. Add as a plain className on a <div>
-   that already carries padding / rounded / border utilities — radius is
-   inherited, never forced. SSR-safe pure CSS: strong backdrop refraction, a
-   translucent fill, a top-left specular highlight, a thin bright inset edge
-   ring, a soft drop shadow, and a diagonal sheen (::before). Dark text stays
-   legible by default via a white text halo; reads well over light, dark, or
-   image backdrops and in dark mode (translucent white glass over dark). */
-.liquid-glass {
-  position: relative;
-  color: #0a0a0a;
-  background-color: hsla(0, 0%, 100%, 0.4);
-  background-image: linear-gradient(
-    to bottom,
-    hsla(0, 0%, 100%, 0.5) 0%,
-    hsla(0, 0%, 100%, 0.4) 100%
-  );
-  /* Liquid-glass refraction via the global #srt-liquid-panel filter; medium blur
-     keeps the warp visible while text stays legible. -webkit- → plain frost. */
-  -webkit-backdrop-filter: blur(16px) saturate(175%);
-  backdrop-filter: url(#srt-liquid-panel) blur(16px) saturate(175%);
   box-shadow:
-    inset 0 1px 0 hsla(0, 0%, 100%, 0.7),
-    inset 0 0 0 0.5px hsla(0, 0%, 100%, 0.35),
-    inset 0 -10px 16px -10px hsla(0, 0%, 0%, 0.07),
-    0 1px 2px rgb(0 0 0 / 0.08),
-    0 16px 40px -24px rgb(0 0 0 / 0.45);
-  text-shadow:
-    0 1px 1px hsla(0, 0%, 100%, 0.65),
-    0 0 8px hsla(0, 0%, 100%, 0.45);
-}
-
-/* Heavier variant for large card overlays: more blur, a more pronounced
-   specular highlight + sheen, deeper elevation. Same composition rules. */
-.liquid-glass-strong {
-  position: relative;
-  color: #0a0a0a;
-  background-color: hsla(0, 0%, 100%, 0.46);
-  background-image: linear-gradient(
-    to bottom,
-    hsla(0, 0%, 100%, 0.6) 0%,
-    hsla(0, 0%, 100%, 0.46) 100%
-  );
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  backdrop-filter: url(#srt-liquid-panel) blur(22px) saturate(185%);
-  box-shadow:
-    inset 0 1.5px 0 hsla(0, 0%, 100%, 0.82),
-    inset 0 0 0 0.75px hsla(0, 0%, 100%, 0.45),
-    inset 0 -12px 20px -12px hsla(0, 0%, 0%, 0.08),
-    0 2px 4px rgb(0 0 0 / 0.1),
-    0 28px 60px -28px rgb(0 0 0 / 0.55);
-  text-shadow:
-    0 1px 1px hsla(0, 0%, 100%, 0.7),
-    0 0 8px hsla(0, 0%, 100%, 0.5);
-}
-
-/* Dark theme glass: the white glass above, with light text forced on it, left light text from
-   text-[var(--ds-gray-1000)] on a white panel (unreadable). In dark the glass turns smoky instead:
-   a dark translucent fill, a faint top rim, light text and a dark halo, so it still refracts
-   what is behind it and the words keep their contrast. */
-:root[data-theme="dark"] :is(.glass-frost, .liquid-glass, .liquid-glass-strong) {
-  color: #ededed;
-  background-color: hsla(0, 0%, 6%, 0.52);
-  background-image: linear-gradient(to bottom, hsla(0, 0%, 100%, 0.08), hsla(0, 0%, 100%, 0.02));
-  border-color: hsla(0, 0%, 100%, 0.14);
-  box-shadow:
-    inset 0 1px 0 hsla(0, 0%, 100%, 0.12),
-    inset 0 0 0 0.5px hsla(0, 0%, 100%, 0.08),
-    0 1px 2px rgb(0 0 0 / 0.4),
-    0 16px 40px -24px rgb(0 0 0 / 0.8);
-  text-shadow: 0 1px 1px hsla(0, 0%, 0%, 0.6), 0 0 8px hsla(0, 0%, 0%, 0.45);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.glass-frost, .liquid-glass, .liquid-glass-strong) {
-    color: #ededed;
-    background-color: hsla(0, 0%, 6%, 0.52);
-    background-image: linear-gradient(to bottom, hsla(0, 0%, 100%, 0.08), hsla(0, 0%, 100%, 0.02));
-    border-color: hsla(0, 0%, 100%, 0.14);
-    box-shadow:
-      inset 0 1px 0 hsla(0, 0%, 100%, 0.12),
-      inset 0 0 0 0.5px hsla(0, 0%, 100%, 0.08),
-      0 1px 2px rgb(0 0 0 / 0.4),
-      0 16px 40px -24px rgb(0 0 0 / 0.8);
-    text-shadow: 0 1px 1px hsla(0, 0%, 0%, 0.6), 0 0 8px hsla(0, 0%, 0%, 0.45);
-  }
+    0 0 0 2px color-mix(in srgb, var(--c, transparent) 22%, transparent),
+    0 0 10px color-mix(in srgb, var(--c, transparent) calc(var(--glow-alpha) * 100%), transparent);
 }
 
 /* ── Stripe-glass button: a glass pill floats on a sliding diagonal track and the
@@ -903,7 +774,9 @@ body {
     isolation: isolate;
   }
 
-  .frost-ground::before {
+  /* The halo exists only while a living background is on (its holder sits in <body>): with nothing behind the
+     words there is no contrast to protect, so there is no veil, no blur and nothing to paint. */
+  body:has(> .living-background) .frost-ground::before {
     pointer-events: none;
     position: absolute;
     z-index: -1;
@@ -927,7 +800,7 @@ body {
   }
 
   /* Full-width bands (a footer): the halo keeps to the block. */
-  .frost-flush::before {
+  body:has(> .living-background) .frost-flush::before {
     inset: 0;
     --feather-x: linear-gradient(#000, #000);
     --feather-y: linear-gradient(to bottom, transparent, #000 14px);
@@ -936,7 +809,7 @@ body {
   /* No backdrop-filter, or a reader who asks for less transparency: plain opaque surfaces. */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .frost { background: var(--ds-background-100); }
-    .frost-ground::before { background: var(--ds-background-200); }
+    body:has(> .living-background) .frost-ground::before { background: var(--ds-background-200); }
   }
 
   @media (prefers-reduced-transparency: reduce) {
@@ -946,7 +819,7 @@ body {
       backdrop-filter: none;
     }
 
-    .frost-ground::before {
+    body:has(> .living-background) .frost-ground::before {
       background: var(--ds-background-200);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
@@ -979,6 +852,156 @@ body {
       -200px -200px, calc(100% + 200px) -200px, calc(100% + 200px) calc(100% + 200px), -200px calc(100% + 200px), -200px -200px,
       32px 36px, calc(100% - 32px) 36px, calc(100% - 32px) calc(100% - 40px), 32px calc(100% - 40px), 32px 36px);
     content: "";
+  }
+
+  /* ── Signals: colour as light ─────────────────────────────────────────────
+     Every signal takes its hue from --c (a CSS colour such as var(--ds-green-700)). Text stays neutral.
+     .light-dot      a dot of light: no ring, a soft rim of its own colour and a glow (StatusDot "light").
+     .status-edge    a thin light on a row's left edge, leaking a little into the row (StatusDot "edge").
+                     The row needs position: relative and ~12px of left padding.
+     .light-capsule  a status capsule that follows the theme, with a soft halo of the state hue (Badge, pill).
+     .live-wave      one ring of light leaves the dot every few seconds (live, LiveIndicator "wave").
+     .frost-tag      a neutral frosted tag that matches the theme, the same on the page and on a picture. */
+  .light-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.6em;
+    min-width: 7px;
+    height: 0.6em;
+    min-height: 7px;
+    border-radius: 50%;
+    background: var(--c, var(--ds-gray-700));
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--c, var(--ds-gray-700)) 22%, transparent),
+      0 0 10px color-mix(in srgb, var(--c, var(--ds-gray-700)) calc(var(--glow-alpha) * 100%), transparent);
+    transition: background-color 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  .status-edge {
+    pointer-events: none;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 28px;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .status-edge::before,
+  .status-edge::after {
+    position: absolute;
+    content: "";
+  }
+
+  .status-edge::before {
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--c, var(--ds-gray-700));
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--c, var(--ds-gray-700)) 60%, transparent);
+    transition: background-color 0.5s ease, box-shadow 0.5s ease;
+  }
+
+  .status-edge::after {
+    inset: 0;
+    background: radial-gradient(80% 60% at 0% 50%, color-mix(in srgb, var(--c, var(--ds-gray-700)) 28%, transparent), transparent);
+  }
+
+  /* Not started yet (a draft): the edge is a dashed hairline, no light. */
+  .status-edge[data-dashed]::before {
+    width: 0;
+    background: none;
+    box-shadow: none;
+    border-left: 2px dashed color-mix(in srgb, var(--ds-gray-1000) 35%, transparent);
+  }
+
+  .status-edge[data-dashed]::after {
+    display: none;
+  }
+
+  .light-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 24px;
+    padding: 0 10px 0 9px;
+    border: 1px solid var(--ds-gray-alpha-400);
+    border-radius: 999px;
+    background: hsla(var(--ds-background-100-value), 0.86);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 var(--rim-light),
+      0 0 0 1px color-mix(in srgb, var(--c, transparent) 10%, transparent),
+      0 2px 14px -3px color-mix(in srgb, var(--c, transparent) 45%, transparent);
+    color: var(--ds-gray-1000);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .light-capsule .light-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .frost-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 11px;
+    border: 1px solid var(--ds-gray-alpha-500);
+    border-radius: 999px;
+    background: hsla(var(--ds-background-100-value), 0.86);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    box-shadow: inset 0 1px 0 var(--rim-light), 0 4px 14px -8px rgb(0 0 0 / 0.35);
+    color: var(--ds-gray-1000);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .live-wave {
+    position: relative;
+    display: inline-flex;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .live-wave::after {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 1.5px var(--c, var(--ds-gray-700)),
+        0 0 8px color-mix(in srgb, var(--c, var(--ds-gray-700)) 60%, transparent);
+      opacity: 0;
+      animation: live-wave 4.8s cubic-bezier(0.2, 0.6, 0.3, 1) 0.6s infinite;
+      content: "";
+    }
+
+    /* New data landed: the dot brightens once (LiveIndicator "ago"). */
+    .live-flash .light-dot {
+      animation: live-flash 1.8s ease-out;
+    }
+
+    /* A hidden tab or a page scrolled far away does not need the wave: data-paused stops it. */
+    .live-wave[data-paused]::after {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .light-capsule,
+    .frost-tag {
+      background: var(--ds-background-100);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 
   /* Hover lift on the spring, no tilt. */

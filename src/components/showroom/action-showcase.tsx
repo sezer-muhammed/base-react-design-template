@@ -23,6 +23,8 @@ import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
 import { Toast, ToastProvider } from "@/components/ui/toast";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
+import { SignalShowcase } from "@/components/showroom/signal-showcase";
 
 const alertRows: { action?: string; body: string; duration?: number; id: string; title: string; tone: AlertTone }[] = [
   { body: "Sync resumes at 14:00.", duration: 6500, id: "ALERT-01", title: "Info.", tone: "info" },
@@ -95,16 +97,6 @@ const graphColumns: RecordTableColumn<(typeof graphRows)[number]>[] = [
   },
 ];
 
-const badgeRows = [
-  ["Retail", "var(--ds-gray-1000)"],
-  ["Active", "var(--ds-blue-700)"],
-  ["Done", "var(--ds-green-700)"],
-  ["Medium Risk", "var(--ds-amber-700)"],
-  ["High Risk", "var(--ds-red-700)"],
-  ["Judgment", "var(--ds-blue-700)"],
-  ["Empathy", "var(--ds-teal-700)"],
-] as const;
-
 export function ActionShowcase() {
   return (
     <ToastProvider>
@@ -132,17 +124,8 @@ export function ActionShowcase() {
               Menu
             </Button>
           </ActionBar>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {badgeRows.map(([label, color]) => (
-              <StatusSignal color={color} key={label} variant="pill">
-                {label}
-              </StatusSignal>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <GlassTag tone="dark">glass tag</GlassTag>
-            <GlassTag tone="dark">blur edge</GlassTag>
-            <GlassTag tone="dark">soft light</GlassTag>
+          <div className="mt-5 border-t border-[var(--ds-gray-alpha-300)] pt-4">
+            <SignalShowcase />
           </div>
         </Surface>
 
@@ -169,7 +152,7 @@ export function ActionShowcase() {
                 key={item}
                 type="button"
               >
-                <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">
+                <span className="text-[12px] text-[var(--ds-gray-900)]">
                   0{index + 1}
                 </span>
                 {item}
@@ -221,7 +204,7 @@ export function ActionShowcase() {
                 <StatusSignal color="var(--ds-green-700)" variant="pill">Governed</StatusSignal>
                 <StatusSignal color="var(--ds-blue-700)" variant="pill">Judgment</StatusSignal>
                 <StatusSignal color="var(--ds-amber-700)" variant="pill">Review</StatusSignal>
-                <GlassTag tone="dark">glass</GlassTag>
+                <GlassTag>Glass</GlassTag>
               </div>
             </Card>
           </div>
@@ -389,13 +372,3 @@ function DialogExample() {
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}

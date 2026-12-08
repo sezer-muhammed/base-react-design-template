@@ -38,7 +38,7 @@ The system follows three rules:
 1. **Neutral first.** The base palette is white and black. Text is always neutral (black/white); color appears only as a *signal* — a small `StatusSignal` dot, a progress fill, or a border — never as colored text or a colored box, and never for decoration. A safety-net rule in `globals.css` folds any colored text utility (`text-blue-*`, `text-green-*`, …) back to neutral so the rule holds even in imported markup.
 2. **Compact density.** UI targets information-rich screens. Default body text is 13 px, captions are 12 px sans, section headers are 18 px semibold. Nothing is padded generously by default.
 3. **Depth through light and frost, not shadows.** Elevation is expressed by subtle inset highlights, hairline borders, layered backgrounds and frosted glass — not large drop shadows. Content sits on frost; whatever lives behind the page turns soft under it.
-4. **Colour as light.** Colour reaches the page only as light: a signal dot, a glow, a light leak around a card, the creatures of a living background. Text stays neutral, on frost or under a halo.
+4. **Colour as light.** Colour reaches the page only as light: a signal dot, a glow, a light leak around a card, the creatures of a living background. Text stays neutral; frost or a halo appear only where the background would otherwise cost contrast.
 
 ### Token system
 
@@ -78,14 +78,15 @@ The page colour sits on `<html>` and `<body>` stays transparent, with no pattern
 |---|---|
 | `.frost` | Frosted surface: translucent page colour, `backdrop-filter: blur(14px) saturate(2)`. For content over a living background or a picture. `Surface`, `Card` and `DataPanel` take `tone="frost"`. |
 | `.frost-bar` | Nearly opaque frost for sticky bars and navigation, which have page content scrolling under them. |
-| `.frost-ground` + `.frost-hug` | Text halo for text that sits straight on the page (intros, headings between cards): a feathered blur with a veil of the page colour, hugging the words. Invisible on an empty page. `.frost-flush` keeps it to the block for full-width bands. |
+| `.frost-ground` + `.frost-hug` | Text halo for text that sits straight on the page (intros, headings between cards): a feathered blur with a veil of the page colour, hugging the words. It exists only while a living background is on (`body:has(> .living-background)`); on a plain page nothing is drawn. `.frost-flush` keeps it to the block for full-width bands. |
 | `.light-leak` | Coloured light from behind a surface, hues in `--c1` / `--c2` (HSL tuples such as `var(--ds-teal-700-value)`). Cut away behind the surface, so it never tints the text. |
 | `.lift` | A 4 px hover lift on the `--spring` curve; off with reduced motion and on touch screens. |
 
 The tokens behind them (`--frost-alpha`, `--frost-blur`, `--frost-saturate`, `--frost-bar-alpha`, `--halo-veil`) have light and dark values and were set by measured contrast, not taste: with every creature of a pack gathered right behind the text, body text keeps at least 5.6:1 (see "Living background" for the numbers). Re-measure if you lower them. Without `backdrop-filter`, or with `prefers-reduced-transparency: reduce`, frost falls back to opaque surfaces.
 
-Two rules keep frost working:
-- Frost for content, a halo for text that sits on the page. Controls, menus and dialogs stay opaque.
+Three rules keep frost working:
+- Frost and the halo go only where contrast needs them: content and on-page text over the living background or over a picture. They are never decoration: no halo on text inside a card or on small labels, no glass chips for looks, and where frost is used it stays subtle.
+- Controls, menus and dialogs stay opaque.
 - Do not fade a wrapper that holds frost with an opacity animation: the blur only sees what is inside the fading group. `.reveal` and `.stagger` already skip such wrappers and animate their children instead.
 
 ### Living background
@@ -120,14 +121,18 @@ Four surface tones encode elevation:
 
 The `.depth-surface` utility class (defined in `globals.css`) layers three effects: an inset top highlight, an inset bottom shadow, a faint drop shadow, and a `::after` pseudo-element adding a 1 px inner border. This gives raised surfaces a subtle 3D quality without explicit box-shadow tokens.
 
-### Glass effects
+### Signals as light
 
-Two components implement a frosted-glass aesthetic for use on colored or image backgrounds:
+Status never paints a box or a word. It is light, from `--c` (a CSS colour such as `var(--ds-green-700)`), with a `--glow-alpha` that is stronger at night:
 
-- **`GlassTag`** — a small label with `backdrop-blur-xl`, `backdrop-saturate-200`, white border, inset highlights, and a decorative light streak via `::after`.
-- **`StatusSignal` with `variant="glass"`** — the same treatment applied to a status pill with a colored dot.
+| Look | Where | Use |
+|---|---|---|
+| Row-edge light | `StatusDot` (default `variant="edge"`), `RecordTable rowSignal` | A thin light on a row's left edge that leaks a little into it. The row needs `relative` and ~12 px of left padding. `dashed` draws a hairline for something not started. In tables it replaces status pills: the state's word sits in a plain column. |
+| Light dot | `StatusDot variant="light"`, `StatusSignal` dot/inline/cell | A dot of light with a soft rim of its own colour, no dark ring. |
+| Light capsule | `Badge`, `StatusSignal variant="pill"` / `"glass"` | A small frosted capsule that follows the theme, with a soft halo of the state's hue. |
+| Live | `LiveIndicator` (`"wave"` default, `"heartbeat"`, `"ago"`), `StatusSignal pulse` | One ring of light leaves the dot every few seconds; or a line of the latest values that flows left; or "Live · updated 2 s ago" with one brightening when data lands. Stops off screen, in a hidden tab and under reduced motion. |
+| Frosted tag | `GlassTag` | A neutral frosted tag that matches the theme, the same on the page and over a picture. |
 
-These liquid-glass chips are a deliberate accent for coloured or image backgrounds. Frost (above) is the calmer, system-wide glass for content over a living background.
 
 ### Typography conventions
 
@@ -145,9 +150,10 @@ The product type scale lives in `src/components/ui/typography.tsx` and is sans-o
 
 **Mono section labels are catalog chrome; product pages and UI primitives never render them.**
 
-The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundation", "Color tokens", component-ID badges) exist only to name the sections of this template's own showroom and docs. They are documentation, not product UI:
+The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundation", "Color tokens") exist only to name the sections of this template's own showroom and docs. They are documentation, not product UI:
 
 - They come from `src/components/catalog/catalog-label.tsx` (`CatalogLabel`, `CatalogSectionHeader`, `CatalogPanel`), which only catalog code uses: `src/components/{catalog,showroom,docs}` (the showroom that `src/app/page.tsx` renders). Token names and code samples inside the catalog may stay mono.
+- A component's catalog ID ("CARD-01") is a `ComponentIdBadge` (`src/components/catalog/component-id-badge.tsx`): out of sight until its card is under the pointer or the button has focus, always in the tab order, shown on touch screens; a click copies the ID.
 - Product-facing code (`src/app/*.tsx`, the site shell and section nav in `components/layout`, `components/examples`, `src/features`) and the primitives in `components/ui` do not render mono section labels. `SectionHeader` and `DataPanel` have no eyebrow prop. If a section genuinely needs a small heading, use sans text from `typography.tsx`, no mono and no forced uppercase; usually the title alone is enough.
 - `npm run lint` enforces it: in product-facing paths, a `font-mono` or `uppercase` class, `textTransform: "uppercase"`, or an import from `components/catalog` is an error (see `eslint.config.mjs`). The only exception is `LiveTrainingTerminal`, whose log output is a terminal.
 
@@ -169,8 +175,8 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 |---|---|---|
 | `Button` | `components/ui/button.tsx` | `variant`: primary (ink with a soft inner rim of light), secondary, ghost · `size`: md, sm · `icon` prop for Lucide icons. Sinks when pressed, springs back on release (`.srt-btn`) |
 | `ButtonLink` | `components/ui/button.tsx` | Same API as Button, renders `<a>` |
-| `Badge` | `components/ui/badge.tsx` | Small inline label |
-| `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | Shadcn-style card slots |
+| `Badge` | `components/ui/badge.tsx` | A light capsule: neutral word, `tone` adds a dot of light and a soft halo of that hue |
+| `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | A frosted card (translucent page colour, soft blur, hairline rim). `tone="accent"` / `"warning"` add a line of light along the top edge, never a coloured box; `muted` and `dark` stay opaque |
 | `Surface` | `components/ui/surface.tsx` | `tone`: flat, raised, sunken |
 | `SectionHeader` | `components/ui/surface.tsx` | Paired with Surface; accepts `title`, `summary`, `action` (no eyebrow: mono section labels are catalog-only) |
 | `ThemeToggle` | `components/ui/theme-toggle.tsx` | Light/dark choice over the OS default; `aria-pressed`, stored in `localStorage` |
@@ -182,12 +188,18 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 | Component | Path | Notes |
 |---|---|---|
 | `DataTable` | `components/ui/data-table.tsx` | Generic typed table; column definitions via `TableColumn<T>[]`. Optional `onRowClick` and `cellHeight` |
-| `RecordTable` | `components/ui/record-table.tsx` | Richer table with status, actions per row; `RecordTableColumn<T>[]`. `density="roomy"` for reading-heavy tables |
-| `RecordCard` | `components/ui/record-card.tsx` | Compact card for a single record with a status signal |
+| `RecordTable` | `components/ui/record-table.tsx` | Richer table with status, actions per row; `RecordTableColumn<T>[]`. `density="roomy"` for reading-heavy tables; `rowSignal` puts the row's state as a light on its left edge (no pills in cells) |
+| `RecordCard` | `components/ui/record-card.tsx` | A frosted card for one record (title, description, content, footer); `tone` is a light on the top edge |
+| `DetailList` | `components/ui/detail-list.tsx` | Key and value pairs with no boxes. Default `variant="grid"`: small muted label on top, the value larger below, two columns. `variant="ruled"`: label left, value right, thin lines between rows. Optional `color` puts a dot of light before a value |
 | `DataPanel` | `components/ui/data-panel.tsx` | Key-value grid for metadata or stats |
+| `Gauge` | `components/ui/gauge.tsx` | A share out of 100. Default `variant="ring"`: a ring clock, each value a ring swept from twelve o'clock (`rings` puts two or three inside one another with a legend; one value shows its number in the middle). `variant="arc"`: a thin 270° arc with a glowing cap at the value, the number, a label and a `word` beside a dot of light. Sweeps in once; still under reduced motion |
+| `MetricTile`, `MetricList` | `components/ui/metric-tile.tsx` | A key number. Default `variant="sentence"`: a dot of light, the number big, then a short sentence ("99.9% uptime over the last 30 days"); a `MetricList` puts several on one frosted panel with thin rules. `variant="tile"`: frosted tiles with a label, the number and a state `word` |
+| `InteractiveConfusionMatrix` | `components/ui/confusion-matrix.tsx` | Rows actual, columns predicted. Default `variant="dot"`: neutral cells, a dot sized by the cell's share of its row, red light only on mistakes. `variant="ink"`: no hue, ink strength is the share (the low-contrast middle band is skipped so the numbers keep 4.5:1), the right calls ringed. `variant="bubble"`: bubbles you hover, focus or tap to read the cell as a sentence |
+| `LiveTrainingTerminal` | `components/ui/live-training-terminal.tsx` | A frosted card for a long-running job: the verdict as a dot of light and a word, loss / speed / finish as plain numbers, a thin progress line, and the raw output line (the only mono). `useSimulatedTraining({ running })` drives it without a backend; its loops stop off screen |
 | `ProgressCell` | `components/ui/progress-cell.tsx` | Inline progress bar for table cells; NaN-safe, clamps 0–100, renders `—` for missing values |
 | `ToggleCell` | `components/ui/toggle-cell.tsx` | Boolean toggle for table cells |
-| `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar with initials fallback; vendor-neutral via `src` or `resolveSrc(domain)` |
+| `CompanyLogo` | `components/ui/company-logo.tsx` | Logo avatar; vendor-neutral via `src` or `resolveSrc(domain)`. Without a picture: a frosted square with the initials and a small dot of light whose hue comes from the name (`nameHue` in `lib/name-hue.ts`) |
+| `AvatarGroup` | `components/ui/avatar-group.tsx` | Round avatars that overlap and open up on a spring under the pointer or focus; each is a button with the name, and a polite live line says whose it is |
 | `DotField` | `components/ui/dot-charts.tsx` | A total as a few hundred dots coloured by group (`groups: { label, count, color? }[]`; no colour = soft muted fill, "not known"). `perDot` (default `"auto"`: a round unit for ~500 dots, ~260 on phones, split by largest remainder), `motion="liquid"` (pour in, one slow drift, same-colour dots merge like drops, pointer parts them; paused off screen and in a hidden tab) or `"still"`; reduced motion is always still |
 | `DotHistogram` | `components/ui/dot-charts.tsx` | Counts over a log scale as stacks of dots, one dot ≈ N items (`perDot` or picked from `maxStack`), with named `marks`; bins from `logBins()`; `motion="liquid"` pours the dots in |
 
@@ -202,6 +214,7 @@ Charts that say one thing clearly and keep the exact numbers a click away. Every
 | `VesselFill`, `VesselShelf` | `components/ui/charts/vessel-fill.tsx` | A measuring glass filled in layers to a share, a dashed mark for "what if", leader labels; the liquid rises and settles once. A shelf of small glasses for single shares (levels under 2 px drawn at 2 px, and it says so) |
 | `SoftTreemap` | `components/ui/charts/soft-treemap.tsx` | Squarified, soft corners, optional groups with an emphasised one, hatched rooms for the unknown; small rooms named in the legend |
 | `FlowRiver` | `components/ui/charts/flow-river.tsx` | A tree (`ChartNode`) as a river from the whole to its kinds, drawn in left to right; hover or focus a kind to light its whole path |
+| `DumbbellChart` | `components/ui/charts/dumbbell.tsx` | Value against target per row: a ring for the target, a dot of light for the value, the line between them is the gap; numbers at the end of each row. Both marks slide out from zero on first view |
 | `RingClock` | `components/ui/charts/ring-clock.tsx` | The same tree as concentric rings that sweep in like a clock hand; "Open up the small slices" magnifies chosen leaves and says the arcs are no longer to scale |
 | `FlockShare` | `components/ui/charts/flock-share.tsx` | A count as a flock (canvas): one mark per N items flies in and lines up in rows by group. `glyph`: `"bird"` (default), `"dot"` or your own draw function |
 | `LogSteps` | `components/ui/charts/log-steps.tsx` | Ordered steps on a log scale as a staircase, with ×/÷ ratios on the risers and the values that sit off the scale listed beside it |
@@ -231,8 +244,10 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 
 | Component | Path | Variants |
 |---|---|---|
-| `StatusSignal` | `components/ui/status-signal.tsx` | dot, inline, pill, cell, glass |
-| `GlassTag` | `components/ui/glass-tag.tsx` | tone: light, dark |
+| `StatusSignal` | `components/ui/status-signal.tsx` | dot, inline, cell (a light dot and the word), pill and glass (a light capsule); `pulse` adds the live wave |
+| `StatusDot` | `components/ui/status-signal.tsx` | `variant`: edge (default, a light on the row's left edge; `dashed` for drafts), light (a dot of light) |
+| `LiveIndicator` | `components/ui/live-indicator.tsx` | `variant`: wave (default), heartbeat (`values`, `unit`, `caption`), ago (`updatedAt`, `detail`); `live={false}` shows Paused |
+| `GlassTag` | `components/ui/glass-tag.tsx` | A theme-matching frosted tag; `tone` is accepted for compatibility and ignored |
 
 ### Navigation & menus
 
@@ -263,8 +278,9 @@ Entrances are CSS in `globals.css` ("Charts"): `data-chart-motion="hidden" | "sh
 
 | Component | Path | Notes |
 |---|---|---|
-| `StateBlock` | `components/ui/state-block.tsx` | Catalog gallery tile for showroom state demos (icon, title, message) |
-| `EmptyState` | `components/ui/empty-state.tsx` | Drop-in empty / error / loading placeholder for content regions (dashed well, per-variant icon, optional action) |
+| `StatePanel` | `components/ui/state-panel.tsx` | Empty, loading or error. Default `look="panel"`: a frosted panel, a dot of light for the state, and while loading a slow line of light instead of a spinner. `look="skeleton"`: the shape of the content breathes while loading and fades back for a message. `look="dots"`: eight dots drift, gather into a turning ring while loading and scatter with one red on an error (loop only on screen; still under reduced motion) |
+| `StateBlock` | `components/ui/state-block.tsx` | A `StatePanel` tile with a corner slot; `color` is the state's light, a string `action` becomes a small button |
+| `EmptyState` | `components/ui/empty-state.tsx` | Drop-in empty / error / loading placeholder for content regions (`variant` is the state, `look` the style; see `StatePanel`) |
 
 ### Utilities (`src/lib`)
 

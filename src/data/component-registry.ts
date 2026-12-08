@@ -135,13 +135,13 @@ export const componentRegistry = [
     section: "Charts",
   },
   {
-    aliases: ["bar chart", "grouped bars", "matrix"],
+    aliases: ["bar chart", "dumbbell", "planned versus live", "gap"],
     color: "var(--ds-teal-700)",
-    description: "Planned versus live grouped bar chart.",
+    description: "Dumbbell chart: a ring for the plan, a dot of light for what is live, the gap between them.",
     anchor: "chart-03-bar-matrix",
     sectionId: "graphs",
     id: "CHART-03",
-    name: "Bar Matrix Chart",
+    name: "Dumbbell Chart",
     section: "Charts",
   },
   {
@@ -165,9 +165,9 @@ export const componentRegistry = [
     section: "Charts",
   },
   {
-    aliases: ["confusion", "matrix", "heatmap"],
+    aliases: ["confusion", "matrix", "heatmap", "bubbles"],
     color: "var(--ds-amber-700)",
-    description: "Classification confusion matrix heatmap.",
+    description: "Confusion matrix: dots sized by share of the row, red light only on mistakes; ink heat and bubble variants.",
     anchor: "chart-06-confusion-matrix",
     sectionId: "graphs",
     id: "CHART-06",

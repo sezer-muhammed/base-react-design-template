@@ -1,0 +1,196 @@
+/* Confusion matrix: three looks of one table. Text stays neutral; the only colour is red light on mistakes. */
+.root {
+  --ink: var(--ds-gray-1000);
+  --page: var(--ds-background-100);
+  --err: var(--ds-red-700);
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.table {
+  width: calc(100% + 8px);
+  margin: -4px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+}
+
+.table th {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ds-gray-900);
+}
+
+.table thead th {
+  padding-bottom: 2px;
+  text-align: center;
+}
+
+.table tbody th {
+  width: 56px;
+  text-align: left;
+}
+
+.corner {
+  width: 56px;
+}
+
+.table td {
+  height: 48px;
+  padding: 0;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.n {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.s {
+  display: block;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cap {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ds-gray-900);
+}
+
+/* B: proportional dot. A neutral cell; a dot grows with the share of the row; red light only on mistakes. */
+.dotCell {
+  box-shadow: inset 0 0 0 1px var(--ds-gray-alpha-300);
+}
+
+.dotIn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.dot {
+  flex: none;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+.dot[data-err] {
+  background: var(--err);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--err) calc(var(--glow-alpha) * 100%), transparent);
+}
+
+.dotIn .n {
+  font-size: 13px;
+}
+
+/* C: bubbles. No boxes; hover, focus or a tap reads the cell as a sentence. */
+.grid {
+  display: grid;
+  grid-template-columns: 56px repeat(var(--cols), minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+}
+
+.grid > span {
+  font-size: 12px;
+  color: var(--ds-gray-900);
+}
+
+.grid > .col {
+  text-align: center;
+}
+
+.bubble {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ds-gray-900);
+  font: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bubble:focus-visible {
+  box-shadow: var(--ds-focus-ring);
+}
+
+.bubble:hover,
+.bubble[aria-pressed="true"] {
+  background: var(--ds-gray-alpha-100);
+  color: var(--ink);
+}
+
+.bubble i {
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.bubble[data-err] i {
+  background: color-mix(in srgb, var(--err) 75%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--err) calc(var(--glow-alpha) * 100%), transparent);
+}
+
+.bubble span {
+  font-size: 11.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.read {
+  min-height: 2.8em;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--ds-gray-900);
+}
+
+/* A: ink heat. No hue at all: the darker the cell, the bigger its share of the row; the right calls are ringed. */
+.inkCell {
+  background: color-mix(in srgb, var(--ink) calc(var(--k) * 100%), transparent);
+}
+
+.inkCell[data-dark],
+.inkCell[data-dark] .s {
+  color: var(--page);
+}
+
+.inkCell[data-diag] {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1.5px;
+}
+
+/* Entrance, once on first view: dots and bubbles scale in, one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .dot,
+  .bubble i {
+    transition: transform 1.1s var(--spring) var(--d, 0ms), box-shadow 0.3s ease;
+  }
+
+  .root[data-seen="false"] .dot,
+  .root[data-seen="false"] .bubble i {
+    transform: scale(0);
+  }
+}

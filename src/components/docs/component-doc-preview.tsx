@@ -45,7 +45,7 @@ const tableColumns: RecordTableColumn<PreviewRecord>[] = [
     render: (row) => (
       <span>
         <span className="block font-medium">{row.name}</span>
-        <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">{row.id}</span>
+        <span className="text-[12px] text-[var(--ds-gray-900)]">{row.id}</span>
       </span>
     ),
   },
@@ -130,7 +130,7 @@ export function ComponentDocPreview({ kind }: { kind: ComponentPreviewKind }) {
         <div className="grid gap-3 md:grid-cols-3">
           {(["flat", "raised", "sunken"] as const).map((tone) => (
             <Surface className="p-4" key={tone} tone={tone}>
-              <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">{tone}</p>
+              <p className="text-[12px] text-[var(--ds-gray-900)]">{tone}</p>
               <p className="mt-2 text-[13px] leading-5">Structural regions stay calm and legible.</p>
             </Surface>
           ))}
@@ -181,7 +181,7 @@ export function ComponentDocPreview({ kind }: { kind: ComponentPreviewKind }) {
       return (
         <div className="max-w-md">
           <RecordCard action={<Badge tone="green">ready</Badge>} componentId="DOC-RECORD" description="A responsive record representation for a workflow item." eyebrow={<StatusSignal color="var(--ds-blue-700)" variant="inline">Workflow</StatusSignal>} title="Inbound webhook">
-            <div className="grid grid-cols-2 gap-2"><div className="rounded-[7px] bg-[var(--ds-background-200)] p-2.5"><span className="block font-mono text-[10px] uppercase text-[var(--ds-gray-700)]">Owner</span><span className="mt-1 block text-[13px]">Platform</span></div><div className="rounded-[7px] bg-[var(--ds-background-200)] p-2.5"><span className="block font-mono text-[10px] uppercase text-[var(--ds-gray-700)]">Progress</span><span className="mt-1 block text-[13px]">78%</span></div></div>
+            <div className="grid grid-cols-2 gap-2"><div className="rounded-[7px] bg-[var(--ds-background-200)] p-2.5"><span className="block text-[12px] text-[var(--ds-gray-900)]">Owner</span><span className="mt-1 block text-[13px]">Platform</span></div><div className="rounded-[7px] bg-[var(--ds-background-200)] p-2.5"><span className="block text-[12px] text-[var(--ds-gray-900)]">Progress</span><span className="mt-1 block text-[13px]">78%</span></div></div>
           </RecordCard>
         </div>
       );

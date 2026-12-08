@@ -1,19 +1,21 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { ProgressCell } from "@/components/ui/progress-cell";
-import { StatusSignal } from "@/components/ui/status-signal";
-import { cn } from "@/lib/cn";
+import { StatePanel, type StateLook } from "@/components/ui/state-panel";
 
+/**
+ * A state tile (empty, loading, error) built on StatePanel. `color` is the state's light; `loading` swaps the
+ * action for the sliding light line. A string `action` becomes a small secondary button; pass an element
+ * (a Button or ButtonLink) to wire it yourself. `children` sit in the top-right corner.
+ */
 export function StateBlock({
   action,
   children,
   color,
   componentId,
   description,
-  icon: Icon,
   loading = false,
+  look,
   title,
 }: {
   action?: ReactNode;
@@ -21,37 +23,34 @@ export function StateBlock({
   color: string;
   componentId: string;
   description: string;
-  icon: LucideIcon;
+  /** Accepted for older call sites; the dot of light now carries the state, so no icon is drawn. */
+  icon?: LucideIcon;
   loading?: boolean;
+  look?: StateLook;
   title: string;
 }) {
+  const button =
+    action == null || loading ? null : typeof action === "string" ? (
+      <Button size="sm" type="button" variant="secondary">
+        {action}
+      </Button>
+    ) : (
+      action
+    );
+
   return (
-    <Card data-component-id={componentId} depth="base" id={componentId.toLowerCase()}>
-      <div className="flex items-start justify-between gap-3">
-        {children}
-        <StatusSignal color={color} variant="pill">
-          {action ?? "state"}
-        </StatusSignal>
-      </div>
-      <div className="mt-5 grid h-11 w-11 place-items-center rounded-[8px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)]">
-        <Icon
-          aria-hidden="true"
-          className={cn("h-5 w-5 text-[var(--ds-gray-800)]", loading && "animate-spin")}
-        />
-      </div>
-      <CardTitle className="mt-4">{title}</CardTitle>
-      <CardDescription>{description}</CardDescription>
-      {loading ? (
-        <div className="mt-4 grid gap-2">
-          <ProgressCell color="var(--ds-gray-alpha-600)" value={78} />
-          <ProgressCell color="var(--ds-gray-alpha-500)" value={96} />
-          <ProgressCell color="var(--ds-gray-alpha-500)" value={54} />
-        </div>
-      ) : (
-        <Button className="mt-4" size="sm" type="button" variant="secondary">
-          {action}
-        </Button>
-      )}
-    </Card>
+    <div className="h-full" data-component-id={componentId} id={componentId.toLowerCase()}>
+      <StatePanel
+        action={button}
+        body={description}
+        className="h-full"
+        color={color === "var(--ds-gray-1000)" ? undefined : color}
+        corner={children}
+        look={look}
+        minHeight={220}
+        state={loading ? "loading" : color === "var(--ds-red-700)" ? "error" : "empty"}
+        title={title}
+      />
+    </div>
   );
 }

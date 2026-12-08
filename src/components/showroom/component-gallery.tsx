@@ -40,6 +40,7 @@ import { InteractiveSingleBarChart, chartPalette } from "@/components/ui/interac
 import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/cn";
 import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
 
 const graphData = [
   { color: chartPalette.blue, label: "Vision", value: 72 },
@@ -251,16 +252,6 @@ function ShowroomBand({
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}
 
 function MiniAppShell() {
   return (
@@ -282,7 +273,7 @@ function MiniAppShell() {
       </div>
       <div className="grid min-h-[240px] grid-cols-[160px_1fr]">
         <aside className="border-r border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] p-3">
-          <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+          <p className="text-[12px] text-[var(--ds-gray-900)]">
             Sidebar
           </p>
           <div className="mt-3 space-y-1">
@@ -297,7 +288,7 @@ function MiniAppShell() {
           </div>
         </aside>
         <section className="p-4">
-          <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+          <p className="text-[12px] text-[var(--ds-gray-900)]">
             PageHeader
           </p>
           <h3 className="mt-1 text-[20px] font-semibold">Operations dashboard</h3>
@@ -336,7 +327,7 @@ function PageHeaderExample() {
           </div>
         }
       >
-        <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+        <p className="text-[12px] text-[var(--ds-gray-900)]">
           PageHeader
         </p>
         <CardTitle className="mt-2">Compact but descriptive</CardTitle>
@@ -356,7 +347,7 @@ function FooterExample() {
           <ComponentIdBadge id="APP-03" />
           Footer
         </span>
-        <span className="font-mono text-[var(--ds-gray-700)]">
+        <span className="text-[var(--ds-gray-900)]">
           © 2025 · Terms · Privacy
         </span>
       </div>
@@ -624,7 +615,7 @@ function RangePickerCard() {
         <Calendar mode="range" onRangeChange={setRange} range={range} />
       </div>
       <CardFooter>
-        <p className="font-mono text-[12px] text-[var(--ds-gray-700)]">{label}</p>
+        <p className="text-[12px] text-[var(--ds-gray-900)]">{label}</p>
       </CardFooter>
     </Card>
   );
@@ -721,7 +712,7 @@ function StatsGrid() {
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+              <p className="text-[12px] text-[var(--ds-gray-900)]">
                 {label}
               </p>
               <p className="mt-2 text-[28px] font-semibold leading-8">{value}</p>

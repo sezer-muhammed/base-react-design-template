@@ -1,0 +1,155 @@
+/* Dumbbell chart: per row a ring for the target, a dot of light for the value, the gap drawn between them. */
+.rows {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row,
+.axis {
+  display: grid;
+  grid-template-columns: var(--name-w, 48px) minmax(0, 1fr) var(--num-w, 52px);
+  align-items: center;
+  gap: 10px;
+}
+
+.row {
+  height: 22px;
+  font-size: 12.5px;
+}
+
+.name {
+  color: var(--ds-gray-900);
+  white-space: nowrap;
+}
+
+.name a {
+  color: var(--ds-gray-1000);
+  text-decoration: underline;
+  text-decoration-color: var(--ds-gray-alpha-500);
+  text-underline-offset: 3px;
+}
+
+.num {
+  color: var(--ds-gray-900);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.num b {
+  color: var(--ds-gray-1000);
+  font-weight: 500;
+}
+
+.track {
+  position: relative;
+  height: 100%;
+}
+
+.track::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: var(--ds-gray-alpha-300);
+  content: "";
+}
+
+.gap {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: calc(var(--lo) * 100%);
+  width: calc((var(--hi) - var(--lo)) * 100%);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ds-gray-alpha-600);
+  transform-origin: left center;
+}
+
+.target,
+.value {
+  position: absolute;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+}
+
+.target {
+  left: calc(var(--t) * 100%);
+  background: var(--ds-background-100);
+  box-shadow: inset 0 0 0 1.5px var(--ds-gray-1000);
+}
+
+.value {
+  left: calc(var(--v) * 100%);
+  background: var(--c);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--c) 22%, transparent),
+    0 0 10px color-mix(in srgb, var(--c) calc(var(--glow-alpha) * 100%), transparent);
+}
+
+.axis {
+  margin-top: 4px;
+}
+
+.ticks {
+  position: relative;
+  height: 14px;
+}
+
+.ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: var(--ds-gray-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--ds-gray-900);
+  list-style: none;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ring {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--ds-gray-1000);
+}
+
+/* Entrance, once: both marks slide out from zero along their row, then the gap draws between them. */
+@media (prefers-reduced-motion: no-preference) {
+  .target,
+  .value {
+    transition: left 1.2s var(--spring) var(--d, 0ms);
+  }
+
+  .gap {
+    transition: transform 1s var(--spring) calc(var(--d, 0ms) + 250ms);
+  }
+
+  [data-chart-motion="hidden"] .target,
+  [data-chart-motion="hidden"] .value {
+    left: 0;
+  }
+
+  [data-chart-motion="hidden"] .gap {
+    transform: scaleX(0);
+  }
+}

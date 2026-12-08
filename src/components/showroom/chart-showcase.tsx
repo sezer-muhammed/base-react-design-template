@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Activity, Layers3 } from "lucide-react";
 import {
   Cell,
@@ -16,16 +16,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Gauge } from "@/components/ui/gauge";
+import { DumbbellChart } from "@/components/ui/charts/dumbbell";
+import { useOnScreen, useReducedMotion } from "@/components/ui/charts/chart-kit";
 import { Surface } from "@/components/ui/surface";
 import { StatusSignal } from "@/components/ui/status-signal";
 import {
   InteractiveConfusionMatrix,
-  InteractiveGroupedBarChart,
   InteractiveLineChart,
   InteractiveScatterChart,
   chartPalette,
 } from "@/components/ui/interactive-charts";
 import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
 
 type SignalKey = "inbound" | "queued" | "resolved";
 
@@ -184,7 +186,7 @@ export function ChartShowcase() {
             {signalRangeOptions.map((option) => (
               <button
                 aria-pressed={signalRange === option.value}
-                className={`h-7 rounded-[5px] px-2.5 font-mono text-[11px] font-medium transition ${
+                className={`h-7 rounded-[5px] px-2.5 text-[12px] font-medium transition ${
                   signalRange === option.value
                     ? "bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)]"
                     : "text-[var(--ds-gray-700)] hover:bg-[var(--ds-gray-100)] hover:text-[var(--ds-gray-1000)]"
@@ -204,7 +206,7 @@ export function ChartShowcase() {
               return (
                 <button
                   aria-pressed={isActive}
-                  className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2 font-mono text-[11px] transition ${
+                  className={`inline-flex h-7 items-center gap-1.5 rounded-[6px] border px-2 text-[12px] transition ${
                     isActive
                       ? "border-[var(--ds-gray-alpha-500)] bg-[var(--ds-background-100)] text-[var(--ds-gray-1000)]"
                       : "border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] text-[var(--ds-gray-600)] opacity-70"
@@ -283,25 +285,15 @@ export function ChartShowcase() {
             </div>
             <h3 className="mt-4 text-[18px] font-semibold">Bar graph direction</h3>
             <p className="mt-1 max-w-md text-[13px] leading-5 text-[var(--ds-gray-900)]">
-              Bars should feel like measured instrumentation, not black blocks.
-              Use neutral rails, one primary signal, and a softer comparison series.
+              A dumbbell instead of two bars: the ring is the plan, the dot of light is what is live, and the
+              line between them is the gap. One glance says which row is furthest from plan.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <SignalPill color={chartPalette.green}>live</SignalPill>
-              <SignalPill color={chartPalette.blue}>planned</SignalPill>
-              <SignalPill color={chartPalette.green}>interactive</SignalPill>
-            </div>
           </div>
-          <div className="h-[240px] min-w-0 overflow-hidden">
-            <InteractiveGroupedBarChart
-              ariaLabel="Planned versus live bar chart"
-              data={barData}
-              height={240}
-              maxValue={38}
-              series={[
-                { color: chartPalette.blue, key: "planned", label: "Planned" },
-                { color: chartPalette.green, key: "live", label: "Live" },
-              ]}
+          <div className="min-w-0">
+            <DumbbellChart
+              items={barData.map((d) => ({ label: d.label, target: d.planned, value: d.live }))}
+              label="Live versus planned requests, in thousands"
+              note="Thousands of requests a day, live against planned."
             />
           </div>
         </div>
@@ -321,14 +313,31 @@ export function ChartShowcase() {
             </>
           }
           label="Radial"
-          summary="A neutral 270° gauge for single-number health; color stays a signal, not a fill."
+          summary="Ring clocks: each value is a ring swept from twelve o'clock, colour only as light on the ring. The thin arc is the quieter variant for one number."
           title="Capacity gauges"
         />
-        <div className="flex flex-wrap items-center justify-around gap-6 p-5">
-          <Gauge label="CPU" unit="%" value={68} />
-          <Gauge color="var(--ds-amber-700)" label="Memory" unit="%" value={82} />
-          <Gauge color="var(--ds-green-700)" label="Uptime" unit="%" value={99} />
-          <Gauge color="var(--ds-red-700)" label="Error budget" unit="%" value={23} />
+        <div className="grid gap-6 p-5 md:grid-cols-2 xl:grid-cols-3">
+          <GaugeDemo caption="Ring clock, the default. Two values, one inside the other.">
+            <Gauge
+              label="CPU and readiness"
+              rings={[
+                { color: "var(--ds-teal-700)", label: "CPU", value: 68 },
+                { color: "var(--ds-green-700)", label: "Readiness", value: 86 },
+              ]}
+            />
+          </GaugeDemo>
+          <GaugeDemo caption="Ring clock with one value: the number sits in the middle.">
+            <div className="flex flex-wrap justify-center gap-6">
+              <Gauge color="var(--ds-amber-700)" label="Memory" value={82} />
+              <Gauge color="var(--ds-red-700)" label="Error budget" value={23} />
+            </div>
+          </GaugeDemo>
+          <GaugeDemo caption={'Thin arc, variant="arc": a glowing cap at the value and a state word.'}>
+            <div className="flex flex-wrap justify-center gap-8">
+              <LiveArcGauge />
+              <Gauge color="var(--ds-green-700)" label="Readiness" value={86} variant="arc" word="Ready" />
+            </div>
+          </GaugeDemo>
         </div>
       </Surface>
 
@@ -377,18 +386,67 @@ export function ChartShowcase() {
               </>
             }
             label="Classification"
-            summary="Confusion matrix heatmap using the MRI analysis grid pattern for dense class comparison."
+            summary="Dots that grow with each cell's share of its row; red light only on the mistakes. Ink heat and bubbles are the variants."
             title="Confusion matrix"
           />
-          <div className="overflow-x-auto px-4 pb-5 pt-3 sm:p-6">
+          <div className="grid gap-6 px-4 pb-5 pt-3 sm:p-6">
             <InteractiveConfusionMatrix
               ariaLabel="Classification confusion matrix"
               labels={confusionLabels}
               matrix={confusionMatrix}
             />
+            <div className="grid gap-6 border-t border-[var(--ds-gray-alpha-300)] pt-5 sm:grid-cols-2">
+              <div className="min-w-0">
+                <p className="mb-2 text-[12px] text-[var(--ds-gray-900)]">Ink heat, variant=&quot;ink&quot;</p>
+                <InteractiveConfusionMatrix
+                  ariaLabel="Confusion matrix as ink heat"
+                  labels={confusionLabels}
+                  matrix={confusionMatrix}
+                  variant="ink"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="mb-2 text-[12px] text-[var(--ds-gray-900)]">Bubbles, variant=&quot;bubble&quot;</p>
+                <InteractiveConfusionMatrix
+                  ariaLabel="Confusion matrix as bubbles"
+                  labels={confusionLabels}
+                  matrix={confusionMatrix}
+                  variant="bubble"
+                />
+              </div>
+            </div>
           </div>
         </Surface>
       </div>
+    </div>
+  );
+}
+
+function GaugeDemo({ caption, children }: { caption: string; children: ReactNode }) {
+  return (
+    <figure className="m-0 grid content-start justify-items-center gap-3">
+      {children}
+      <figcaption className="text-center text-[12px] text-[var(--ds-gray-900)]">{caption}</figcaption>
+    </figure>
+  );
+}
+
+const cpuSeries = [68, 71, 66, 73, 69, 64];
+
+/** The arc follows a moving value: CPU load changes every few seconds while the gauge is on screen. */
+function LiveArcGauge() {
+  const ref = useRef<HTMLDivElement>(null);
+  const onScreen = useOnScreen(ref);
+  const reduced = useReducedMotion();
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (!onScreen || reduced) return;
+    const id = window.setInterval(() => setK((i) => (i + 1) % cpuSeries.length), 2600);
+    return () => window.clearInterval(id);
+  }, [onScreen, reduced]);
+  return (
+    <div ref={ref}>
+      <Gauge color="var(--ds-teal-700)" label="CPU" value={cpuSeries[k]} variant="arc" word="Normal" />
     </div>
   );
 }
@@ -456,7 +514,7 @@ function DonutChartCard() {
                 <StatusDot color={item.color} />
                 <span className="truncate">{item.label}</span>
               </span>
-              <span className="text-right font-mono text-[12px] text-[var(--ds-gray-900)]">
+              <span className="text-right text-[12px] text-[var(--ds-gray-900)]">
                 {Math.round((item.value / total) * 100)}%
               </span>
             </div>
@@ -488,7 +546,7 @@ function DonutTooltip({
 
   return (
     <div className="rounded-[6px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] p-2 text-[11px] shadow-sm">
-      <p className="font-mono text-[var(--ds-gray-700)]">{item.label}</p>
+      <p className="text-[var(--ds-gray-900)]">{item.label}</p>
       <p className="mt-1">
         Share: <strong>{Math.round((item.value / total) * 100)}%</strong>
       </p>
@@ -525,7 +583,7 @@ function ChartDecisionCard() {
             className="grid grid-cols-[86px_minmax(0,1fr)] gap-3 rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] p-2.5"
             key={label}
           >
-            <span className="flex items-center gap-2 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+            <span className="flex items-center gap-2 text-[12px] text-[var(--ds-gray-900)]">
               <StatusDot color={color} />
               {label}
             </span>
@@ -542,16 +600,6 @@ function ChartDecisionCard() {
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}
 
 function SignalPill({
   children,

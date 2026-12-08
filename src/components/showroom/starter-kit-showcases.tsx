@@ -33,6 +33,8 @@ import { StatusSignal } from "@/components/ui/status-signal";
 import { ToggleCell } from "@/components/ui/toggle-cell";
 import { cn } from "@/lib/cn";
 import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
+import { DetailList } from "@/components/ui/detail-list";
 
 const MONTHS_SHORT = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -104,7 +106,7 @@ const workflowColumns: RecordTableColumn<(typeof workflowRows)[number]>[] = [
     render: (row) => (
       <span className="min-w-0">
         <span className="block truncate font-semibold">{row.name}</span>
-        <span className="mt-0.5 block font-mono text-[11px] text-[var(--ds-gray-700)]">
+        <span className="mt-0.5 block text-[12px] text-[var(--ds-gray-900)]">
           {row.id}
         </span>
       </span>
@@ -249,23 +251,14 @@ export function FormsShowcase() {
               Keep validation close to the form without turning the page into a warning surface.
             </CardDescription>
           </CardHeader>
-          <div className="grid gap-2">
-            {[
-              ["Name", "Ready", "var(--ds-green-700)"],
-              ["Source URL", "Needs review", "var(--ds-amber-700)"],
-              ["Schedule", "Ready", "var(--ds-green-700)"],
-            ].map(([label, state, color]) => (
-              <div
-                className="flex items-center justify-between rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2"
-                key={label}
-              >
-                <span className="text-[13px] font-medium">{label}</span>
-                <StatusSignal color={color} variant="pill">
-                  {state}
-                </StatusSignal>
-              </div>
-            ))}
-          </div>
+          <DetailList
+            items={[
+              { color: "var(--ds-green-700)", label: "Name", value: "Ready" },
+              { color: "var(--ds-amber-700)", label: "Source URL", value: "Needs review" },
+              { color: "var(--ds-green-700)", label: "Schedule", value: "Ready" },
+            ]}
+            variant="ruled"
+          />
         </Card>
 
         <Card data-component-id="FORM-03" id="form-03-daterange">
@@ -277,7 +270,7 @@ export function FormsShowcase() {
             <Calendar mode="range" onRangeChange={setRange} range={range} />
           </div>
           <CardFooter>
-            <p className="font-mono text-[12px] text-[var(--ds-gray-700)]">{rangeLabel}</p>
+            <p className="text-[12px] text-[var(--ds-gray-900)]">{rangeLabel}</p>
           </CardFooter>
         </Card>
       </div>
@@ -402,26 +395,20 @@ export function WorkflowShowcase() {
             Detail panel content can become drawer content without changing the table.
           </CardDescription>
         </CardHeader>
-        <div className="grid gap-2">
-          {[
-            ["Owner", selected.owner],
-            ["Status", selected.status],
-            ["Risk", selected.risk],
-            ["Trigger", selected.trigger],
-            ["Schedule", selected.schedule],
-            ["Last run", selected.lastRun],
-            ["Next run", selected.nextRun],
-            ["Retries", selected.retries],
-            ["Region", selected.region],
-          ].map(([label, value]) => (
-            <div
-              className="flex items-center justify-between gap-3 rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2"
-              key={label}
-            >
-              <span className="text-[12px] text-[var(--ds-gray-700)]">{label}</span>
-              <span className="truncate font-mono text-[12px]">{value}</span>
-            </div>
-          ))}
+        <div className="grid gap-3">
+          <DetailList
+            items={[
+              { label: "Owner", value: selected.owner },
+              { label: "Status", value: selected.status },
+              { label: "Risk", value: selected.risk },
+              { label: "Trigger", value: selected.trigger },
+              { label: "Schedule", value: selected.schedule },
+              { label: "Last run", value: selected.lastRun },
+              { label: "Next run", value: selected.nextRun },
+              { label: "Retries", value: selected.retries },
+              { label: "Region", value: selected.region },
+            ]}
+          />
           <div className="mt-1">
             <p className="mb-1 text-[12px] text-[var(--ds-gray-700)]">Completion</p>
             <ProgressCell color="var(--ds-gray-1000)" showValue value={selected.progress} />
@@ -483,7 +470,7 @@ export function ThemeConfigShowcase() {
               key={label}
             >
               <StatusSignal color={color} variant="dot" />
-              <p className="mt-3 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+              <p className="mt-3 text-[12px] text-[var(--ds-gray-900)]">
                 {label}
               </p>
               <p className="mt-1 text-[18px] font-semibold">{value}</p>
@@ -542,16 +529,6 @@ export function UsageDocsShowcase() {
   );
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}
 
 function DocColumn({
   color,

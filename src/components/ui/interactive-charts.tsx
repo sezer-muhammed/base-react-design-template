@@ -17,6 +17,9 @@ import {
   YAxis,
 } from "recharts";
 
+// The confusion matrix moved to its own file (no Recharts); this keeps the old import path working.
+export { InteractiveConfusionMatrix, type ConfusionMatrixVariant } from "./confusion-matrix";
+
 export const chartPalette = {
   amber: "var(--ds-amber-700)",
   blue: "var(--ds-blue-700)",
@@ -51,17 +54,6 @@ type SingleBarDatum = {
   value: number;
 };
 
-type MatrixCellDatum = {
-  actualIndex: number;
-  actualLabel: string;
-  distance: number;
-  fill: string;
-  percent: string;
-  predIndex: number;
-  predLabel: string;
-  value: number;
-};
-
 type ChartMargin = {
   bottom: number;
   left: number;
@@ -78,7 +70,7 @@ type ChartTooltipProps = {
     color?: string;
     dataKey?: string | number;
     name?: string | number;
-    payload?: MatrixCellDatum | ScatterDatum;
+    payload?: ScatterDatum;
     value?: string | number;
   }>;
   valueFormatter?: ValueFormatter;
@@ -88,12 +80,6 @@ type ScatterPointProps = {
   cx?: number;
   cy?: number;
   payload?: ScatterDatum;
-};
-
-type MatrixCellProps = {
-  cx?: number;
-  cy?: number;
-  payload?: MatrixCellDatum;
 };
 
 const axisStyle = {
@@ -107,13 +93,6 @@ const defaultChartMargin: ChartMargin = {
   left: 0,
   right: 8,
   top: 8,
-};
-
-const matrixMargin: ChartMargin = {
-  bottom: 46,
-  left: 20,
-  right: 24,
-  top: 42,
 };
 
 const defaultValueFormatter: ValueFormatter = (value) =>
@@ -445,98 +424,6 @@ export function InteractiveScatterChart({
   );
 }
 
-export function InteractiveConfusionMatrix({
-  ariaLabel = "Confusion matrix",
-  height = 360,
-  labels,
-  matrix,
-}: {
-  ariaLabel?: string;
-  height?: number;
-  labels: string[];
-  matrix: number[][];
-}) {
-  const total = matrix.flat().reduce((sum, value) => sum + value, 0);
-  const size = matrix.length;
-
-  if (!labels.length || !matrix.length || total === 0) {
-    return <ChartEmptyState ariaLabel={ariaLabel} height={height} />;
-  }
-
-  const pct = (value: number) => `${((value / total) * 100).toFixed(1)}%`;
-  const cells = matrix.flatMap((row, actualIndex) =>
-    row.map((value, predIndex) => {
-      const distance = Math.abs(actualIndex - predIndex);
-
-      return {
-        actualIndex,
-        actualLabel: labels[actualIndex],
-        distance,
-        fill: diagonalDistanceColor(distance, size - 1),
-        percent: pct(value),
-        predIndex,
-        predLabel: labels[predIndex],
-        value,
-      };
-    }),
-  );
-
-  return (
-    <ChartFrame ariaLabel={ariaLabel}>
-      <ResponsiveContainer height={height} minWidth={520} width="100%">
-        <ScatterChart accessibilityLayer margin={matrixMargin}>
-          <CartesianGrid stroke="var(--ds-gray-alpha-300)" vertical={false} />
-          <XAxis
-            allowDecimals={false}
-            axisLine={false}
-            dataKey="predIndex"
-            domain={[-0.5, size - 0.5]}
-            interval={0}
-            label={{ value: "Predicted", position: "insideBottom", offset: -22, fontSize: 11 }}
-            name="Predicted"
-            tick={axisStyle}
-            tickFormatter={(value) => labels[Number(value)] ?? ""}
-            tickLine={false}
-            tickMargin={12}
-            ticks={labels.map((_, index) => index)}
-            type="number"
-          />
-          <YAxis
-            allowDecimals={false}
-            axisLine={false}
-            dataKey="actualIndex"
-            domain={[-0.5, size - 0.5]}
-            reversed
-            interval={0}
-            label={{
-              value: "Actual",
-              angle: -90,
-              position: "insideLeft",
-              offset: 10,
-              fontSize: 11,
-            }}
-            name="Actual"
-            tick={axisStyle}
-            tickFormatter={(value) => labels[Number(value)] ?? ""}
-            tickLine={false}
-            tickMargin={10}
-            ticks={labels.map((_, index) => index)}
-            type="number"
-            width={78}
-          />
-          <Tooltip content={<MatrixTooltip />} cursor={{ strokeDasharray: "3 3" }} />
-          <Scatter
-            data={cells}
-            isAnimationActive={false}
-            name="Confusion"
-            shape={(props: MatrixCellProps) => <MatrixCell {...props} />}
-          />
-        </ScatterChart>
-      </ResponsiveContainer>
-    </ChartFrame>
-  );
-}
-
 function ChartTooltip({
   active,
   label,
@@ -603,31 +490,6 @@ function ScatterTooltip({
   );
 }
 
-function MatrixTooltip({ active, payload }: ChartTooltipProps) {
-  const item = payload?.[0]?.payload;
-
-  if (!active || !item || !("actualLabel" in item)) {
-    return null;
-  }
-
-  return (
-    <ChartTip>
-      <p className="text-[var(--ds-gray-700)]">
-        {`Actual ${item.actualLabel} -> Pred ${item.predLabel}`}
-      </p>
-      <p className="mt-1">
-        Count: <strong>{item.value.toLocaleString()}</strong>
-      </p>
-      <p>
-        Share: <strong>{item.percent}</strong>
-      </p>
-      <p>
-        Distance: <strong>{item.distance === 0 ? "OK" : `D${item.distance}`}</strong>
-      </p>
-    </ChartTip>
-  );
-}
-
 function ChartLegend({
   payload,
 }: {
@@ -669,60 +531,6 @@ function ScatterPoint({ cx, cy, payload }: ScatterPointProps) {
       stroke="var(--ds-background-100)"
       strokeWidth={0.75}
     />
-  );
-}
-
-function MatrixCell({ cx, cy, payload }: MatrixCellProps) {
-  if (typeof cx !== "number" || typeof cy !== "number" || !payload) {
-    return <g />;
-  }
-
-  const lightRatio = Math.max(0, Math.min(1, payload.distance / 2));
-  const width = 92;
-  const height = 54;
-
-  return (
-    <g>
-      <rect
-        fill={`color-mix(in srgb, ${payload.fill} ${18 + lightRatio * 22}%, var(--ds-background-100))`}
-        height={height}
-        rx={6}
-        stroke={payload.fill}
-        width={width}
-        x={cx - width / 2}
-        y={cy - height / 2}
-      />
-      <text
-        fill="var(--ds-gray-900)"
-        fontFamily="var(--font-geist-mono), monospace"
-        fontSize="10"
-        textAnchor="middle"
-        x={cx}
-        y={cy - 14}
-      >
-        {payload.distance === 0 ? "OK" : `D${payload.distance}`}
-      </text>
-      <text
-        fill="var(--ds-gray-1000)"
-        fontSize="22"
-        fontWeight="600"
-        textAnchor="middle"
-        x={cx}
-        y={cy + 6}
-      >
-        {payload.value}
-      </text>
-      <text
-        fill="var(--ds-gray-800)"
-        fontFamily="var(--font-geist-mono), monospace"
-        fontSize="10"
-        textAnchor="middle"
-        x={cx}
-        y={cy + 22}
-      >
-        {payload.percent}
-      </text>
-    </g>
   );
 }
 
@@ -769,11 +577,6 @@ function ChartTip({ children }: { children: ReactNode }) {
 
 function scatterErrorColor(error: number) {
   const ratio = Math.max(0, Math.min(1, error / 70));
-  return geistScaleColor(ratio);
-}
-
-function diagonalDistanceColor(distance: number, maxDistance: number) {
-  const ratio = maxDistance > 0 ? Math.max(0, Math.min(1, distance / maxDistance)) : 0;
   return geistScaleColor(ratio);
 }
 

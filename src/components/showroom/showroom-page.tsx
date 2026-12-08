@@ -32,6 +32,8 @@ import { componentDocs } from "@/data/component-docs";
 import { showroomCommandItems } from "@/data/showroom-command-items";
 import { showroomGroups, type ShowroomGroup, type ShowroomSection } from "@/data/showroom-sections";
 import { CatalogLabel, CatalogSectionHeader } from "@/components/catalog/catalog-label";
+import { ComponentIdBadge } from "@/components/catalog/component-id-badge";
+import { DetailList } from "@/components/ui/detail-list";
 
 /**
  * The whole showroom on one long page: a short intro, then every group of sections in the order of
@@ -136,7 +138,7 @@ function MenusShowcase() {
                   className="group grid min-h-14 grid-cols-[64px_minmax(0,1fr)] items-center gap-3 border-b border-r border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] px-3 py-2 transition hover:bg-[var(--ds-gray-100)]"
                   key={area}
                 >
-                  <span className="inline-flex items-center gap-2 font-mono text-[11px] text-[var(--ds-gray-700)]">
+                  <span className="inline-flex items-center gap-2 text-[12px] text-[var(--ds-gray-900)]">
                     <StatusDot color={color} />
                     {String(index + 1).padStart(2, "0")}
                   </span>
@@ -157,15 +159,13 @@ function CardSystem() {
     <div className="space-y-3">
       <div className="stagger catalog-adaptive-grid">
         {cardSamples.map((card) => (
-          <Card depth="lifted" key={card.title} tone="default">
-            <CardHeader>
-              <p className="flex items-center gap-2 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-                <StatusDot color={card.dot} />
-                {card.eyebrow}
-              </p>
-              <CardTitle className="mt-3">{card.title}</CardTitle>
-            </CardHeader>
+          <Card key={card.title} tone={card.tone}>
+            <CardTitle>{card.title}</CardTitle>
             <CardDescription>{card.body}</CardDescription>
+            <p className="mt-2.5 flex items-center gap-2 text-[12px] text-[var(--ds-gray-900)]">
+              <StatusDot color={card.dot} />
+              {card.meta}
+            </p>
           </Card>
         ))}
       </div>
@@ -236,16 +236,6 @@ function formatUsd(amount: number) {
   }).format(amount);
 }
 
-function ComponentIdBadge({ id }: { id: string }) {
-  return (
-    <span
-      className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]"
-      data-component-id={id}
-    >
-      {id}
-    </span>
-  );
-}
 
 function StatusDot({ className, color }: { className?: string; color: string }) {
   return <StatusSignal className={className} color={color} variant="dot" />;
@@ -301,7 +291,7 @@ function FoundationTokenTable() {
         summary="The table language matches the data surfaces below: header, row rhythm, hover, and swatch area."
         title="Foundation color table"
       />
-      <div className="grid border-b border-[var(--ds-gray-alpha-400)] bg-[var(--ds-gray-100)] px-3 py-2 font-mono text-[11px] uppercase text-[var(--ds-gray-700)] md:grid-cols-[160px_minmax(0,1fr)_300px]">
+      <div className="grid border-b border-[var(--ds-gray-alpha-400)] bg-[var(--ds-gray-100)] px-3 py-2 text-[12px] text-[var(--ds-gray-900)] md:grid-cols-[160px_minmax(0,1fr)_300px]">
         <span>Family</span>
         <span className="hidden md:block">Scale</span>
         <span className="hidden md:block pl-1">Use</span>
@@ -380,10 +370,7 @@ function AssetSpecCard() {
               </div>
             }
           >
-            <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-              Flag-heavy data card
-            </p>
-            <CardTitle className="mt-3 text-[26px] leading-8">
+            <CardTitle className="text-[26px] leading-8">
               {assetDemo.identity.name} · {assetDemo.identity.label}
             </CardTitle>
             <CardDescription>
@@ -395,33 +382,26 @@ function AssetSpecCard() {
                 {assetDemo.identity.label}
               </DotLabel>
               <DotLabel color="var(--ds-green-700)">healthy</DotLabel>
-              <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-                Updated 2026.05
-              </span>
+              <span className="text-[12px] text-[var(--ds-gray-900)]">Updated May 2026</span>
             </div>
           </CardHeader>
 
-          <div className="grid gap-2 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3">
             <SpecPill label="Reliability" value={assetDemo.metrics.reliability} />
             <SpecPill label="Latency" value={`${assetDemo.metrics.latencyMs} ms`} />
             <SpecPill label="Events" value={`${assetDemo.metrics.throughput}k`} />
           </div>
 
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2">
             {[
               ["Mode", assetDemo.metrics.transport],
               ["Push", "webhook intake ready"],
               ["Pull", "scheduled sync slot"],
               ["Transport", "HTTP / TCP / UDP adapters"],
             ].map(([label, value]) => (
-              <div
-                className="rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2.5"
-                key={label}
-              >
-                <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-                  {label}
-                </p>
-                <p className="mt-1 text-[13px] font-medium leading-5">{value}</p>
+              <div className="flex flex-col-reverse gap-0.5" key={label}>
+                <p className="text-[12px] text-[var(--ds-gray-900)]">{label}</p>
+                <p className="text-[14px] font-medium leading-5">{value}</p>
               </div>
             ))}
           </div>
@@ -429,12 +409,10 @@ function AssetSpecCard() {
 
         <div className="overflow-hidden rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)]">
           <div className="border-b border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] px-3 py-3">
-            <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-              Runtime budget
-            </p>
-            <p className="mt-2 text-[24px] font-semibold leading-7">
+            <p className="text-[24px] font-semibold leading-7">
               {formatUsd(assetDemo.notes.budget)}
             </p>
+            <p className="text-[12px] text-[var(--ds-gray-900)]">Runtime budget</p>
             <p className="mt-1 text-[12px] leading-5 text-[var(--ds-gray-800)]">
               Monthly placeholder for transport, event volume, and automation cost.
             </p>
@@ -446,7 +424,7 @@ function AssetSpecCard() {
                   <StatusDot color={assetChannelColors[index % assetChannelColors.length]} />
                   {channel.name}
                 </span>
-                <span className="font-mono text-[12px] text-[var(--ds-gray-900)]">
+                <span className="text-[12px] text-[var(--ds-gray-900)] [font-variant-numeric:tabular-nums]">
                   {channel.monthlyVolume.toLocaleString("en-US")}
                 </span>
               </div>
@@ -494,19 +472,14 @@ function AssetWideDataCard() {
             It can summarize channels, adapter readiness, and rollout state in one row family.
           </p>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-1">
-          {assetDemo.channels.map((channel) => (
-            <div
-              className="flex items-center justify-between rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] px-3 py-2.5"
-              key={channel.name}
-            >
-              <span className="text-[13px] font-semibold">{channel.name}</span>
-              <span className="font-mono text-[12px] text-[var(--ds-gray-900)]">
-                {channel.monthlyVolume.toLocaleString("en-US")}
-              </span>
-            </div>
-          ))}
-        </div>
+        <DetailList
+          className="min-w-[220px]"
+          items={assetDemo.channels.map((channel) => ({
+            label: channel.name,
+            value: channel.monthlyVolume.toLocaleString("en-US"),
+          }))}
+          variant="ruled"
+        />
       </div>
     </Card>
   );
@@ -514,9 +487,9 @@ function AssetWideDataCard() {
 
 function SpecPill({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] p-3">
-      <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">{label}</p>
-      <p className="mt-1 text-[15px] font-semibold">{value}</p>
+    <div className="flex flex-col-reverse gap-0.5">
+      <p className="text-[12px] text-[var(--ds-gray-900)]">{label}</p>
+      <p className="text-[20px] font-semibold leading-7 tracking-[-0.01em] [font-variant-numeric:tabular-nums]">{value}</p>
     </div>
   );
 }
@@ -534,10 +507,8 @@ function ImageFrame({
 }) {
   const soft = mode === "soft";
   const frameTitle = soft ? "Soft metadata surface" : title;
-  // Over a dark image the glass needs real white presence to read as frosted glass
-  // (not a transparent tint) — bg-white/55 + the glass-frost blur/refraction/halo.
-  const transparentTagClass =
-    "bg-white/55 border-white/45 text-[var(--ds-gray-1000)] shadow-[0_10px_24px_-18px_rgb(0_0_0_/_0.72)]";
+  // Tags over the picture are the theme-matching frosted tag; the caption panel is frost, because its text sits
+  // over the picture and needs the contrast.
 
   return (
     <Surface
@@ -574,27 +545,27 @@ function ImageFrame({
         <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             <ComponentIdBadge id={componentId} />
-            <GlassTag className={transparentTagClass} tone="dark">{soft ? "soft glass" : "2026-05-24"}</GlassTag>
+            <GlassTag>{soft ? "soft glass" : "2026-05-24"}</GlassTag>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
-            <GlassTag className={transparentTagClass} tone="dark">{assetDemo.identity.name}</GlassTag>
-            <GlassTag className={transparentTagClass} tone="dark">{soft ? assetDemo.identity.version : assetDemo.media.color}</GlassTag>
+            <GlassTag>{assetDemo.identity.name}</GlassTag>
+            <GlassTag>{soft ? assetDemo.identity.version : assetDemo.media.color}</GlassTag>
           </div>
         </div>
         <div className="absolute inset-x-4 bottom-4">
-          <div className="liquid-glass-strong grid gap-3 rounded-[10px] p-4 text-[var(--ds-gray-1000)] sm:grid-cols-[1fr_auto] sm:items-end">
+          <div className="frost grid gap-3 rounded-[12px] border border-[var(--ds-gray-alpha-400)] p-4 text-[var(--ds-gray-1000)] sm:grid-cols-[1fr_auto] sm:items-end">
             <div>
               <div className="mb-3 flex flex-wrap gap-2">
-                <GlassTag className={transparentTagClass} tone="dark">{soft ? "crop-safe" : "full bleed"}</GlassTag>
-                <GlassTag className={transparentTagClass} tone="dark">{soft ? "edge meta" : "vignette"}</GlassTag>
+                <GlassTag>{soft ? "crop-safe" : "full bleed"}</GlassTag>
+                <GlassTag>{soft ? "edge meta" : "vignette"}</GlassTag>
               </div>
               <h3 className="text-[22px] font-semibold leading-7 text-[var(--ds-gray-1000)]">{frameTitle}</h3>
               <p className="mt-2 max-w-md text-[13px] leading-5 text-[var(--ds-gray-900)]">{caption}</p>
             </div>
             <div className="flex flex-wrap gap-2 sm:max-w-[280px] sm:justify-end">
-              <GlassTag className={transparentTagClass} tone="dark">mode: {assetDemo.media.trim}</GlassTag>
-              <GlassTag className={transparentTagClass} tone="dark">scope: {assetDemo.identity.market}</GlassTag>
-              <GlassTag className={transparentTagClass} tone="dark">latency: {assetDemo.metrics.latencyMs}ms</GlassTag>
+              <GlassTag>mode: {assetDemo.media.trim}</GlassTag>
+              <GlassTag>scope: {assetDemo.identity.market}</GlassTag>
+              <GlassTag>latency: {assetDemo.metrics.latencyMs}ms</GlassTag>
             </div>
           </div>
         </div>
@@ -630,7 +601,7 @@ function SystemBlueprint() {
               action={<ComponentIdBadge id={capability.id} />}
               className="mb-3"
             >
-              <p className="flex items-center gap-2 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+              <p className="flex items-center gap-2 text-[12px] text-[var(--ds-gray-900)]">
                 <StatusDot color={capability.color} />
                 {capability.mode}
               </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { StateBlock } from "@/components/ui/state-block";
 
 export default function Error({
@@ -15,9 +16,9 @@ export default function Error({
       <div className="w-full max-w-sm">
         <StateBlock
           action={
-            <button onClick={unstable_retry} type="button">
+            <Button onClick={unstable_retry} size="sm" type="button" variant="secondary">
               Try again
-            </button>
+            </Button>
           }
           color="var(--ds-red-700)"
           componentId="error-state"

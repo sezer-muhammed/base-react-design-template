@@ -111,7 +111,7 @@ const componentColumns: InteractiveColumn<ComponentRow>[] = [
     render: (row) => (
       <div>
         <p className="font-medium">{row.component}</p>
-        <p className="font-mono text-[11px] text-[var(--ds-gray-700)]">{row.id}</p>
+        <p className="text-[12px] text-[var(--ds-gray-900)]">{row.id}</p>
       </div>
     ),
   },
@@ -131,7 +131,7 @@ const componentColumns: InteractiveColumn<ComponentRow>[] = [
   {
     header: "Density",
     key: "density",
-    render: (row) => <span className="font-mono text-[12px]">{row.density}</span>,
+    render: (row) => <span className="text-[12px]">{row.density}</span>,
   },
   { header: "Usage", key: "usage" },
 ];
@@ -143,7 +143,7 @@ const operationColumns: InteractiveColumn<OperationRow>[] = [
     render: (row) => (
       <div>
         <p className="font-medium">{row.module}</p>
-        <p className="font-mono text-[11px] text-[var(--ds-gray-700)]">{row.id}</p>
+        <p className="text-[12px] text-[var(--ds-gray-900)]">{row.id}</p>
       </div>
     ),
   },
@@ -322,7 +322,7 @@ export function NestedHierarchyTable() {
                   )}
                 </button>
               ) : (
-                <span className="grid h-7 w-7 shrink-0 place-items-center font-mono text-[10px] uppercase text-[var(--ds-gray-700)]">
+                <span className="grid h-7 w-7 shrink-0 place-items-center text-[12px] text-[var(--ds-gray-900)]">
                   ep
                 </span>
               )}
@@ -391,7 +391,7 @@ export function NestedHierarchyTable() {
             Collapse
           </FilterButton>
         </div>
-        <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+        <span className="text-[12px] text-[var(--ds-gray-900)]">
           {rows.length} visible nodes
         </span>
       </div>
@@ -491,7 +491,7 @@ function InteractiveTable<T extends { id: string }>({
         placeholder={searchPlaceholder}
         query={query}
       >
-          <span className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+          <span className="text-[12px] text-[var(--ds-gray-900)]">
             {filterLabel}
           </span>
           {filterOptions.map((option) => {
@@ -524,7 +524,7 @@ function InteractiveTable<T extends { id: string }>({
                 return (
                   <th
                     className={cn(
-                      "h-9 px-3 font-mono text-[11px] font-medium uppercase tracking-normal text-[var(--ds-gray-700)]",
+                      "h-9 px-3 text-[12px] font-medium text-[var(--ds-gray-900)]",
                       column.align === "right" && "text-right",
                       column.className,
                     )}
@@ -576,7 +576,7 @@ function InteractiveTable<T extends { id: string }>({
         <span>
           {visibleRows.length} / {rows.length} visible
         </span>
-        <span className="font-mono">
+        <span className="">
           sort: {String(sort.key)} {sort.direction}
         </span>
       </div>
