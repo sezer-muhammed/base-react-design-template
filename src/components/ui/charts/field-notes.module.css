@@ -1,0 +1,84 @@
+/* FieldNotes: hairline ink that draws itself, colour only as light (soft fills, a glow under what matters). */
+
+.ink {
+  fill: none;
+  stroke: var(--ds-gray-1000);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.soft {
+  stroke: var(--ds-gray-alpha-700);
+  stroke-width: 1.1;
+}
+
+.strong {
+  stroke-width: 1.7;
+}
+
+/* A ring or a mark in the colour of what it circles: a line by day, a line of light at night. */
+.lit {
+  stroke: var(--c);
+  stroke-width: 2;
+}
+
+:global([data-theme="dark"]) .lit {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 80%, transparent));
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .lit {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 80%, transparent));
+  }
+}
+
+.pin {
+  fill: var(--ds-gray-1000);
+}
+
+.label {
+  fill: var(--ds-gray-1000);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.value {
+  fill: var(--ds-gray-900);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  fill: var(--ds-gray-900);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.title {
+  fill: var(--ds-gray-1000);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.svg a:hover .label,
+.svg a:focus-visible .label {
+  text-decoration: underline;
+}
+
+.svg a:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Every ink path has pathLength="1", so one dash is the whole stroke: it draws from 1 to 0. */
+  .ink {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--dur, 900ms) cubic-bezier(0.45, 0, 0.25, 1) var(--d, 0ms);
+  }
+
+  :global([data-chart-motion="hidden"]) .ink {
+    stroke-dashoffset: 1;
+  }
+}
