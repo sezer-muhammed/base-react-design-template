@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ArrowDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { SiteShell } from "@/components/layout/site-shell";
@@ -14,11 +13,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
-import { GlassTag } from "@/components/ui/glass-tag";
+import { MediaFrame } from "@/components/ui/media-frame";
 import { RecursiveMenu } from "@/components/ui/recursive-menu";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { Surface } from "@/components/ui/surface";
-import { cn } from "@/lib/cn";
 import { siteConfig } from "@/config/site";
 import { catalogLayoutProfiles } from "@/config/catalog-layout";
 import {
@@ -78,18 +76,25 @@ function sectionContent(id: string): ReactNode {
       return <FoundationTokenTable />;
     case "media":
       return (
-        <div className="catalog-adaptive-grid">
-          <ImageFrame
-            caption="Full visual surface / light glass / edge-safe metadata"
-            componentId="MEDIA-01"
-            mode="soft"
-            title="Calm visual inside the border"
+        <div className="grid items-start gap-x-10 gap-y-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <MediaFrame
+            alt="A silver hatchback passing at speed, the background streaked by motion blur"
+            data-component-id="MEDIA-01"
+            details={`${assetDemo.media.color} · ${assetDemo.media.trim} · 24 May 2026`}
+            id="media-01"
+            imageClassName="object-[54%_50%]"
+            src={assetDemo.media.image}
+            title={`${assetDemo.identity.name} on the coast road`}
           />
-          <ImageFrame
-            caption="Full visual surface / soft overlay / metadata flags"
-            componentId="MEDIA-02"
-            mode="editorial"
-            title="A wider visual area with room to breathe"
+          <MediaFrame
+            alt="A black cat sitting in a round window cut into a white wall, yellow roses climbing beside it"
+            aspectRatio="4 / 5"
+            data-component-id="MEDIA-02"
+            details="Afternoon light · 12 June 2026"
+            id="media-02"
+            sizes="(min-width: 1280px) 420px, 100vw"
+            src={assetDemo.media.image02}
+            title="A window for the cat"
           />
         </div>
       );
@@ -491,86 +496,6 @@ function SpecPill({ label, value }: { label: string; value: string }) {
       <p className="text-[12px] text-[var(--ds-gray-900)]">{label}</p>
       <p className="text-[20px] font-semibold leading-7 tracking-[-0.01em] [font-variant-numeric:tabular-nums]">{value}</p>
     </div>
-  );
-}
-
-function ImageFrame({
-  caption,
-  componentId,
-  mode,
-  title,
-}: {
-  caption: string;
-  componentId: string;
-  mode: "soft" | "editorial";
-  title: string;
-}) {
-  const soft = mode === "soft";
-  const frameTitle = soft ? "Soft metadata surface" : title;
-  // Tags over the picture are the theme-matching frosted tag; the caption panel is frost, because its text sits
-  // over the picture and needs the contrast.
-
-  return (
-    <Surface
-      className="mx-auto w-full max-w-[920px] overflow-hidden self-start"
-      data-component-id={componentId}
-      id={componentId.toLowerCase()}
-      tone="raised"
-    >
-      <div className={cn("catalog-ratio-guard relative min-h-[420px] bg-[var(--ds-gray-1000)]", soft ? "max-h-[520px]" : "max-h-[540px]")}>
-        <Image
-          alt="Motion asset scene used for visual frame testing"
-          className={cn(
-            "object-cover",
-            soft ? "object-[54%_50%] opacity-95" : "opacity-90",
-          )}
-          fill
-          priority={false}
-          sizes="(min-width: 1280px) 650px, 100vw"
-          src={assetDemo.media.image}
-        />
-        {soft ? (
-          <>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_58%_42%,transparent_34%,rgb(0_0_0_/_0.16)_68%,rgb(0_0_0_/_0.5)_100%)]" />
-            <div className="absolute inset-0 bg-gradient-to-br from-black/36 via-transparent to-black/58" />
-            <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/44 to-transparent" />
-          </>
-        ) : (
-          <>
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,transparent_38%,rgb(0_0_0_/_0.18)_68%,rgb(0_0_0_/_0.56)_100%)]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/58 via-transparent to-black/10" />
-          </>
-        )}
-        {/* One row that wraps, so the two tag groups never overlap on a narrow frame. */}
-        <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
-          <div className="flex flex-wrap gap-2">
-            <ComponentIdBadge id={componentId} />
-            <GlassTag>{soft ? "soft glass" : "2026-05-24"}</GlassTag>
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            <GlassTag>{assetDemo.identity.name}</GlassTag>
-            <GlassTag>{soft ? assetDemo.identity.version : assetDemo.media.color}</GlassTag>
-          </div>
-        </div>
-        <div className="absolute inset-x-4 bottom-4">
-          <div className="frost grid gap-3 rounded-[12px] border border-[var(--ds-gray-alpha-400)] p-4 text-[var(--ds-gray-1000)] sm:grid-cols-[1fr_auto] sm:items-end">
-            <div>
-              <div className="mb-3 flex flex-wrap gap-2">
-                <GlassTag>{soft ? "crop-safe" : "full bleed"}</GlassTag>
-                <GlassTag>{soft ? "edge meta" : "vignette"}</GlassTag>
-              </div>
-              <h3 className="text-[22px] font-semibold leading-7 text-[var(--ds-gray-1000)]">{frameTitle}</h3>
-              <p className="mt-2 max-w-md text-[13px] leading-5 text-[var(--ds-gray-900)]">{caption}</p>
-            </div>
-            <div className="flex flex-wrap gap-2 sm:max-w-[280px] sm:justify-end">
-              <GlassTag>mode: {assetDemo.media.trim}</GlassTag>
-              <GlassTag>scope: {assetDemo.identity.market}</GlassTag>
-              <GlassTag>latency: {assetDemo.metrics.latencyMs}ms</GlassTag>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Surface>
   );
 }
 
