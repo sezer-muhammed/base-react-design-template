@@ -194,7 +194,7 @@ export function ActionShowcase() {
           id="graph-01-signal-bars"
           tone="flat"
         >
-          <div className="grid gap-4 p-4 lg:grid-cols-[1fr_320px]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <ComponentIdBadge id="GRAPH-01" />
