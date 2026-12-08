@@ -5,23 +5,25 @@ import Link from "next/link";
 import { ChevronDown, Menu } from "lucide-react";
 import { RecursiveMenu } from "@/components/ui/recursive-menu";
 import { StatusSignal } from "@/components/ui/status-signal";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { siteConfig } from "@/config/site";
 import { siteNavigationTree } from "@/data/navigation";
 
 export function SiteHeader() {
   return (
-    <header className="depth-surface sticky top-2 z-30 grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[8px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] px-3 xl:hidden">
+    <header className="depth-surface frost frost-bar sticky top-2 z-30 grid min-h-14 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-[8px] border border-[var(--ds-gray-alpha-400)] px-3 xl:hidden">
       <NavigationTreeDropdown compact />
 
       <BrandLink />
 
-      <div className="hidden items-center gap-1 md:flex">
-        <StatusSignal color="var(--ds-green-700)" variant="pill">
-          template
-        </StatusSignal>
+      <div className="flex items-center gap-2">
+        <span className="hidden md:inline-flex">
+          <StatusSignal color="var(--ds-green-700)" variant="pill">
+            template
+          </StatusSignal>
+        </span>
+        <ThemeToggle />
       </div>
-
-      <div className="md:hidden" />
     </header>
   );
 }
@@ -30,10 +32,13 @@ export function SiteSidebar() {
   return (
     <aside
       aria-label="Site navigation"
-      className="hidden h-screen min-h-screen min-w-0 flex-col border-r border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] xl:sticky xl:top-0 xl:flex"
+      className="frost frost-bar hidden h-screen min-h-screen min-w-0 flex-col border-r border-[var(--ds-gray-alpha-300)] xl:sticky xl:top-0 xl:flex"
     >
-      <div className="border-b border-[var(--ds-gray-alpha-300)] p-3">
-        <BrandLink />
+      <div className="flex items-center gap-2 border-b border-[var(--ds-gray-alpha-300)] p-3">
+        <div className="min-w-0 flex-1">
+          <BrandLink />
+        </div>
+        <ThemeToggle />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">

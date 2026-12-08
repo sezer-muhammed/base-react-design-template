@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { LiquidGlassFilters } from "@/components/ui/liquid-glass-filters";
 import { AppProviders } from "@/components/providers/app-providers";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,10 +27,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // The theme script may set data-theme on <html> before React hydrates; that difference is expected.
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Before first paint: put back the reader's light/dark choice (lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <LiquidGlassFilters />
         <AppProviders>{children}</AppProviders>
