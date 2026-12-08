@@ -29,74 +29,10 @@ const typeScale: { key: keyof typeof text; sample: string }[] = [
 
 const scoreSamples = [42, 63, 81, 95];
 
-export function PrimitivesShowcase() {
-  const [notify, setNotify] = useState(true);
-  const [compact, setCompact] = useState(false);
-  const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
-  const [page, setPage] = useState(3);
-
+/** Type scale, score signals and the chart palette: the "Type" part of the showroom. */
+export function TypeShowcase() {
   return (
     <div className="grid gap-3">
-      <div className="grid gap-3 xl:grid-cols-2">
-        <Surface
-          className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
-          id="prim-controls"
-          tone="flat"
-        >
-          <CatalogSectionHeader
-            label="Toggle · Segmented · PreferenceRow"
-            summary="Switches, settings rows, and a segmented control for small enumerations."
-            title="Form controls"
-          />
-          <div className="p-4">
-            <PreferenceRow
-              control={<Toggle checked={notify} label="Notifications" onChange={setNotify} />}
-              hint="Send an email when a run finishes."
-              title="Run notifications"
-            />
-            <PreferenceRow
-              control={<Toggle checked={compact} label="Compact density" onChange={setCompact} />}
-              hint="Tighten row heights across tables."
-              title="Compact density"
-            />
-            <PreferenceRow
-              control={
-                <Segmented
-                  onChange={setTheme}
-                  options={[
-                    { label: "System", value: "system" },
-                    { label: "Light", value: "light" },
-                    { label: "Dark", value: "dark" },
-                  ]}
-                  value={theme}
-                />
-              }
-              hint="Override the OS color scheme."
-              title="Theme"
-            />
-          </div>
-        </Surface>
-
-        <Surface
-          className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
-          id="prim-search"
-          tone="flat"
-        >
-          <CatalogSectionHeader
-            label="SearchInput"
-            summary="Icon-left search box with a submit button. Controlled or uncontrolled."
-            title="Search"
-          />
-          <div className="space-y-3 p-4">
-            <SearchInput placeholder="Search records..." />
-            <p className="text-[12px] leading-5 text-[var(--ds-gray-700)]">
-              Transport-agnostic: wire <code className="font-mono">onSubmit</code> to a router push
-              or <code className="font-mono">onChange</code> to a live filter.
-            </p>
-          </div>
-        </Surface>
-      </div>
-
       <Surface
         className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
         id="prim-typography"
@@ -165,6 +101,79 @@ export function PrimitivesShowcase() {
                 title={`categorical(${index})`}
               />
             ))}
+          </div>
+        </Surface>
+      </div>
+
+    </div>
+  );
+}
+
+/** Controls, search, logo avatars, state placeholders and pagination. */
+export function PrimitivesShowcase() {
+  const [notify, setNotify] = useState(true);
+  const [compact, setCompact] = useState(false);
+  const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
+  const [page, setPage] = useState(3);
+
+  return (
+    <div className="grid gap-3">
+      <div className="grid gap-3 xl:grid-cols-2">
+        <Surface
+          className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
+          id="prim-controls"
+          tone="flat"
+        >
+          <CatalogSectionHeader
+            label="Toggle · Segmented · PreferenceRow"
+            summary="Switches, settings rows, and a segmented control for small enumerations."
+            title="Form controls"
+          />
+          <div className="p-4">
+            <PreferenceRow
+              control={<Toggle checked={notify} label="Notifications" onChange={setNotify} />}
+              hint="Send an email when a run finishes."
+              title="Run notifications"
+            />
+            <PreferenceRow
+              control={<Toggle checked={compact} label="Compact density" onChange={setCompact} />}
+              hint="Tighten row heights across tables."
+              title="Compact density"
+            />
+            <PreferenceRow
+              control={
+                <Segmented
+                  onChange={setTheme}
+                  options={[
+                    { label: "System", value: "system" },
+                    { label: "Light", value: "light" },
+                    { label: "Dark", value: "dark" },
+                  ]}
+                  value={theme}
+                />
+              }
+              hint="Override the OS color scheme."
+              title="Theme"
+            />
+          </div>
+        </Surface>
+
+        <Surface
+          className="overflow-hidden scroll-mt-[var(--showroom-scroll-mt)]"
+          id="prim-search"
+          tone="flat"
+        >
+          <CatalogSectionHeader
+            label="SearchInput"
+            summary="Icon-left search box with a submit button. Controlled or uncontrolled."
+            title="Search"
+          />
+          <div className="space-y-3 p-4">
+            <SearchInput placeholder="Search records..." />
+            <p className="text-[12px] leading-5 text-[var(--ds-gray-700)]">
+              Transport-agnostic: wire <code className="font-mono">onSubmit</code> to a router push
+              or <code className="font-mono">onChange</code> to a live filter.
+            </p>
           </div>
         </Surface>
       </div>

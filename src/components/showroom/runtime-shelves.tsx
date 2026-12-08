@@ -482,7 +482,7 @@ export function CommandShelf() {
         </>
       }
       componentId="CMD-01"
-      contentClassName="grid gap-3 p-3 xl:grid-cols-[1fr_360px]"
+      contentClassName="grid grid-cols-[minmax(0,1fr)] gap-3 p-3 xl:grid-cols-[minmax(0,1fr)_360px]"
       label="Command menu"
       id="cmd-01-command-menu"
       summary="A searchable command surface for navigation, records, and runtime actions."

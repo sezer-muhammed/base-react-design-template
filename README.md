@@ -6,9 +6,9 @@ A compact, extensible Next.js starter for dashboards, content systems, and opera
 
 ## Purpose
 
-Most starters give you a blank page or an overwhelming kitchen-sink. This template sits in between: it ships with a fully realised design system and direct component catalog pages so you can immediately see every primitive in context, then delete what you don't need and extend from a clean foundation.
+Most starters give you a blank page or an overwhelming kitchen-sink. This template sits in between: it ships with a fully realised design system and one long showroom page at `/` so you can see every primitive in context, then delete what you don't need and extend from a clean foundation.
 
-The component pages, such as `/buttons`, `/forms`, `/tables`, `/templates`, and `/charts`, act as a living inventory - they stay in the repo so future contributors can inspect every variant at a glance before reaching for something new.
+The showroom is a living inventory: tokens, type, surfaces and frost, buttons, forms, tables, cards, charts, motion, the living background, patterns, templates and examples, one after another on a single page. It lives at **https://template.sezer.ai**.
 
 ---
 
@@ -16,7 +16,8 @@ The component pages, such as `/buttons`, `/forms`, `/tables`, `/templates`, and 
 
 | Layer | Choice | Version |
 |---|---|---|
-| Framework | Next.js (App Router) | 16.x |
+| Framework | Next.js (App Router) | 16.5 |
+| Hosting | Cloudflare Workers via OpenNext (`@opennextjs/cloudflare`) | 1.x |
 | Language | TypeScript | 5.x |
 | Styling | Tailwind CSS v4 | 4.x |
 | Variant API | class-variance-authority (CVA) | 0.7 |
@@ -91,12 +92,12 @@ Two rules keep frost working:
 
 Creatures that live on the page, behind the content: dot pixel art (every pixel a round dot, the dot's size its shading) drawn by a small, dependency-free engine in `src/components/living-background/`. **Off by default.**
 
-- **Turn it on:** set `appearanceConfig.livingBackground` in `src/config/site.ts` to `"sea"` or `"sky"`, or build with `NEXT_PUBLIC_LIVING_BACKGROUND=sea|sky`. `LivingBackground` in `app/layout.tsx` does the rest. A page can ask for another pack, or none, with `livingBackgroundOverride.request(pack | null)` (the `/atmosphere` picker does).
+- **Turn it on:** set `appearanceConfig.livingBackground` in `src/config/site.ts` to `"sea"` or `"sky"`, or build with `NEXT_PUBLIC_LIVING_BACKGROUND=sea|sky`. `LivingBackground` in `app/layout.tsx` does the rest. A page can ask for another pack, or none, with `livingBackgroundOverride.request(pack | null)` (the showroom's atmosphere picker does, while its section is on screen).
 - **Packs:** `packs/sea` (sharks on a towed spine that hunt the pointer and now and then circle it in a frenzy; crabs that scuttle and raise their claws at a shark) and `packs/sky` (a murmuration where each bird follows its seven nearest neighbours; a hawk that soars, stoops at the pointer and casts a shadow that shows its height). Each pack is one folder and one line in `packs.ts`, loaded on demand; delete what a product does not use.
 - **Engine:** one canvas per creature placed in page coordinates (the browser scrolls them with the content; a frame repaints only the squares creatures are in, so frost re-blurs only where something moves), pointer in page space, pixel ratio capped at 2, creatures far from the screen not drawn, loop stopped in a hidden tab, one still frame with reduced motion, day look (flat dots and shadows) and night look (dots lit from within) from the theme, full cleanup on unmount, and a frame budget (4 ms by default) that steps quality down if script time stays over it.
 - **Write a pack:** implement `Pack` from `engine/types.ts` (`creatures`, `resize`, `step`, `setLook`, optionally `gather`). Each `Creature` reports its centre, a `reach` no dot ever exceeds, a `z` order and `draw(ctx)` in page px. `spriteLayers` and `DotBatch` in `engine/dots.ts` give you dot sprites and batched day/night drawing.
 
-Measured on an Apple M5 in headless Chrome, `/atmosphere`, every creature of the pack gathered right behind the text. Each number is the contrast with the worst background pixel within 2 px of the glyphs, the lower of 1440 and 390 px wide; the empty page is in brackets. WCAG AA asks 4.5:1 for body text.
+Measured on an Apple M5 in headless Chrome, on the former `/atmosphere` page (now `/#atmosphere`), every creature of the pack gathered right behind the text. Each number is the contrast with the worst background pixel within 2 px of the glyphs, the lower of 1440 and 390 px wide; the empty page is in brackets. WCAG AA asks 4.5:1 for body text.
 
 | Text | Sea, light | Sea, dark | Sky, light | Sky, dark |
 |---|---|---|---|---|
@@ -104,7 +105,7 @@ Measured on an Apple M5 in headless Chrome, `/atmosphere`, every creature of the
 | Body text under the halo | 6.55 (8.10) | 5.75 (8.13) | 6.24 (8.10) | 6.60 (8.13) |
 | Headings under the halo | 11.23 (17.18) | 7.02 (17.94) | 10.83 (17.18) | 10.82 (17.94) |
 
-Script cost per frame at 60 fps (simulate 1/60 s + paint), same machine, three 10-second runs with the pointer moving, pixel ratio 2: sea 0.3–1.4 ms (9–11 creatures), sky 0.8–2.2 ms (23–41 creatures), light or dark, 1440 or 390 px wide. Every run stayed under the 4 ms budget and quality never stepped down; in the run where Chrome delivered frames at full rate, the page held 60 fps in all eight cases. `/atmosphere` shows the live numbers.
+Script cost per frame at 60 fps (simulate 1/60 s + paint), same machine, three 10-second runs with the pointer moving, pixel ratio 2: sea 0.3–1.4 ms (9–11 creatures), sky 0.8–2.2 ms (23–41 creatures), light or dark, 1440 or 390 px wide. Every run stayed under the 4 ms budget and quality never stepped down; in the run where Chrome delivered frames at full rate, the page held 60 fps in all eight cases. The atmosphere section (`/#atmosphere`) shows the live numbers.
 
 ### Surface model
 
@@ -146,8 +147,8 @@ The product type scale lives in `src/components/ui/typography.tsx` and is sans-o
 
 The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundation", "Color tokens", component-ID badges) exist only to name the sections of this template's own showroom and docs. They are documentation, not product UI:
 
-- They come from `src/components/catalog/catalog-label.tsx` (`CatalogLabel`, `CatalogSectionHeader`, `CatalogPanel`), which only catalog code uses: `src/app/(catalog)`, `src/app/components`, `src/app/showroom`, `src/components/{catalog,showroom,docs}`. Token names and code samples inside the catalog may stay mono.
-- Product-facing code (`/`, `/overview`, `/examples`, the site shell in `components/layout`, `components/marketing`, `components/examples`, `src/features`) and the primitives in `components/ui` do not render mono section labels. `SectionHeader` and `DataPanel` have no eyebrow prop. If a section genuinely needs a small heading, use sans text from `typography.tsx`, no mono and no forced uppercase; usually the title alone is enough.
+- They come from `src/components/catalog/catalog-label.tsx` (`CatalogLabel`, `CatalogSectionHeader`, `CatalogPanel`), which only catalog code uses: `src/components/{catalog,showroom,docs}` (the showroom that `src/app/page.tsx` renders). Token names and code samples inside the catalog may stay mono.
+- Product-facing code (`src/app/*.tsx`, the site shell and section nav in `components/layout`, `components/examples`, `src/features`) and the primitives in `components/ui` do not render mono section labels. `SectionHeader` and `DataPanel` have no eyebrow prop. If a section genuinely needs a small heading, use sans text from `typography.tsx`, no mono and no forced uppercase; usually the title alone is enough.
 - `npm run lint` enforces it: in product-facing paths, a `font-mono` or `uppercase` class, `textTransform: "uppercase"`, or an import from `components/catalog` is an error (see `eslint.config.mjs`). The only exception is `LiveTrainingTerminal`, whose log output is a terminal.
 
 ---
@@ -252,58 +253,69 @@ The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundatio
 
 ---
 
-## Pages
+## The single-page showroom
 
-### `/` — Interactive system showcase
+`/` is the whole showroom: a short intro, then twelve groups in reading order, each an anchor on the page.
 
-`src/components/marketing/home-page.tsx`
+| # | Group (`#id`) | Sections (`#id`) |
+|---|---|---|
+| 01 | Foundation `#foundation` | colour tokens `#tokens`, theme and config `#theme` |
+| 02 | Type `#type` | type scale, score signals, chart palette `#typography` |
+| 03 | Surfaces and frost `#surfaces` | frost and light `#frost`, media frames `#media` |
+| 04 | Buttons and menus `#buttons` | buttons `#actions`, menus `#menus`, command menu `#command` |
+| 05 | Forms `#forms` | form system `#form-system`, controls `#controls`, uploads `#uploads` |
+| 06 | Tables `#tables` | tables `#data-tables`, workflows `#workflows` |
+| 07 | Cards `#cards` | card system `#card-system` |
+| 08 | Charts `#charts` | Recharts `#graphs`, dot charts `#dot-charts` |
+| 09 | Motion `#motion` | animation `#animation`, motion lab `#motion-lab` |
+| 10 | Atmosphere `#atmosphere` | living background `#living` |
+| 11 | Patterns `#patterns` | contact and CTA `#contact`, states, auth, jobs, realtime, settings, blueprint |
+| 12 | Templates `#templates` | page templates, examples `#examples` (`#example-dashboard`, `-admin`, `-realtime`, `-workflows`), usage notes, component reference `#reference` (`#doc-<slug>`), start a product `#start` |
 
-The full visual entry point: animated hero treatments, platform and runtime shelves, colorful data summaries, a searchable live proof console, progress cells, status signals, records, empty/error states, and direct links into the catalog.
+**One list drives everything.** `src/data/showroom-sections.ts` holds the groups and sections in order. The page (`components/showroom/showroom-page.tsx`), the section nav, the Ctrl/Cmd K palette (`data/showroom-command-items.ts`) and the tests read it; add, rename or move a section there.
 
-### `/overview` — Factual system overview
+**Navigation stays on the page.** On wide screens (xl and up) a sidebar lists the groups and opens the current group's sections; below xl a sticky bar names where you are and opens the full list as a sheet. Both follow the scroll (scroll-spy). Every same-page link, the nav and the palette go through `jumpTo` in `src/lib/in-page-navigation.ts`: short hops scroll smoothly, long jumps and reduced motion jump instantly, and the target lands below the sticky bar (`--showroom-scroll-mt`). Ctrl/Cmd K searches groups, sections, registered components, component docs and examples, and jumps to them.
 
-`src/components/marketing/system-home-page.tsx`
+**It loads in pieces.** The intro, the tokens, media frames, menus, cards, the blueprint and "Start a product" render on the server. Every other section is its own chunk, fetched and mounted only when it comes within 1,200 px of the viewport (`LazyMount` + `next/dynamic` in `components/showroom/lazy-showcases.tsx`). Until then a placeholder holds the section's measured height, so anchors below it stay put; after changing a section a lot, re-measure its height at 390 and 1440 px and update `estimates` there.
 
-The architecture-focused product page introduced by the newer iteration. It documents the design language, actual runtime contracts, component documentation, and composed examples without invented product metrics or mock business claims.
+**The living background runs only in its zone.** The atmosphere group asks for a pack (the sea, or `?pack=sea|sky|off` from the URL) while it is on screen and gives it back when you scroll away, so one pack at most is ever running and nothing moves behind the rest of the page. The reader's pick is kept for the next visit.
 
-### `/components` — Comprehensive component showroom
+**Old routes redirect.** The showroom used to be one route per section. Every old route answers with a permanent redirect to its anchor (`src/config/legacy-routes.ts`, read by `next.config.ts`), query string included:
 
-`src/components/showroom/showroom-page.tsx`
-
-The complete live inventory, including inputs, actions, menus, tables, charts, cards, media, layouts, runtime states, motion, and composed product patterns.
-
-### `/components/docs` — Focused component documentation
-
-`src/components/docs/component-doc-page.tsx`
-
-The component index is driven by `src/data/component-docs.ts`. Every documented primitive has a dedicated route under `/components/[slug]` with a live preview, API notes, usage guidance, and source reference.
-
-### `/examples` — Composed product surfaces
-
-`src/components/examples/example-pages.tsx`
-
-Examples demonstrate how primitives combine into product-level interfaces. Available examples are `/examples/dashboard`, `/examples/admin`, `/examples/realtime`, and `/examples/workflows`. Their data is deterministic scenario data and is clearly presented as illustrative.
-
-### Direct catalog pages
-
-`src/components/showroom/showroom-page.tsx`
-
-Internal design references are split into direct pages:
-
-| Page | What it shows |
+| Old route | Now |
 |---|---|
-| `/foundation` | Full Geist token shelf |
-| `/buttons` | Button variants, icon buttons, badges, action bars |
-| `/forms` | Inputs, selects, toggles, validation, and form actions |
-| `/tables` | DataTable, RecordTable, OperationTable with live sorting |
-| `/templates` | Dashboard, detail, editor, and analytics starter pages |
-| `/workflows` | Table-to-detail composition patterns and bulk actions |
-| `/charts` | Recharts area, bar, line, scatter, matrix, and donut examples |
-| `/cards` | Card tones, media cards, and wide data cards |
-| `/theme`, `/usage` | Template config controls and component docs patterns |
-| `/primitives` | Form controls, search, pagination, type scale, score signals, chart palette, logo avatars, and state placeholders |
-| `/atmosphere` | Frost, halo and light leaks over the living background (`?pack=sea|sky|off`), theme toggle, live frame cost and a contrast check, contact card, magnetic CTA, dot charts |
-| `/auth`, `/jobs`, `/realtime`, `/settings` | Runtime-oriented shelves |
+| `/buttons`, `/forms`, `/tables`, `/charts`, `/cards`, `/motion`, `/templates`, … | `/#buttons`, `/#forms`, `/#tables`, … |
+| `/atmosphere?pack=sky` | `/?pack=sky#atmosphere` (the sky starts there) |
+| `/components/<slug>` | `/#doc-<slug>` (that row opens) |
+| `/components/docs` | `/#reference` |
+| `/examples/<name>` | `/#example-<name>` |
+| `/components`, `/showroom`, `/overview` | `/` |
+
+### Removing the showroom from a product
+
+The showroom is the template's catalog, not part of a product. To start a product:
+
+1. Replace `src/app/page.tsx` with the product's home. Render it inside `SiteShell` (pass your own `navigation` and `commandItems`, or none) or your own shell.
+2. Delete `src/components/showroom`, `src/components/docs`, `src/components/catalog`, `src/components/examples`, `src/data/showroom*.ts`, `src/data/component-registry.ts`, `src/data/component-docs.ts` and `src/config/catalog-layout.ts`.
+3. Delete `src/config/legacy-routes.ts` and the `legacyRedirects()` line in `next.config.ts`. Keep only the host redirects you still need.
+4. Keep `components/ui`, `components/layout`, `components/living-background`, the tokens in `globals.css` and the theme script.
+
+---
+
+## Deployment (Cloudflare Workers)
+
+The site runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare), worker `srt-template`, at **template.sezer.ai** (custom domain in `wrangler.jsonc`; `workers_dev` stays on as a fallback and 301s to the custom domain).
+
+```bash
+npm run preview   # build for Workers and serve locally with wrangler (workerd)
+npm run deploy    # build and deploy to Cloudflare
+npm run upload    # build and upload a new version without deploying it
+```
+
+- The page is prerendered, so the incremental cache is the static-assets cache (`open-next.config.ts`); no R2 bucket. `/api/health` and `/api/ready` are dynamic and run in the Worker.
+- `next/image` goes through the Cloudflare Images binding (`IMAGES`).
+- `public/_headers` makes `/_next/static/*` immutable for a year.
+- `next.config.ts` 301s `reference.imsezer.com` (the old Vercel showroom domain) and the workers.dev host to `https://template.sezer.ai`, same path and query. The old domain only reaches the Worker once its DNS record points here and it is added as a custom domain.
 
 ---
 
@@ -348,43 +360,34 @@ Read [`docs/architecture.md`](docs/architecture.md) before adding a product feat
 src/
   app/
     globals.css         ← Design tokens + global utilities
-    layout.tsx          ← Root layout (Geist font, metadata)
-    page.tsx            ← Interactive system showcase
-    overview/page.tsx   ← Factual architecture overview
-    components/[slug]   ← One documentation page per component
-    components/docs     ← Focused documentation index
-    examples/[example]  ← Composed product examples
-    (catalog)/
-      buttons/page.tsx  - Direct component category routes
-      forms/page.tsx
-      tables/page.tsx
-      templates/page.tsx
-      workflows/page.tsx
-      charts/page.tsx
-    showroom/
-      page.tsx          - Full catalog mirror route
+    layout.tsx          ← Root layout (Geist font, theme script, living background)
+    page.tsx            ← The single-page showroom
+    api/health, api/ready ← Deployment health probes
   components/
-    layout/             ← SiteShell, SiteHeader, SiteFooter
+    layout/             ← SiteShell, section nav (sidebar, sheet, scroll-spy), header, footer, command palette
     living-background/  ← Engine + packs (sea, sky) for creatures behind the page
-    marketing/          ← HomePage
-    docs/               ← Component index, docs pages, and live previews
+    showroom/           ← The showroom page, its sections, LazyMount and the lazy section map
+    docs/               ← Component reference rows and live previews
     examples/           ← Composed dashboard, admin, realtime, and workflow screens
-    showroom/           ← Legacy catalog sections
+    catalog/            ← Catalog-only mono labels
     ui/                 ← All reusable primitives
   config/
     capabilities.ts     ← Platform capability definitions
-    site.ts             ← Site name, tagline, framework badges
+    legacy-routes.ts    ← Old showroom routes → anchors (read by next.config.ts)
+    site.ts             ← Site name, tagline, appearance (living background)
   data/
-    navigation.ts       ← Nav tree data
-    component-docs.ts   ← Source-of-truth component documentation registry
-    operations.ts       ← Legacy showcase scenario rows
-    showroom.ts         ← Token table, card samples, menu data
+    showroom-sections.ts      ← Groups and sections of the page, in order
+    showroom-command-items.ts ← What Ctrl/Cmd K can jump to
+    component-registry.ts     ← Registered components and their anchors
+    component-docs.ts         ← Component documentation entries
+    operations.ts, showroom.ts ← Scenario data for the showcases
   lib/
     cn.ts               ← clsx + tailwind-merge helper
+    in-page-navigation.ts ← jumpTo: offset, reduced motion, lazy targets
   server/
-    contracts/
-      runtime.ts        ← Adapter contracts
+    contracts/          ← Adapter and platform contracts
     adapters/           ← Adapter slots (empty, ready to fill)
+wrangler.jsonc, open-next.config.ts ← Cloudflare Workers deployment
 ```
 
 ---
@@ -396,21 +399,23 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the interactive system showcase, [http://localhost:3000/overview](http://localhost:3000/overview) for the factual architecture overview, and [http://localhost:3000/components](http://localhost:3000/components) for the complete live component showroom. Focused documentation remains at [http://localhost:3000/components/docs](http://localhost:3000/components/docs), composed product surfaces at [http://localhost:3000/examples](http://localhost:3000/examples), and the showroom mirror at [http://localhost:3000/showroom](http://localhost:3000/showroom).
+Open [http://localhost:3000](http://localhost:3000) for the single-page showroom. Jump with the section list or Ctrl/Cmd K; old links such as `/buttons` redirect to their anchor.
 
 ```bash
 npm run build   # production build
 npm run lint    # ESLint
 npm run typecheck # TypeScript validation
 npm run check   # lint + typecheck + tests + production build
+npm run preview # Cloudflare Workers build, served locally
 ```
 
 ---
 
 ## Extending the template
 
-- **Add a new page** — create a route under `src/app/`, wrap its content in `SiteShell`, and use `Surface` + `SectionHeader` for the content structure.
-- **Add a new primitive** — create it in `src/components/ui/`, keep all color references on `--ds-*` tokens, and add a demo block to the relevant component page.
+- **Add a showroom section** — add it to `src/data/showroom-sections.ts`, render it in `sectionContent` (`showroom-page.tsx`) or as a lazy entry in `lazy-showcases.tsx` with a measured height, and it appears in the nav, the palette and the tests.
+- **Add a product page** — create a route under `src/app/`, wrap its content in `SiteShell`, and use `Surface` + `SectionHeader` for the content structure.
+- **Add a new primitive** — create it in `src/components/ui/`, keep all color references on `--ds-*` tokens, and add a demo block to the relevant showroom section.
 - **Add a server adapter** — implement the relevant contract from `src/server/contracts/runtime.ts` and place the file in the matching `src/server/adapters/<slot>/` directory.
-- **Turn on a living background** — set `appearanceConfig.livingBackground` in `src/config/site.ts`; put content on `tone="frost"` surfaces and give text that sits on the page `.frost-ground .frost-hug`; then measure contrast over the creatures on `/atmosphere`.
+- **Turn on a living background** — set `appearanceConfig.livingBackground` in `src/config/site.ts`; put content on `tone="frost"` surfaces and give text that sits on the page `.frost-ground .frost-hug`; then measure contrast over the creatures in the showroom's atmosphere section (`/#atmosphere`).
 - **Add a design token** — declare the HSL value tuple in `:root` in `globals.css`, then add the resolved `hsla()` alias below the existing aliases. Dark-mode override goes in the `@media (prefers-color-scheme: dark)` block.

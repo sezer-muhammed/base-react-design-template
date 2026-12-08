@@ -3,6 +3,13 @@
 This repo is a **Next.js App-Router showroom**, not a published component library.
 The sync treats `src/components/ui/` as the design system (31 components).
 
+The showroom itself is **one long page at `/`** (https://template.sezer.ai): groups and sections
+in the order of `src/data/showroom-sections.ts`, in-page nav with scroll-spy, Ctrl/Cmd K jumps,
+heavy sections mounted lazily. The old per-section routes (`/buttons`, `/charts`,
+`/components/<slug>`, `/atmosphere?pack=…`) redirect to anchors (`src/config/legacy-routes.ts`).
+None of that is part of the synced design system: the sync reads `components/ui` only, and a
+product built from the template deletes the showroom (README, "Removing the showroom").
+
 ## Build approach (important — non-default)
 - **No published `dist/`.** The bundle is built from source via a self-written
   re-export entry: `--entry .design-sync/ds-entry.ts` (re-exports every `ui/`

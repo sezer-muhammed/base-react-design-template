@@ -53,7 +53,7 @@ menus and dialogs stay opaque. Check contrast over the busiest background, in
 light and dark, not over an empty page.
 
 ## Type: sans only, no section labels (rule)
-Mono section labels are catalog chrome; product pages and UI primitives never render them.
+Mono section labels are catalog chrome (the single-page showroom at `/`); product pages and UI primitives never render them.
 Do not put a small mono or uppercase "eyebrow" above titles; `SectionHeader` and
 `DataPanel` have no eyebrow prop. Titles carry the section; when a small caption is
 genuinely needed (a metric label, a timestamp), use sans `--text-caption` in sentence

@@ -5,16 +5,14 @@
  * exist to name the sections of this template's own catalog and showroom.
  * They are documentation, not product UI, so they live here and nowhere else:
  *
- * - Only catalog/documentation code may import this module:
- *   `src/app/(catalog)/**`, `src/app/components/**`, `src/app/showroom/**`,
- *   `src/components/catalog/**`, `src/components/showroom/**`,
- *   `src/components/docs/**`.
- * - Product pages (`/`, `/overview`, `/examples`, the site shell) and the
+ * - Only the showroom may import this module: `src/components/catalog/**`,
+ *   `src/components/showroom/**`, `src/components/docs/**`.
+ * - Product pages (`src/app/*.tsx`, the site shell, examples) and the
  *   reusable primitives in `src/components/ui/**` never render mono section
  *   labels. A small heading there uses normal sans text from
  *   `components/ui/typography` (no mono, no forced uppercase).
  *
- * `npm run check:labels` (scripts/check-catalog-labels.mjs) enforces this.
+ * `npm run lint` enforces this (eslint.config.mjs).
  */
 import type { ReactNode } from "react";
 import { Surface, type SurfaceTone } from "@/components/ui/surface";

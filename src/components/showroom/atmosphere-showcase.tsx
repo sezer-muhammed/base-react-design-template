@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowRight } from "lucide-react";
 import {
+  isLivingBackgroundPack,
   livingBackgroundOverride,
   livingBackgroundPackNames,
   type LivingBackgroundController,
@@ -17,9 +18,7 @@ import { DotField, DotHistogram } from "@/components/ui/dot-charts";
 import { Magnetic } from "@/components/ui/magnetic";
 import { StatusSignal } from "@/components/ui/status-signal";
 import { SectionHeader, Surface } from "@/components/ui/surface";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Segmented } from "@/components/ui/toggle";
-import { CatalogLabel } from "@/components/catalog/catalog-label";
 import { appearanceConfig } from "@/config/site";
 import { logBins } from "@/lib/dot-scale";
 
@@ -29,51 +28,41 @@ const packLabels: Record<PackChoice, string> = { off: "Off", sea: "Sea", sky: "S
 const choices: PackChoice[] = ["off", ...livingBackgroundPackNames];
 
 /**
- * Asks the root LivingBackground for a pack while this page is open, and gives the request back on leaving.
- * With no initial pack nothing is asked until the reader picks one, so the site's own setting stays in charge.
+ * Asks the root LivingBackground for a pack while `active`, and gives the request back otherwise (and on
+ * leaving), so the site's own setting is in charge everywhere else. With no choice nothing is asked.
  */
-export function usePackRequest(initial?: PackChoice) {
+export function usePackRequest(initial: PackChoice | undefined, active = true) {
   const [choice, setChoice] = useState<PackChoice | undefined>(initial);
-  useEffect(() => (choice === undefined ? undefined : livingBackgroundOverride.request(choice === "off" ? null : choice)), [choice]);
+  useEffect(
+    () => (choice === undefined || !active ? undefined : livingBackgroundOverride.request(choice === "off" ? null : choice)),
+    [choice, active],
+  );
   return [choice ?? appearanceConfig.livingBackground ?? "off", setChoice] as const;
+}
+
+/** ?pack=sea|sky|off on the page URL (old /atmosphere?pack=… links land here); the sea when none is given. */
+function packFromUrl(): PackChoice {
+  if (typeof window === "undefined") return "sea";
+  const pack = new URLSearchParams(window.location.search).get("pack");
+  return pack === "off" ? "off" : isLivingBackgroundPack(pack ?? undefined) ? (pack as LivingBackgroundPack) : "sea";
+}
+
+/** True while the element with this id overlaps the viewport. */
+function useOnScreen(id: string) {
+  const [onScreen, setOnScreen] = useState(false);
+  useEffect(() => {
+    const element = document.getElementById(id);
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [id]);
+  return onScreen;
 }
 
 function controller(): LivingBackgroundController | null {
   const holder = document.querySelector(".living-background") as (HTMLElement & { livingBackground?: LivingBackgroundController }) | null;
   return holder?.livingBackground ?? null;
-}
-
-/* ---------- hero: text straight on the page, with the halo ---------- */
-
-export function AtmosphereHero() {
-  return (
-    <section className="grid gap-4 py-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] xl:items-end">
-      <div>
-        <CatalogLabel size="lg">Catalog · Atmosphere</CatalogLabel>
-        <h1 className="frost-ground frost-hug mt-2 max-w-3xl text-[38px] font-semibold leading-[1.05] sm:text-[48px]">
-          Depth through light and frost.
-        </h1>
-        <p className="frost-ground frost-hug mt-4 max-w-2xl text-[15px] leading-6 text-[var(--ds-gray-900)]">
-          Content sits on frosted glass, and whatever lives behind the page turns soft under it. Colour shows up only
-          as light: a dot, a glow, a leak around a card. Switch the background on below and scroll; the creatures
-          swim and fly in page space, under everything you read.
-        </p>
-      </div>
-      <Card className="lift" tone="frost">
-        <CardHeader action={<ThemeToggle />}>
-          <CardTitle>Light or dark</CardTitle>
-          <CardDescription>
-            The page follows your system until you choose. The choice is kept on this device and restored before the
-            first paint, so a reload never flashes the other theme.
-          </CardDescription>
-        </CardHeader>
-        <p className="flex items-center gap-2 text-[13px] text-[var(--ds-gray-900)]">
-          <StatusSignal color="var(--ds-indigo-700)" variant="dot" />
-          At night the creatures glow instead of casting shadows.
-        </p>
-      </Card>
-    </section>
-  );
 }
 
 /* ---------- frost and light ---------- */
@@ -132,7 +121,7 @@ export function FrostShowcase() {
                 neutral. Two hues, set per card.
               </CardDescription>
             </CardHeader>
-            <ButtonLink href="#patterns" icon={ArrowRight} variant="secondary">See the patterns</ButtonLink>
+            <ButtonLink href="#atmosphere" icon={ArrowRight} variant="secondary">See it over the sea</ButtonLink>
           </Card>
         </div>
       </div>
@@ -152,8 +141,15 @@ export function FrostShowcase() {
 
 const formatMs = (v: number) => `${v.toFixed(2)} ms`;
 
-export function LivingBackgroundShowcase({ initialPack }: { initialPack?: PackChoice }) {
-  const [choice, setChoice] = usePackRequest(initialPack);
+/**
+ * On the one-page showroom the pack runs only while its zone (the atmosphere part of the page) is on screen:
+ * one pack at a time, and nothing moving behind the rest of the page. The reader's pick is kept for the next
+ * visit to the zone.
+ */
+export function LivingBackgroundShowcase({ zoneId = "atmosphere" }: { zoneId?: string }) {
+  const [initialPack] = useState(packFromUrl);
+  const onScreen = useOnScreen(zoneId);
+  const [choice, setChoice] = usePackRequest(initialPack, onScreen);
   const [stats, setStats] = useState<LivingBackgroundStats | null>(null);
   const [held, setHeld] = useState(false);
   const requested = useSyncExternalStore(livingBackgroundOverride.subscribe, livingBackgroundOverride.get, () => undefined);
@@ -264,30 +260,36 @@ const projectGroups = [
   { count: 610, label: "Not triaged" },
 ];
 
-export function PatternsShowcase() {
+/** Contact card and the magnetic call to action. */
+export function ContactShowcase() {
+  return (
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <ContactCard email="hello@example.com" place="Pittsburgh, PA" timeZone="America/New_York">
+        Got a problem worth solving, a role, or an idea to bounce around? Write, and you will hear back within a day.
+      </ContactCard>
+      <Card tone="frost">
+        <CardHeader>
+          <CardTitle>Magnetic call to action</CardTitle>
+          <CardDescription>
+            The one button that matters leans toward the pointer and springs back when it leaves. Nothing moves on
+            touch screens or with reduced motion.
+          </CardDescription>
+        </CardHeader>
+        <div className="flex flex-wrap items-center gap-3 py-6">
+          <Magnetic>
+            <ButtonLink href="#contact" icon={ArrowRight} variant="primary">Start a project</ButtonLink>
+          </Magnetic>
+          <ButtonLink href="#reference" variant="ghost">Read the docs</ButtonLink>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/** DotField and DotHistogram: totals as a crowd of a few hundred dots. */
+export function DotChartsShowcase() {
   return (
     <div className="grid gap-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <ContactCard email="hello@example.com" place="Pittsburgh, PA" timeZone="America/New_York">
-          Got a problem worth solving, a role, or an idea to bounce around? Write, and you will hear back within a day.
-        </ContactCard>
-        <Card tone="frost">
-          <CardHeader>
-            <CardTitle>Magnetic call to action</CardTitle>
-            <CardDescription>
-              The one button that matters leans toward the pointer and springs back when it leaves. Nothing moves on
-              touch screens or with reduced motion.
-            </CardDescription>
-          </CardHeader>
-          <div className="flex flex-wrap items-center gap-3 py-6">
-            <Magnetic>
-              <ButtonLink href="#patterns" icon={ArrowRight} variant="primary">Start a project</ButtonLink>
-            </Magnetic>
-            <ButtonLink href="#patterns" variant="ghost">Read the docs</ButtonLink>
-          </div>
-        </Card>
-      </div>
-
       <Card tone="frost">
         <CardHeader>
           <CardTitle>Every project this year, by status</CardTitle>

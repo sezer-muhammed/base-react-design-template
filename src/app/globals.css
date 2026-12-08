@@ -229,13 +229,9 @@
   --catalog-media-ideal-ratio: 16 / 9;
   --catalog-media-max-ratio: 2 / 1;
 
-  /* Catalog sticky nav layout — change topbar dimensions here, subnav + scroll-mt follow automatically */
-  --showroom-topbar-top: 0.75rem;   /* top-3 */
-  --showroom-topbar-h: 3.5rem;      /* min-h-14 */
-  --showroom-subnav-gap: 0.5rem;    /* gap between topbar and subnav */
-  --showroom-subnav-h: 3rem;        /* p-2 (×2) + h-8 */
-  --showroom-subnav-top: calc(var(--showroom-topbar-top) + var(--showroom-topbar-h) + var(--showroom-subnav-gap));
-  --showroom-scroll-mt: calc(var(--showroom-subnav-top) + var(--showroom-subnav-h) + 1.25rem);
+  /* In-page jumps land this far below the top: under xl the sticky bar (0.5rem + 3.5rem) and a gap; from xl
+     the navigation is a sidebar, so only a little air. Every id inside #main-content uses it. */
+  --showroom-scroll-mt: 5rem;
 
   /* Type scale */
   --text-display: 58px;
@@ -723,6 +719,23 @@ body {
 
 .catalog-page {
   container-type: inline-size;
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --showroom-scroll-mt: 1.5rem;
+  }
+}
+
+/* Anchors on the long page (groups, sections, components) land below the sticky bar. */
+#main-content [id] {
+  scroll-margin-top: var(--showroom-scroll-mt);
+}
+
+/* Where a lazy section will mount: its rough height, and nothing to look at. */
+.lazy-placeholder {
+  border-radius: 10px;
+  background: var(--ds-gray-alpha-100);
 }
 
 .catalog-section {

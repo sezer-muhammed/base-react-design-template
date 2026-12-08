@@ -6,7 +6,7 @@ This repository is the platform layer for products built by the app factory. It 
 
 ```text
 app/             Route composition, metadata, loading and error boundaries
-components/      UI primitives, application shell, marketing and catalog views
+components/      UI primitives, application shell, and the single-page showroom (catalog)
 providers/       Client-side session and platform context boundaries
 features/        Product modules owned by a domain (future product work)
 config/          Brand, feature flags, navigation and deployment-safe defaults
