@@ -31,6 +31,7 @@ export function LivingBackground({ pack: defaultPack, budgetMs, maxDpr }: {
   const body = useSyncExternalStore(subscribeNothing, theBody, noBody);
   const ref = useRef<HTMLDivElement>(null);
 
+  // Runs again once the portal exists (body is null during hydration), and whenever the pack changes.
   useEffect(() => {
     const holder = ref.current;
     if (!holder || !pack) return;
@@ -47,7 +48,7 @@ export function LivingBackground({ pack: defaultPack, budgetMs, maxDpr }: {
       stopTheme();
       controller?.stop();
     };
-  }, [pack, budgetMs, maxDpr]);
+  }, [body, pack, budgetMs, maxDpr]);
 
   if (!body || !pack) return null;
   return createPortal(<div aria-hidden="true" className="living-background" data-pack={pack} ref={ref} />, body);
