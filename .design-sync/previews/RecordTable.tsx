@@ -83,7 +83,7 @@ const invoiceColumns: readonly RecordTableColumn<Invoice>[] = [
     key: "number",
     header: "Invoice",
     render: (row) => (
-      <span style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 12 }}>
+      <span style={{ fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
         {row.number}
       </span>
     ),

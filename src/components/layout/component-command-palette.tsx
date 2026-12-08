@@ -154,7 +154,7 @@ export function ComponentCommandPalette() {
         type="button"
       >
         <Command aria-hidden="true" className="h-4 w-4 text-[var(--ds-gray-700)]" />
-        <span className="font-mono text-[11px] text-[var(--ds-gray-700)]">Ctrl K</span>
+        <span className="text-[12px] font-medium text-[var(--ds-gray-700)]">Ctrl K</span>
       </button>
 
       <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -178,7 +178,7 @@ export function ComponentCommandPalette() {
                 ref={inputRef}
                 value={query}
               />
-              <kbd className="hidden h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[10px] text-[var(--ds-gray-700)] sm:inline-flex">
+              <kbd className="hidden h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-sans text-[11px] font-medium text-[var(--ds-gray-700)] sm:inline-flex">
                 Enter
               </kbd>
               <Dialog.Close className="rounded-[5px] p-1 text-[var(--ds-gray-700)] hover:bg-[var(--ds-gray-100)]">
@@ -214,7 +214,7 @@ export function ComponentCommandPalette() {
                         <span className="truncate text-[14px] font-semibold">
                           {item.name}
                         </span>
-                        <span className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 font-mono text-[11px] font-medium uppercase text-[var(--ds-gray-800)]">
+                        <span className="inline-flex h-6 items-center rounded-[5px] border border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] px-2 text-[12px] font-medium text-[var(--ds-gray-800)]">
                           {item.id}
                         </span>
                       </span>
@@ -223,7 +223,7 @@ export function ComponentCommandPalette() {
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-2">
-                      <span className="hidden font-mono text-[11px] uppercase text-[var(--ds-gray-700)] sm:inline">
+                      <span className="hidden text-[12px] text-[var(--ds-gray-700)] sm:inline">
                         {item.section}
                       </span>
                       <ArrowUpRight
@@ -235,7 +235,7 @@ export function ComponentCommandPalette() {
                 ))
               ) : (
                 <div className="grid min-h-32 place-items-center rounded-[7px] border border-dashed border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] text-center">
-                  <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+                  <p className="text-[13px] text-[var(--ds-gray-700)]">
                     No registered component
                   </p>
                 </div>

@@ -132,7 +132,7 @@ export function Calendar({
       <div className="grid grid-cols-7">
         {WEEKDAYS.map((w) => (
           <span
-            className="grid h-7 place-items-center font-mono text-[10px] uppercase text-[var(--ds-gray-600)]"
+            className="grid h-7 place-items-center text-[11px] font-medium text-[var(--ds-gray-600)]"
             key={w}
           >
             {w}

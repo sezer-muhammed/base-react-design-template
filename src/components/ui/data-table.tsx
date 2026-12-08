@@ -35,7 +35,7 @@ export function DataTable<T extends { id: string }>({
             {columns.map((column) => (
               <th
                 className={cn(
-                  "h-9 px-3 font-mono text-[11px] font-medium uppercase tracking-normal text-[var(--ds-gray-700)]",
+                  "h-9 px-3 text-[12px] font-medium text-[var(--ds-gray-700)]",
                   column.align === "right" && "text-right",
                   column.className,
                 )}

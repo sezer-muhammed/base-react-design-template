@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Gauge } from "@/components/ui/gauge";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { Surface } from "@/components/ui/surface";
 import { StatusSignal } from "@/components/ui/status-signal";
 import {
   InteractiveConfusionMatrix,
@@ -25,6 +25,7 @@ import {
   InteractiveScatterChart,
   chartPalette,
 } from "@/components/ui/interactive-charts";
+import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 
 type SignalKey = "inbound" | "queued" | "resolved";
 
@@ -167,14 +168,14 @@ export function ChartShowcase() {
         id="chart-01-composed-signal"
         tone="flat"
       >
-        <SectionHeader
+        <CatalogSectionHeader
           action={
             <>
                 <ComponentIdBadge id="CHART-01" />
                 <SignalPill color={chartPalette.blue}>Recharts primary</SignalPill>
             </>
           }
-          eyebrow="Charts"
+          label="Charts"
           summary="Responsive Recharts primitives with soft gridlines, neutral surfaces, custom tooltip, and status color as signal only."
           title="Operational signal chart"
         />
@@ -312,14 +313,14 @@ export function ChartShowcase() {
         id="chart-09-gauges"
         tone="flat"
       >
-        <SectionHeader
+        <CatalogSectionHeader
           action={
             <>
               <ComponentIdBadge id="CHART-09" />
               <SignalPill color={chartPalette.green}>gauge</SignalPill>
             </>
           }
-          eyebrow="Radial"
+          label="Radial"
           summary="A neutral 270° gauge for single-number health; color stays a signal, not a fill."
           title="Capacity gauges"
         />
@@ -338,14 +339,14 @@ export function ChartShowcase() {
           id="chart-05-scatter"
           tone="flat"
         >
-          <SectionHeader
+          <CatalogSectionHeader
             action={
               <>
                 <ComponentIdBadge id="CHART-05" />
                 <SignalPill color={chartPalette.green}>scatter</SignalPill>
               </>
             }
-            eyebrow="Model diagnostics"
+            label="Model diagnostics"
             summary="Recharts scatter with custom point coloring, reference line, and hover tooltip."
             title="Predicted vs actual"
           />
@@ -368,14 +369,14 @@ export function ChartShowcase() {
           id="chart-06-confusion-matrix"
           tone="flat"
         >
-          <SectionHeader
+          <CatalogSectionHeader
             action={
               <>
                 <ComponentIdBadge id="CHART-06" />
                 <SignalPill color={chartPalette.amber}>matrix</SignalPill>
               </>
             }
-            eyebrow="Classification"
+            label="Classification"
             summary="Confusion matrix heatmap using the MRI analysis grid pattern for dense class comparison."
             title="Confusion matrix"
           />

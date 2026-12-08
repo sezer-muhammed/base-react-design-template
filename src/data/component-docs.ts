@@ -105,7 +105,7 @@ export const componentDocs = [
     whenToUse: "Use whenever two or more actions need a deliberate relationship.",
   },
   {
-    api: ["title: string", "eyebrow?: string", "summary?: string", "action?: ReactNode", "padded?: boolean"],
+    api: ["title: string", "summary?: string", "action?: ReactNode", "padded?: boolean"],
     category: "Layout",
     color: "var(--ds-teal-700)",
     description: "A titled surface with a consistent section header and optional content padding.",

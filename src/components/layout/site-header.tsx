@@ -58,14 +58,14 @@ function BrandLink() {
       className="flex min-w-0 items-center gap-3 rounded-[7px] px-1 py-1 transition hover:bg-[var(--ds-gray-100)]"
       href="/"
     >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[7px] border border-[var(--ds-gray-1000)] bg-[var(--ds-gray-1000)] font-mono text-[12px] font-semibold text-[var(--ds-background-100)]">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[7px] border border-[var(--ds-gray-1000)] bg-[var(--ds-gray-1000)] text-[12px] font-semibold text-[var(--ds-background-100)]">
         {siteConfig.shortName}
       </span>
       <span className="min-w-0">
         <span className="block truncate text-[14px] font-semibold leading-5">
           {siteConfig.name}
         </span>
-        <span className="block truncate font-mono text-[11px] text-[var(--ds-gray-700)]">
+        <span className="block truncate text-[12px] text-[var(--ds-gray-700)]">
           {siteConfig.tagline}
         </span>
       </span>
@@ -99,13 +99,8 @@ function NavigationTreeDropdown({ compact = false }: { compact?: boolean }) {
 
 function NavigationTreePanel() {
   return (
-    <>
-      <div className="border-b border-[var(--ds-gray-alpha-300)] px-3 py-2">
-        <p className="font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
-          Site navigation
-        </p>
-      </div>
+    <nav aria-label="Primary">
       <RecursiveMenu items={siteNavigationTree} />
-    </>
+    </nav>
   );
 }

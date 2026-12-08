@@ -35,7 +35,7 @@ The component pages, such as `/buttons`, `/forms`, `/tables`, `/templates`, and 
 The system follows three rules:
 
 1. **Neutral first.** The base palette is white and black. Text is always neutral (black/white); color appears only as a *signal* — a small `StatusSignal` dot, a progress fill, or a border — never as colored text or a colored box, and never for decoration. A safety-net rule in `globals.css` folds any colored text utility (`text-blue-*`, `text-green-*`, …) back to neutral so the rule holds even in imported markup.
-2. **Compact density.** UI targets information-rich screens. Default body text is 13 px, captions are 11 px mono, section headers are 18 px semibold. Nothing is padded generously by default.
+2. **Compact density.** UI targets information-rich screens. Default body text is 13 px, captions are 12 px sans, section headers are 18 px semibold. Nothing is padded generously by default.
 3. **Depth through light, not shadows.** Elevation is expressed by subtle inset highlights, hairline borders, and layered backgrounds — not large drop shadows.
 
 ### Token system
@@ -93,10 +93,21 @@ These are intentionally the only components using glass — it's a deliberate ac
 |---|---|---|---|
 | Section heading | 18 px | 600 | Geist Sans |
 | Body / table cells | 13 px | 400–500 | Geist Sans |
-| Captions / eyebrows | 11 px | 400 | Geist Mono, uppercase |
-| Code / mono labels | 12–13 px | 400 | Geist Mono |
+| Captions / metric labels | 12 px | 400 | Geist Sans, sentence case |
+| Numbers, IDs, timestamps | 12–13 px | 400–500 | Geist Sans, `tabular-nums` |
+| Inline code in prose | 12 px | 400 | `<code>` (browser mono default) |
 
-Eyebrow labels (category tags above section titles) always use `font-mono text-[11px] uppercase tracking-normal text-[var(--ds-gray-700)]`.
+The product type scale lives in `src/components/ui/typography.tsx` and is sans-only.
+
+### Catalog-only section labels
+
+**Mono section labels are catalog chrome; product pages and UI primitives never render them.**
+
+The small mono, uppercase labels you see in the catalog ("S-01 · 01 / Foundation", "Color tokens", component-ID badges) exist only to name the sections of this template's own showroom and docs. They are documentation, not product UI:
+
+- They come from `src/components/catalog/catalog-label.tsx` (`CatalogLabel`, `CatalogSectionHeader`, `CatalogPanel`), which only catalog code uses: `src/app/(catalog)`, `src/app/components`, `src/app/showroom`, `src/components/{catalog,showroom,docs}`. Token names and code samples inside the catalog may stay mono.
+- Product-facing code (`/`, `/overview`, `/examples`, the site shell in `components/layout`, `components/marketing`, `components/examples`, `src/features`) and the primitives in `components/ui` do not render mono section labels. `SectionHeader` and `DataPanel` have no eyebrow prop. If a section genuinely needs a small heading, use sans text from `typography.tsx`, no mono and no forced uppercase; usually the title alone is enough.
+- `npm run lint` enforces it: in product-facing paths, a `font-mono` or `uppercase` class, `textTransform: "uppercase"`, or an import from `components/catalog` is an error (see `eslint.config.mjs`). The only exception is `LiveTrainingTerminal`, whose log output is a terminal.
 
 ---
 
@@ -119,7 +130,7 @@ Eyebrow labels (category tags above section titles) always use `font-mono text-[
 | `Badge` | `components/ui/badge.tsx` | Small inline label |
 | `Card` + `CardHeader` + `CardTitle` + `CardDescription` + `CardFooter` | `components/ui/card.tsx` | Shadcn-style card slots |
 | `Surface` | `components/ui/surface.tsx` | `tone`: flat, raised, sunken |
-| `SectionHeader` | `components/ui/surface.tsx` | Paired with Surface; accepts `eyebrow`, `title`, `summary`, `action` |
+| `SectionHeader` | `components/ui/surface.tsx` | Paired with Surface; accepts `title`, `summary`, `action` (no eyebrow: mono section labels are catalog-only) |
 
 ### Data display
 
@@ -146,7 +157,7 @@ Eyebrow labels (category tags above section titles) always use `font-mono text-[
 
 | Export | Path | Notes |
 |---|---|---|
-| `text` | `components/ui/typography.tsx` | Central type scale as composable class strings (`text.pageTitle`, `text.eyebrow`, …) |
+| `text` | `components/ui/typography.tsx` | Central type scale as composable class strings (`text.pageTitle`, `text.caption`, …); sans-only |
 
 ### Status & signals
 

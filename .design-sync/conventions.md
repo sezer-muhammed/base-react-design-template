@@ -25,7 +25,7 @@ Style with the DS CSS variables, never invented colors. Real names:
 - **Focus ring:** `box-shadow: var(--ds-focus-ring)`.
 - **Type scale:** `--text-hero` (42px) `--text-title` (26px) `--text-heading` (24px)
   `--text-section` (18px) `--text-body` (14px) `--text-small` (13px)
-  `--text-caption` (12px) `--text-micro` (11px). Fonts: `--font-geist-sans`, `--font-geist-mono`.
+  `--text-caption` (12px) `--text-micro` (11px). Fonts: `--font-geist-sans` for all UI text; `--font-geist-mono` only for code.
 - **Layout:** container cap `--layout-max-w` (1360px).
 There are no DS utility classes to import — components are styled internally; your
 own layout uses inline `style` (flex/grid/gap/width) plus the `var(--ds-*)` tokens.
@@ -36,6 +36,14 @@ grayscale pill with a `tone`-colored dot (`tone="green"` → green dot); pass
 `dot={false}` for a neutral pill. `StatusSignal` does the same with
 `variant="dot" | "inline" | "pill"`. Charts are the only place color fills are
 expected (data series via `chartPalette` or `var(--ds-*)`).
+
+## Type: sans only, no section labels (rule)
+Mono section labels are catalog chrome; product pages and UI primitives never render them.
+Do not put a small mono or uppercase "eyebrow" above titles; `SectionHeader` and
+`DataPanel` have no eyebrow prop. Titles carry the section; when a small caption is
+genuinely needed (a metric label, a timestamp), use sans `--text-caption` in sentence
+case, with `font-variant-numeric: tabular-nums` for numbers. `--font-geist-mono` is
+for code samples only.
 
 ## Composition notes
 - Card parts compose inside `Card`: `CardHeader` (has an `action` slot),

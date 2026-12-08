@@ -14,8 +14,9 @@ import { Button } from "@/components/ui/button";
 import { ProgressCell } from "@/components/ui/progress-cell";
 import { RecordTable, type RecordTableColumn } from "@/components/ui/record-table";
 import { StatusSignal } from "@/components/ui/status-signal";
-import { SectionHeader, Surface } from "@/components/ui/surface";
+import { Surface } from "@/components/ui/surface";
 import { cn } from "@/lib/cn";
+import { CatalogSectionHeader } from "@/components/catalog/catalog-label";
 
 type UploadState = "Queued" | "Uploading" | "Complete" | "Blocked";
 
@@ -213,7 +214,7 @@ export function FileUploadShowcase() {
         id="upload-01-dropzone"
         tone="flat"
       >
-        <SectionHeader
+        <CatalogSectionHeader
           action={
             <>
               <ComponentIdBadge id="UPLOAD-01" />
@@ -222,7 +223,7 @@ export function FileUploadShowcase() {
               </StatusSignal>
             </>
           }
-          eyebrow="File input"
+          label="File input"
           summary="A reusable dropzone for dashboards, profile media, small CMS flows, and data imports."
           title="Upload dropzone"
         />

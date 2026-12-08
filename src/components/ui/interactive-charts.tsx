@@ -433,7 +433,7 @@ export function InteractiveScatterChart({
           />
         </ScatterChart>
       </ResponsiveContainer>
-      <div className="mt-2 flex items-center justify-end gap-2 font-mono text-[10px] text-[var(--ds-gray-600)]">
+      <div className="mt-2 flex items-center justify-end gap-2 text-[11px] text-[var(--ds-gray-600)]">
         <span>low error</span>
         <div className="h-2 w-24 rounded-full border border-[var(--ds-gray-alpha-400)] bg-[linear-gradient(90deg,hsl(145_72%_38%),hsl(55_72%_40%),hsl(0_72%_42%))]" />
         <span>high error</span>
@@ -546,7 +546,7 @@ function ChartTooltip({
 
   return (
     <ChartTip>
-      <div className="mb-1 font-mono text-[11px] uppercase text-[var(--ds-gray-700)]">
+      <div className="mb-1 text-[12px] font-medium text-[var(--ds-gray-700)]">
         {label}
       </div>
       <div className="grid gap-1">
@@ -559,7 +559,7 @@ function ChartTooltip({
               />
               {item.name}
             </span>
-            <span className="font-mono font-semibold text-[var(--ds-gray-1000)]">
+            <span className="font-semibold tabular-nums text-[var(--ds-gray-1000)]">
               {valueFormatter(item.value ?? "")}
             </span>
           </div>
@@ -584,7 +584,7 @@ function ScatterTooltip({
 
   return (
     <ChartTip>
-      <p className="max-w-[160px] truncate font-mono text-[var(--ds-gray-700)]">
+      <p className="max-w-[160px] truncate text-[var(--ds-gray-700)]">
         {item.name}
       </p>
       <p className="mt-1">
@@ -609,7 +609,7 @@ function MatrixTooltip({ active, payload }: ChartTooltipProps) {
 
   return (
     <ChartTip>
-      <p className="font-mono text-[var(--ds-gray-700)]">
+      <p className="text-[var(--ds-gray-700)]">
         {`Actual ${item.actualLabel} -> Pred ${item.predLabel}`}
       </p>
       <p className="mt-1">
@@ -747,7 +747,7 @@ function ChartEmptyState({
   return (
     <div
       aria-label={ariaLabel}
-      className="grid w-full place-items-center rounded-[7px] border border-dashed border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] font-mono text-[11px] uppercase text-[var(--ds-gray-600)]"
+      className="grid w-full place-items-center rounded-[7px] border border-dashed border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-200)] text-[12px] text-[var(--ds-gray-600)]"
       role="img"
       style={{ height }}
     >

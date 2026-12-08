@@ -26,7 +26,7 @@ export default function Error({
           title="Something went wrong"
         />
         {error.digest ? (
-          <p className="mt-3 text-center font-mono text-[11px] text-[var(--ds-gray-700)]">
+          <p className="mt-3 text-center text-[12px] tabular-nums text-[var(--ds-gray-700)]">
             Reference: {error.digest}
           </p>
         ) : null}

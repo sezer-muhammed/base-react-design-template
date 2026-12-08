@@ -50,7 +50,7 @@
     "CardTitle": "  children: React.ReactNode;\n  className?: string;",
     "CardDescription": "  children: React.ReactNode;\n  className?: string;",
     "CardFooter": "  children: React.ReactNode;\n  className?: string;",
-    "DataPanel": "  title: string;\n  eyebrow?: string;\n  summary?: string;\n  action?: React.ReactNode;\n  tone?: \"flat\" | \"raised\" | \"sunken\";\n  /** Pad the content area. */\n  padded?: boolean;\n  children: React.ReactNode;\n  className?: string;\n  contentClassName?: string;\n  componentId?: string;\n  id?: string;",
+    "DataPanel": "  title: string;\nsummary?: string;\n  action?: React.ReactNode;\n  tone?: \"flat\" | \"raised\" | \"sunken\";\n  /** Pad the content area. */\n  padded?: boolean;\n  children: React.ReactNode;\n  className?: string;\n  contentClassName?: string;\n  componentId?: string;\n  id?: string;",
     "DataTable": "  columns: Array<{\n    key: string;\n    header: string;\n    align?: \"left\" | \"right\";\n    className?: string;\n    render: (row: any) => React.ReactNode;\n  }>;\n  /** Each row must have a unique `id`. */\n  rows: Array<{ id: string } & Record<string, unknown>>;\n  className?: string;",
     "GlassTag": "  /** \"light\" = white text (for dark/photo backgrounds); \"dark\" = dark text. */\n  tone?: \"light\" | \"dark\";\n  children: React.ReactNode;\n  className?: string;",
     "InfoTooltip": "  label: string;\n  description: string;\n  /** Dot color — any CSS color or var(--ds-*). */\n  color: string;\n  side?: \"top\" | \"bottom\";\n  className?: string;",
@@ -70,7 +70,7 @@
     "StateBlock": "  componentId: string;\n  title: string;\n  description: string;\n  /** Status dot color — any CSS color or var(--ds-*). */\n  color: string;\n  /** Icon component (e.g. a lucide-react icon). */\n  icon: React.ComponentType<{ className?: string }>;\n  action?: React.ReactNode;\n  loading?: boolean;\n  children?: React.ReactNode;",
     "StatusSignal": "  /** Dot color — any CSS color or var(--ds-*). */\n  color: string;\n  variant?: \"dot\" | \"inline\" | \"pill\" | \"cell\" | \"glass\";\n  pulse?: boolean;\n  children?: React.ReactNode;\n  className?: string;",
     "Surface": "  tone?: \"flat\" | \"raised\" | \"sunken\";\n  children: React.ReactNode;\n  className?: string;\n  id?: string;",
-    "SectionHeader": "  title: string;\n  eyebrow?: string;\n  summary?: string;\n  action?: React.ReactNode;",
+    "SectionHeader": "  title: string;\nsummary?: string;\n  action?: React.ReactNode;",
     "ToggleCell": "  checked: boolean;\n  onChange: () => void;"
   },
   "overrides": {

@@ -144,7 +144,7 @@ export function ComponentDocPreview({ kind }: { kind: ComponentPreviewKind }) {
       );
     case "data-panel":
       return (
-        <DataPanel eyebrow="Runtime" padded summary="A titled region with shared header and body rhythm." title="Data panel">
+        <DataPanel padded summary="A titled region with shared header and body rhythm." title="Data panel">
           <div className="grid gap-2 sm:grid-cols-3">
             {["API", "Push", "Realtime"].map((item) => <div className="rounded-[7px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-200)] p-3 text-[13px]" key={item}>{item} channel</div>)}
           </div>
