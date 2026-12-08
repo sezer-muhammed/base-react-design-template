@@ -8,8 +8,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
+/**
+ * Ink buttons with a springy press: the primary is ink with a soft inner rim of light, the secondary a plain
+ * surface with a hairline edge. Pressing sinks the button quickly; letting go springs it back (`.srt-btn` in
+ * srt-controls.css, still under reduced motion).
+ */
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[7px] border font-medium leading-none outline-none transition focus-visible:shadow-[var(--ds-focus-ring)] disabled:pointer-events-none disabled:opacity-50",
+  "srt-btn inline-flex shrink-0 items-center justify-center gap-2 border font-medium leading-none outline-none focus-visible:shadow-[var(--ds-focus-ring)] disabled:pointer-events-none disabled:opacity-50",
   {
     defaultVariants: {
       size: "md",
@@ -17,16 +22,15 @@ export const buttonVariants = cva(
     },
     variants: {
       size: {
-        md: "h-9 px-3 text-[13px]",
-        sm: "h-8 px-2.5 text-[12px]",
+        md: "h-9 rounded-[10px] px-4 text-[13px]",
+        sm: "h-8 rounded-[9px] px-3 text-[12px]",
       },
       variant: {
         ghost:
-          "border-transparent bg-transparent text-[var(--ds-gray-900)] hover:bg-[var(--ds-gray-100)]",
-        primary:
-          "border-[var(--ds-gray-1000)] bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)] hover:border-[var(--ds-gray-900)] hover:bg-[var(--ds-gray-900)]",
+          "border-transparent bg-transparent text-[var(--ds-gray-900)] hover:bg-[var(--ds-gray-100)] hover:text-[var(--ds-gray-1000)]",
+        primary: "srt-btn-ink border-transparent bg-[var(--ds-gray-1000)] text-[var(--ds-background-100)]",
         secondary:
-          "border-[var(--ds-gray-alpha-400)] bg-[var(--ds-background-100)] text-[var(--ds-gray-1000)] hover:border-[var(--ds-gray-alpha-500)] hover:bg-[var(--ds-gray-100)]",
+          "srt-btn-plain border-[var(--ds-gray-alpha-500)] bg-[var(--ds-background-100)] text-[var(--ds-gray-1000)] hover:bg-[var(--ds-gray-100)]",
       },
     },
   },
