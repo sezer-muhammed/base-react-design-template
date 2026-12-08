@@ -1,5 +1,5 @@
 /**
- * Scales for dot charts (components/ui/dot-charts): one dot per item, or one dot per so many items.
+ * Scales for dot charts (components/ui/dot-charts): one dot per so many items, a few hundred dots at most.
  * Pure functions, so they are easy to test and to reuse server-side.
  */
 
@@ -49,4 +49,41 @@ export function logTicks(min: number, max: number): number[] {
 export function dotGrid(total: number, width: number, pitch: number) {
   const columns = Math.max(1, Math.floor(width / pitch));
   return { columns, rows: Math.ceil(total / columns) };
+}
+
+/**
+ * Whole dots per group when one dot stands for `perDot` items, by the largest-remainder method: the dots add up
+ * to round(total / perDot), so no group gains or loses more than a fraction of a dot to rounding. A group much
+ * smaller than one dot can get none; show its exact count beside the chart.
+ */
+export function allocateDots(counts: readonly number[], perDot: number): number[] {
+  const unit = perDot > 0 ? perDot : 1;
+  const raw = counts.map((c) => Math.max(0, c) / unit), out = raw.map(Math.floor);
+  let left = Math.round(raw.reduce((s, v) => s + v, 0)) - out.reduce((s, v) => s + v, 0);
+  const order = raw.map((v, i) => i).sort((a, b) => raw[b] - out[b] - (raw[a] - out[a]) || counts[b] - counts[a]);
+  for (const i of order) { if (left <= 0) break; out[i]++; left--; }
+  return out;
+}
+
+/**
+ * A waffle of `dots` filled column by column, bottom to top, for a field `width` px wide: columns near `pitch`
+ * apart, then the pitch stretched (at most 1.3×) so the columns span the width.
+ */
+export function fieldGrid(dots: number, width: number, pitch: number) {
+  const n = Math.max(1, dots);
+  let columns = Math.max(1, Math.floor(width / pitch));
+  const rows = Math.ceil(n / columns);
+  columns = Math.ceil(n / rows);
+  return { columns, rows, pitch: Math.min(width / columns, pitch * 1.3) };
+}
+
+/**
+ * How far two same-colour dots of radius `r` have merged, 0 to 0.55 (the metaball spread), from the distance
+ * between their centres: none at `pitch` × 0.9 or more, full when they nearly touch. It rises fast, so a neck
+ * never lingers as a hairline.
+ */
+export function neckAmount(distance: number, r: number, pitch: number): number {
+  const lim = r * 2 + pitch * 0.2, full = r * 2.1;
+  if (distance >= lim || distance <= 0) return 0;
+  return 0.55 * Math.min(1, (lim - distance) / (lim - full)) ** 0.6;
 }

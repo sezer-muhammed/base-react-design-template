@@ -38,6 +38,9 @@ grayscale pill with a `tone`-colored dot (`tone="green"` → green dot); pass
 `dot={false}` for a neutral pill. `StatusSignal` does the same with
 `variant="dot" | "inline" | "pill"`. Charts are the only place color fills are
 expected (data series via `chartPalette` or `var(--ds-*)`).
+Dot charts (`DotField`, `DotHistogram`) use a few hundred generous dots, each
+standing for a round number of items ("Each dot is 25 projects"), never one
+speck per item; exact numbers go in the legend.
 
 ## Depth through light and frost (rule)
 Elevation comes from light and frost, not big shadows. For content over a picture

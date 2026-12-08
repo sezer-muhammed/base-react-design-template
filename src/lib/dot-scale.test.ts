@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dotGrid, dotsFor, dotUnit, logBins, logTicks } from "./dot-scale";
+import { allocateDots, dotGrid, dotsFor, dotUnit, fieldGrid, logBins, logTicks, neckAmount } from "./dot-scale";
 
 describe("logBins", () => {
   it("puts every positive value in exactly one half-octave bin", () => {
@@ -46,5 +46,47 @@ describe("logTicks and dotGrid", () => {
   it("fits a grid of dots to the width", () => {
     expect(dotGrid(100, 64, 6.4)).toEqual({ columns: 10, rows: 10 });
     expect(dotGrid(5, 1, 6)).toEqual({ columns: 1, rows: 5 });
+  });
+});
+
+describe("allocateDots", () => {
+  it("adds up to the rounded total and moves no group by a whole dot", () => {
+    const counts = [8741, 935, 693, 395, 204, 5, 165, 18, 1, 38, 394];
+    for (const per of [1, 10, 25, 50, 100]) {
+      const dots = allocateDots(counts, per);
+      const total = counts.reduce((s, c) => s + c, 0);
+      expect(dots.reduce((s, d) => s + d, 0)).toBe(Math.round(total / per));
+      counts.forEach((c, i) => expect(Math.abs(dots[i] - c / per)).toBeLessThan(1));
+    }
+  });
+
+  it("gives the remainders to the largest fractions first", () => {
+    expect(allocateDots([14, 14, 22], 10)).toEqual([2, 1, 2]);
+    expect(allocateDots([16, 12, 22], 10)).toEqual([2, 1, 2]);
+    expect(allocateDots([5, 5, 5], 10)).toEqual([1, 1, 0]);
+    expect(allocateDots([0, 3], 1)).toEqual([0, 3]);
+  });
+});
+
+describe("fieldGrid", () => {
+  it("holds every dot and spans the width without growing the pitch past 1.3×", () => {
+    for (const [dots, width, pitch] of [[464, 1140, 22], [232, 318, 18], [1, 300, 20], [260, 900, 22]]) {
+      const g = fieldGrid(dots, width, pitch);
+      expect(g.columns * g.rows).toBeGreaterThanOrEqual(dots);
+      expect((g.columns - 1) * g.rows).toBeLessThan(dots);
+      expect(g.pitch).toBeLessThanOrEqual(pitch * 1.3 + 1e-9);
+      expect(g.columns * g.pitch).toBeLessThanOrEqual(width + 1e-9);
+    }
+  });
+});
+
+describe("neckAmount", () => {
+  it("is zero at rest and rises to the full spread as dots touch", () => {
+    const pitch = 20, r = 7;
+    expect(neckAmount(pitch, r, pitch)).toBe(0);
+    expect(neckAmount(r * 2 + pitch * 0.2, r, pitch)).toBe(0);
+    expect(neckAmount(r * 2.1, r, pitch)).toBeCloseTo(0.55, 10);
+    expect(neckAmount(r * 2.2, r, pitch)).toBeGreaterThan(neckAmount(r * 2 + pitch * 0.15, r, pitch));
+    expect(neckAmount(0, r, pitch)).toBe(0);
   });
 });
