@@ -20,6 +20,7 @@ const copy: Record<StateKind, { action: string; body: string; next: StateKind; t
 const looks: { look: StateLook; title: string; summary: string }[] = [
   { look: "skeleton", title: "Breathing skeleton", summary: "The shape of the content stays put and breathes while it loads." },
   { look: "dots", title: "Gathering dots", summary: "Loose dots gather into a ring while loading and scatter on an error." },
+  { look: "ferro", title: "Ferrofluid drop", summary: "One drop of ferrofluid breathes when empty, gathers while loading and splits in two on an error." },
 ];
 
 /** The other looks of a state panel, driven by one Empty / Loading / Error switch. */
@@ -62,7 +63,7 @@ export function StateLooks() {
           </button>
         ))}
       </div>
-      <div aria-labelledby={`${base}-${state}`} className="grid gap-3 md:grid-cols-2" id={`${base}-panel`} role="tabpanel">
+      <div aria-labelledby={`${base}-${state}`} className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" id={`${base}-panel`} role="tabpanel">
         {looks.map(({ look, summary, title }) => (
           <figure className="m-0 grid gap-2" key={look}>
             <StatePanel

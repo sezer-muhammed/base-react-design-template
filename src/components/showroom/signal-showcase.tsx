@@ -6,6 +6,7 @@ import { useOnScreen, useReducedMotion } from "@/components/ui/charts/chart-kit"
 import { GlassTag } from "@/components/ui/glass-tag";
 import { LiveIndicator } from "@/components/ui/live-indicator";
 import { StatusDot, StatusSignal } from "@/components/ui/status-signal";
+import { FerroDropList } from "./liquid-demos";
 
 /** Status as light, in one place: capsules, the row-edge light and the light dot, live, and the frosted tag. */
 export function SignalShowcase() {
@@ -31,7 +32,7 @@ export function SignalShowcase() {
         </div>
       </Block>
 
-      <Block title="Status in a list" note="By default the state is a light on the row's left edge. The light dot is the other look.">
+      <Block title="Status in a list" note="By default the state is a light on the row's left edge. The light dot and the ferrofluid drop are the other looks.">
         <ol className="grid gap-1.5">
           {checklist.map(([n, title, word, color]) => (
             <li className="relative grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-2.5 overflow-hidden rounded-[10px] border border-[var(--ds-gray-alpha-300)] bg-[var(--ds-background-100)] py-2 pl-3.5 pr-2.5" key={n}>
@@ -53,6 +54,8 @@ export function SignalShowcase() {
             </li>
           ))}
         </ol>
+        <p className="mt-3 mb-1.5 text-[12px] text-[var(--ds-gray-900)]">Ferrofluid drop: click a row to change its state</p>
+        <FerroDropList />
       </Block>
 
       <LiveBlock />

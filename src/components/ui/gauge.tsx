@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useFirstView, useReducedMotion } from "@/components/ui/charts/chart-kit";
+import { GaugeVessel } from "@/components/ui/gauge-vessel";
 import { cn } from "@/lib/cn";
 import { gaugeValue } from "@/lib/data-display";
 import styles from "./gauge.module.css";
@@ -12,10 +13,12 @@ import styles from "./gauge.module.css";
  *   another (`rings`), with a legend beside them. One value shows its number in the middle.
  * - "arc": a thin 270° arc with a glowing cap at the value, the number in the middle, then the label and a
  *   state word with a dot of light.
+ * - "vessel": a small glass that fills to the value; it springs and sways once when the value changes
+ *   (gauge-vessel.tsx; `size` is the glass's height).
  * More looks are added here as variants.
  * Rings sweep in once on first view; the arc follows its value on a spring; both are still under reduced motion.
  */
-export type GaugeVariant = "ring" | "arc";
+export type GaugeVariant = "ring" | "arc" | "vessel";
 
 export type GaugeRing = {
   label: string;
@@ -50,6 +53,10 @@ const INK = "var(--ds-gray-1000)";
 
 export function Gauge({ variant = "ring", ...props }: GaugeProps) {
   if (variant === "arc") return <ArcGauge {...props} />;
+  if (variant === "vessel") {
+    const { className, color, label, showValue, size, unit, value = 0, word } = props;
+    return <GaugeVessel className={className} color={color} label={label} showValue={showValue} size={size} unit={unit} value={value} word={word} />;
+  }
   return <RingClock {...props} />;
 }
 

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { StateDrop } from "@/components/ui/ferro-drop";
 import { StateDots } from "@/components/ui/state-dots";
 import { cn } from "@/lib/cn";
 import styles from "./state-panel.module.css";
@@ -12,8 +13,9 @@ export type StateKind = "empty" | "loading" | "error";
  * - "skeleton": the shape of the coming content stays in place and breathes while loading; when empty or
  *   failed it fades back to make room for the message.
  * - "dots": eight dots drift when empty, gather into a turning ring while loading and scatter on an error.
+ * - "ferro": one ferrofluid drop that breathes when empty, gathers while loading and splits on an error.
  */
-export type StateLook = "panel" | "skeleton" | "dots";
+export type StateLook = "panel" | "skeleton" | "dots" | "ferro";
 
 /** The hue of each state's light: neutral when empty, blue while loading, red on an error. */
 export const stateColors: Record<StateKind, string> = {
@@ -95,6 +97,17 @@ export function StatePanel({ action, body, className, color, corner, look = "pan
           </div>
         )}
       </div>,
+    );
+  }
+
+  if (look === "ferro") {
+    // One ferrofluid drop: it breathes when empty, gathers while loading and splits on an error (ferro-drop.tsx).
+    return frame(
+      <div className="grid content-center justify-items-center gap-2">
+        <StateDrop state={state} />
+        {message}
+      </div>,
+      false,
     );
   }
 
