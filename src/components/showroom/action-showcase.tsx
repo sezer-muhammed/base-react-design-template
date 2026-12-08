@@ -207,8 +207,8 @@ export function ActionShowcase() {
               <div className="mt-4 overflow-hidden rounded-[8px] border border-[var(--ds-gray-alpha-300)]">
                 <RecordTable
                   columns={graphColumns}
-                  fit
                   getRowId={(row) => row.id}
+                  minWidth={440}
                   rows={graphRows}
                 />
               </div>
