@@ -736,7 +736,7 @@ export function RealtimeShelf() {
           </div>
           <RecordTable
             columns={streamColumns}
-            rowSignal={(row) => ({ color: live ? row.color : "var(--ds-gray-600)" })}
+            rowSignal={(row) => ({ color: live ? row.color : "var(--ds-gray-700)" })}
             getRowId={(row) => row.id}
             minWidth={640}
             rows={streamRows}
@@ -775,7 +775,7 @@ export function SettingsShelf() {
       >
         <RecordTable
           columns={settingColumns}
-          rowSignal={(row) => (settings[row.id] ? { color: row.color } : { color: "var(--ds-gray-600)", dashed: true })}
+          rowSignal={(row) => (settings[row.id] ? { color: row.color } : { color: "var(--ds-gray-700)", dashed: true })}
           getRowId={(row) => row.id}
           minWidth={720}
           rows={settingRows}
